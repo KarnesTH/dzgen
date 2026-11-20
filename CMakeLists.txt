@@ -10,8 +10,10 @@ set(CMAKE_AUTOUIC ON)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test)
 
 add_library(dzgen_core STATIC
-    src/core/guid.h
+        src/core/guid.h
         src/core/guid.cpp
+        src/core/day_night_cycle.h
+        src/core/day_night_cycle.cpp
 )
 
 target_include_directories(dzgen_core PUBLIC src)
@@ -25,3 +27,7 @@ enable_testing()
 add_executable(test_guid tests/test_guid.cpp)
 target_link_libraries(test_guid PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_guid COMMAND test_guid)
+
+add_executable(test_day_night_cycle tests/test_day_night_cycle.cpp)
+target_link_libraries(test_day_night_cycle PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_day_night_cycle COMMAND test_day_night_cycle)
