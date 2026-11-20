@@ -1,6 +1,8 @@
 #include "day_night_cycle.h"
 
 #include <QRegularExpression>
+#include <QFile>
+#include <QSaveFile>
 
 namespace {
     constexpr double PhaseMinutes = 720.0;
@@ -41,6 +43,29 @@ double DayNightCycle::nightTimeAcceleration() const {
     return m_nightTimeAcceleration;
 }
 
+std::expected<void, QString> DayNightCycle::writeTo(const QString &configPath) const {
+    QFile file(configPath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return std::unexpected(QString("Cannot read %1: %2").arg(configPath, file.errorString()));
+    }
+    QString content = QString::fromUtf8(file.readAll());
+    file.close();
+
+    setValue(content, "serverTimeAcceleration", m_timeAcceleration);
+    setValue(content, "serverNightTimeAcceleration", m_nightTimeAcceleration);
+
+    QSaveFile output(configPath);
+    if (!output.open(QIODevice::WriteOnly)) {
+        return std::unexpected(QString("Cannot write %1: %2").arg(configPath, output.errorString()));
+    }
+    output.write(content.toUtf8());
+    if (!output.commit()) {
+        return std::unexpected(QString("Cannot save %1: %2").arg(configPath, output.errorString()));
+    }
+
+    return {};
+}
+
 DayNightCycle::DayNightCycle(double timeAcceleration, double nightTimeAcceleration)
     : m_timeAcceleration(timeAcceleration), m_nightTimeAcceleration(nightTimeAcceleration) {
 }
@@ -64,4 +89,23 @@ std::expected<double, QString> DayNightCycle::parseMinutes(const QString &input)
     }
 
     return minutes;
+}
+
+void DayNightCycle::setValue(QString &content, const QString &key, double value) {
+    const QRegularExpression line(
+        QString(R"(^([ \t]*%1[ \t]*=[ \t]*)[^;\r\n]*;)").arg(key),
+        QRegularExpression::MultilineOption);
+
+    const QString number = QString::number(value);
+
+    if (line.match(content).hasMatch()) {
+        content.replace(line, QString(R"(\1%1;)").arg(number));
+        return;
+    }
+
+    const QString newline = content.contains("\r\n") ? "\r\n" : "\n";
+    if (!content.isEmpty() && !content.endsWith('\n')) {
+        content += newline;
+    }
+    content += QString("%1 = %2;").arg(key, number) + newline;
 }
