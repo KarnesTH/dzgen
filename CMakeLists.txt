@@ -16,6 +16,8 @@ add_library(dzgen_core STATIC
         src/core/day_night_cycle.cpp
         src/core/server_directory.h
         src/core/server_directory.cpp
+        src/core/whitelist.h
+        src/core/whitelist.cpp
 )
 
 target_include_directories(dzgen_core PUBLIC src)
@@ -37,3 +39,7 @@ add_test(NAME test_day_night_cycle COMMAND test_day_night_cycle)
 add_executable(test_server_directory tests/test_server_directory.cpp)
 target_link_libraries(test_server_directory PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_server_directory COMMAND test_server_directory)
+
+add_executable(test_whitelist tests/test_whitelist.cpp)
+target_link_libraries(test_whitelist PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_whitelist COMMAND test_whitelist)
