@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.4)
-project(dzgen LANGUAGES CXX)
+project(dzgen VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,8 +23,13 @@ add_library(dzgen_core STATIC
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
 
-add_executable(dzgen src/main.cpp)
-target_link_libraries(dzgen PRIVATE Qt::Core Qt::Gui Qt::Widgets)
+add_executable(dzgen
+        src/main.cpp
+        src/cli/command_line.h
+        src/cli/command_line.cpp
+)
+target_compile_definitions(dzgen PRIVATE DZGEN_VERSION="${PROJECT_VERSION}")
+target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets)
 
 enable_testing()
 
