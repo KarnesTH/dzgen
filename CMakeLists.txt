@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 4.4)
+project(dzgen LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test)
+
+add_library(dzgen_core STATIC
+    src/core/guid.h
+        src/core/guid.cpp
+)
+
+target_include_directories(dzgen_core PUBLIC src)
+target_link_libraries(dzgen_core PUBLIC Qt::Core)
+
+add_executable(dzgen src/main.cpp)
+target_link_libraries(dzgen PRIVATE Qt::Core Qt::Gui Qt::Widgets)
+
+enable_testing()
+
+add_executable(test_guid tests/test_guid.cpp)
+target_link_libraries(test_guid PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_guid COMMAND test_guid)
