@@ -18,6 +18,10 @@ add_library(dzgen_core STATIC
         src/core/server_directory.cpp
         src/core/whitelist.h
         src/core/whitelist.cpp
+        src/core/economy_core.h
+        src/core/economy_core.cpp
+        src/core/types_file.h
+        src/core/types_file.cpp
 )
 
 target_include_directories(dzgen_core PUBLIC src)
@@ -48,3 +52,11 @@ add_test(NAME test_server_directory COMMAND test_server_directory)
 add_executable(test_whitelist tests/test_whitelist.cpp)
 target_link_libraries(test_whitelist PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_whitelist COMMAND test_whitelist)
+
+add_executable(test_economy_core tests/test_economy_core.cpp)
+target_link_libraries(test_economy_core PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_economy_core COMMAND test_economy_core)
+
+add_executable(test_types_file tests/test_types_file.cpp)
+target_link_libraries(test_types_file PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_types_file COMMAND test_types_file)
