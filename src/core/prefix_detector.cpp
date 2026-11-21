@@ -6,6 +6,9 @@ std::optional<QString> PrefixDetector::detect(const QList<TypeEntry> &entries) {
     QHash<QString, int> counts;
     QHash<QString, QHash<QString, int>> spellings;
     for (const TypeEntry &entry : entries) {
+        if (!entry.name.contains('_')) {
+            continue;
+        }
         const QString part = entry.name.section('_', 0, 0);
         if (part.isEmpty()) {
             continue;

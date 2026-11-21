@@ -61,6 +61,11 @@ void TestItemFilter::excludesByDefault_data() const {
     QTest::newRow("contaminated area") << QString("ContaminatedArea_Dynamic") << false << ExclusionReason::WorldObject;
     QTest::newRow("bonfire") << QString("Bonfire") << false << ExclusionReason::WorldObject;
     QTest::newRow("christmas tree") << QString("ChristmasTree") << false << ExclusionReason::WorldObject;
+    QTest::newRow("container keys") << QString("ShippingContainerKeys_Blue") << false << ExclusionReason::EventItem;
+    QTest::newRow("gun case keys") << QString("GunCaseKeys_Red") << false << ExclusionReason::EventItem;
+    QTest::newRow("briefcase keys") << QString("ScientificBriefcaseKeys") << false << ExclusionReason::EventItem;
+    QTest::newRow("briefcase") << QString("ScientificBriefcase") << false << ExclusionReason::EventItem;
+    QTest::newRow("leaflet") << QString("MorsecodeLeaflet_blood") << false << ExclusionReason::EventItem;
     QTest::newRow("ruined") << QString("CivSedanWheel_Ruined") << false << ExclusionReason::ItemState;
     QTest::newRow("opened") << QString("TunaCan_Opened") << false << ExclusionReason::ItemState;
     QTest::newRow("crafted") << QString("TTC_ModDMR_556") << true << ExclusionReason::Crafted;
@@ -86,6 +91,7 @@ void TestItemFilter::keepsRegularItems_data() const {
     QTest::newRow("example inside word") << QString("MMG_example_vest");
     QTest::newRow("land inside word") << QString("MMG_landing_bag");
     QTest::newRow("new vanilla item") << QString("Luger");
+    QTest::newRow("gun case") << QString("GunCase_Black");
 }
 
 void TestItemFilter::keepsRegularItems() const {

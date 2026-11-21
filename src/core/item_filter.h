@@ -13,6 +13,7 @@ enum class ExclusionReason {
     AdminItem,
     Template,
     WorldObject,
+    EventItem,
     ItemState,
     Crafted,
     ExcludePattern,
@@ -34,8 +35,8 @@ public:
     ItemFilter(const MarketCatalog &catalog, const QStringList &excludePatterns, const QStringList &includePatterns);
 
     /// Checks every entry in this order: already in the market, matching an include pattern (kept), matching an
-    /// exclude pattern, then the default exclusions for admin items, templates, world objects, item states and
-    /// crafted items.
+    /// exclude pattern, then the default exclusions for admin items, templates, world objects, event and quest
+    /// items, item states and crafted items.
     FilterResult apply(const QList<TypeEntry> &entries) const;
 
 private:

@@ -8,7 +8,7 @@
 #include <QJsonObject>
 #include <algorithm>
 
-std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketPath) {
+std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketPath, const QString &ignoredPrefix) {
     const QDir market(marketPath);
     if (!market.exists()) {
         return std::unexpected(QString("Market folder %1 does not exist").arg(marketPath));
@@ -17,6 +17,9 @@ std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketP
     QSet<QString> classNames;
     QHash<QString, int> medianPrices;
     for (const QString &fileName : market.entryList({"*.json"}, QDir::Files, QDir::Name)) {
+        if (!ignoredPrefix.isEmpty() && fileName.startsWith(ignoredPrefix + "_", Qt::CaseInsensitive)) {
+            continue;
+        }
         const QString path = market.filePath(fileName);
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) {

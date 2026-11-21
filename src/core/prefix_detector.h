@@ -9,8 +9,9 @@
 
 class PrefixDetector {
 public:
-    /// Takes the part of every name before the first underscore, counts these parts case-insensitively and returns
-    /// the most frequent one if it covers more than half of the entries, in its most frequent spelling.
+    /// Takes the part of every name before the first underscore (names without underscore have none), counts these
+    /// parts case-insensitively and returns the most frequent one if it covers more than half of all entries, in its
+    /// most frequent spelling.
     static std::optional<QString> detect(const QList<TypeEntry> &entries);
 
 private:

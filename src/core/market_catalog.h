@@ -9,8 +9,9 @@
 class MarketCatalog {
 public:
     /// Reads every .json file in the market folder, collects the lowercase ClassName and Variants of all items and
-    /// stores the median MaxPriceThreshold of every file under the file name without extension.
-    static std::expected<MarketCatalog, QString> load(const QString &marketPath);
+    /// stores the median MaxPriceThreshold of every file under the file name without extension. Files whose name
+    /// starts with the ignored prefix and an underscore (case-insensitive) are skipped.
+    static std::expected<MarketCatalog, QString> load(const QString &marketPath, const QString &ignoredPrefix = {});
 
     /// Compares the class name case-insensitively with all collected names.
     bool contains(const QString &className) const;

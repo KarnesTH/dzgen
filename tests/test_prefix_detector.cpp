@@ -12,6 +12,7 @@ namespace {
         void ignoresOutliers() const;
         void returnsNothingWithoutMajority() const;
         void returnsNothingForEmptyList() const;
+        void ignoresNamesWithoutUnderscore() const;
     };
 
     QList<TypeEntry> entries(const QStringList &names) {
@@ -47,6 +48,11 @@ void TestPrefixDetector::returnsNothingWithoutMajority() const {
 
 void TestPrefixDetector::returnsNothingForEmptyList() const {
     QVERIFY(!PrefixDetector::detect({}).has_value());
+}
+
+void TestPrefixDetector::ignoresNamesWithoutUnderscore() const {
+    QVERIFY(!PrefixDetector::detect(entries({"Luger"})).has_value());
+    QVERIFY(!PrefixDetector::detect(entries({"Luger", "MP18", "Mag_Luger_8Rnd"})).has_value());
 }
 
 QTEST_APPLESS_MAIN(TestPrefixDetector)

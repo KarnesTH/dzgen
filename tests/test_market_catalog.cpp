@@ -18,6 +18,7 @@ private slots:
     void ignoresOtherFiles() const;
     void storesMedianPrices() const;
     void calculatesMedian() const;
+    void skipsIgnoredPrefix() const;
     void failsOnInvalidJson() const;
     void failsOnMissingFolder() const;
 
@@ -118,6 +119,20 @@ void TestMarketCatalog::calculatesMedian() const {
     QCOMPARE(MarketCatalog::median({5, 1, 3}), std::optional<int>(3));
     QCOMPARE(MarketCatalog::median({4, 1, 3, 2}), std::optional<int>(2));
     QVERIFY(!MarketCatalog::median({}).has_value());
+}
+
+void TestMarketCatalog::skipsIgnoredPrefix() const {
+    writeFile("Assault_Rifles.json", R"({"Items": [{"ClassName": "akm", "MaxPriceThreshold": 4000}]})");
+    writeFile("TTC_Weapons.json", R"({"Items": [{"ClassName": "ttc_kac", "MaxPriceThreshold": 9000}]})");
+    writeFile("TTCX_Weapons.json", R"({"Items": [{"ClassName": "ttcx_gun", "MaxPriceThreshold": 100}]})");
+
+    const auto catalog = MarketCatalog::load(m_dir->path(), "ttc");
+
+    QVERIFY(catalog.has_value());
+    QVERIFY(catalog->contains("akm"));
+    QVERIFY(!catalog->contains("TTC_KAC"));
+    QVERIFY(catalog->contains("ttcx_gun"));
+    QVERIFY(!catalog->medianMaxPrice("TTC_Weapons").has_value());
 }
 
 void TestMarketCatalog::failsOnInvalidJson() const {

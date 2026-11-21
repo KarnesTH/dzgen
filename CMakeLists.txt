@@ -36,6 +36,8 @@ add_library(dzgen_core STATIC
         src/core/price_calculator.cpp
         src/core/expansion_market_writer.h
         src/core/expansion_market_writer.cpp
+        src/core/trader_plan.h
+        src/core/trader_plan.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -101,3 +103,7 @@ add_test(NAME test_price_calculator COMMAND test_price_calculator)
 add_executable(test_expansion_market_writer tests/test_expansion_market_writer.cpp)
 target_link_libraries(test_expansion_market_writer PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_expansion_market_writer COMMAND test_expansion_market_writer)
+
+add_executable(test_trader_plan tests/test_trader_plan.cpp)
+target_link_libraries(test_trader_plan PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_trader_plan COMMAND test_trader_plan)

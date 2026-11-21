@@ -1,5 +1,8 @@
 #pragma once
 
+#include "core/expansion_market_writer.h"
+#include "core/trader_plan.h"
+
 #include <QStringList>
 #include <QTextStream>
 
@@ -16,6 +19,17 @@ private:
 
     /// Prints the time accelerations for the given day and night durations, or writes them to serverDZ.cfg of the server in the current folder.
     int runDayNightCycle(const QStringList &arguments);
+
+    /// Builds the trader plan for one types source and prints it as a preview; without --dry-run writes the Expansion
+    /// market files and adds the categories to the matching traders of the server in the current folder.
+    int runTrader(const QStringList &arguments);
+
+    /// Prints every category with its file name, template and priced groups, followed by the excluded entries grouped
+    /// by reason.
+    void printPlan(const TraderPlan &plan, const ExpansionMarketWriter &writer, bool verbose);
+
+    /// Returns the English description of an exclusion reason.
+    static QString reasonText(ExclusionReason reason);
 
     QTextStream m_out;
     QTextStream m_err;

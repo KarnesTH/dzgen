@@ -27,6 +27,7 @@ std::optional<ExclusionReason> ItemFilter::reasonFor(const TypeEntry &entry) con
     static const QRegularExpression admin = pattern("(^|_)admin(_|$)");
     static const QRegularExpression templateEntry = pattern("^example$");
     static const QRegularExpression worldObject = pattern("^(zmb[mf]_|animal_|static_|staticobj_|land_|wreck_)|^(contaminatedarea|bonfire$|christmastree$)");
+    static const QRegularExpression eventItem = pattern("keys(_|$)|^scientificbriefcase|^morsecodeleaflet");
     static const QRegularExpression itemState = pattern("_(ruined|opened)$");
 
     if (m_catalog.contains(entry.name)) {
@@ -46,6 +47,9 @@ std::optional<ExclusionReason> ItemFilter::reasonFor(const TypeEntry &entry) con
     }
     if (worldObject.match(entry.name).hasMatch()) {
         return ExclusionReason::WorldObject;
+    }
+    if (eventItem.match(entry.name).hasMatch()) {
+        return ExclusionReason::EventItem;
     }
     if (itemState.match(entry.name).hasMatch()) {
         return ExclusionReason::ItemState;
