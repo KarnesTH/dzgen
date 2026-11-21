@@ -11,12 +11,14 @@ struct TypeEntry {
     QString category;
     std::optional<int> nominal;
     QStringList tiers;
+    bool crafted = false;
 };
 
 class TypesFile {
 public:
     /// Reads every type element of a types.xml with its name attribute, the name of its category child, the value of
-    /// its nominal child and the names of its value children, each only if present.
+    /// its nominal child, the names of its value children and the crafted attribute of its flags child, each only if
+    /// present.
     static std::expected<TypesFile, QString> load(const QString &path);
 
     QList<TypeEntry> entries() const;

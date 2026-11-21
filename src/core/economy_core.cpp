@@ -13,7 +13,7 @@ std::expected<EconomyCore, QString> EconomyCore::load(const QString &missionPath
         return std::unexpected(QString("Cannot read %1: %2").arg(path, file.errorString()));
     }
 
-    QList<TypesSource> sources;
+    QList<TypesSource> sources{{"db", mission.filePath("db/types.xml")}};
     QXmlStreamReader xml(&file);
 
     if (!xml.readNextStartElement() || xml.name() != u"economycore") {

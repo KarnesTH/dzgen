@@ -22,6 +22,8 @@ add_library(dzgen_core STATIC
         src/core/economy_core.cpp
         src/core/types_file.h
         src/core/types_file.cpp
+        src/core/categorizer.h
+        src/core/categorizer.cpp
 )
 
 target_include_directories(dzgen_core PUBLIC src)
@@ -60,3 +62,7 @@ add_test(NAME test_economy_core COMMAND test_economy_core)
 add_executable(test_types_file tests/test_types_file.cpp)
 target_link_libraries(test_types_file PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_types_file COMMAND test_types_file)
+
+add_executable(test_categorizer tests/test_categorizer.cpp)
+target_link_libraries(test_categorizer PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_categorizer COMMAND test_categorizer)

@@ -11,7 +11,8 @@ struct TypesSource {
 
 class EconomyCore {
 public:
-    /// Reads cfgeconomycore.xml in the mission folder and collects every file with type="types" from all ce blocks.
+    /// Starts with db/types.xml of the mission folder, then reads cfgeconomycore.xml and adds every file with
+    /// type="types" from all ce blocks.
     static std::expected<EconomyCore, QString> load(const QString &missionPath);
 
     QList<TypesSource> typesSources() const;

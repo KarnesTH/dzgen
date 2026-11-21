@@ -2,12 +2,13 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="45" />
-      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="57" />
-      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="41" />
-      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="49" />
-      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="61" />
-      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="53" />
+      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="67" />
+      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="47" />
+      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="59" />
+      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="43" />
+      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="51" />
+      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="63" />
+      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="55" />
     </ctestState>
   </component>
 </project>

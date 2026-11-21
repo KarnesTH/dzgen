@@ -16,6 +16,7 @@ private slots:
     void readsEntryWithoutNominalAndCategory() const;
     void keepsZeroNominal() const;
     void ignoresInvalidNominal() const;
+    void readsCraftedFlag() const;
     void failsOnWrongRoot() const;
     void failsOnInvalidXml() const;
 
@@ -64,6 +65,7 @@ void TestTypesFile::readsCompleteEntry() const {
     QCOMPARE(entry.category, QString("weapons"));
     QCOMPARE(entry.nominal, std::optional<int>(6));
     QCOMPARE(entry.tiers, QStringList({"Tier3", "Tier4"}));
+    QVERIFY(!entry.crafted);
 }
 
 void TestTypesFile::readsEntryWithoutNominalAndCategory() const {
@@ -78,11 +80,11 @@ void TestTypesFile::readsEntryWithoutNominalAndCategory() const {
     const auto types = TypesFile::load(path);
 
     QVERIFY(types.has_value());
+    QCOMPARE(types->entries().size(), 1);
     const TypeEntry entry = types->entries().first();
     QCOMPARE(entry.name, QString("TTC_AKMod"));
     QCOMPARE(entry.category, QString());
     QVERIFY(!entry.nominal.has_value());
-    QCOMPARE(types->entries().size(), 1);
     QVERIFY(entry.tiers.isEmpty());
 }
 
@@ -110,6 +112,24 @@ void TestTypesFile::ignoresInvalidNominal() const {
     QVERIFY(types.has_value());
     QCOMPARE(types->entries().size(), 1);
     QVERIFY(!types->entries().first().nominal.has_value());
+}
+
+void TestTypesFile::readsCraftedFlag() const {
+    const QString path = writeFile(R"(<types>
+    <type name="ImprovisedBag">
+        <nominal>0</nominal>
+        <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="1" deloot="0" />
+        <category name="containers" />
+    </type>
+</types>
+)");
+
+    const auto types = TypesFile::load(path);
+
+    QVERIFY(types.has_value());
+    QCOMPARE(types->entries().size(), 1);
+    QVERIFY(types->entries().first().crafted);
+    QCOMPARE(types->entries().first().category, QString("containers"));
 }
 
 void TestTypesFile::failsOnWrongRoot() const {

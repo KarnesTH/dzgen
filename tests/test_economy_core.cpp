@@ -56,11 +56,13 @@ void TestEconomyCore::collectsTypesFiles() const {
 
     QVERIFY2(core.has_value(), qPrintable(core ? QString() : core.error()));
     const QList<TypesSource> sources = core->typesSources();
-    QCOMPARE(sources.size(), 2);
-    QCOMPARE(sources.at(0).folder, QString("ce_example"));
-    QCOMPARE(sources.at(0).path, m_dir->filePath("ce_example/example_types.xml"));
-    QCOMPARE(sources.at(1).folder, QString("mods/other"));
-    QCOMPARE(sources.at(1).path, m_dir->filePath("mods/other/types.xml"));
+    QCOMPARE(sources.size(), 3);
+    QCOMPARE(sources.at(0).folder, QString("db"));
+    QCOMPARE(sources.at(0).path, m_dir->filePath("db/types.xml"));
+    QCOMPARE(sources.at(1).folder, QString("ce_example"));
+    QCOMPARE(sources.at(1).path, m_dir->filePath("ce_example/example_types.xml"));
+    QCOMPARE(sources.at(2).folder, QString("mods/other"));
+    QCOMPARE(sources.at(2).path, m_dir->filePath("mods/other/types.xml"));
 }
 
 void TestEconomyCore::failsOnMissingFile() const {
