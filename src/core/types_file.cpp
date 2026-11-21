@@ -16,18 +16,33 @@ std::expected<TypesFile, QString> TypesFile::load(const QString &path) {
         return std::unexpected(QString("%1 has no types root element").arg(path));
     }
 
+    TypeEntry entry{xml.attributes().value("name").toString(), {}, {}, {}};
     while (xml.readNextStartElement()) {
         if (xml.name() != u"type") {
             xml.skipCurrentElement();
             continue;
         }
 
-        TypeEntry entry{xml.attributes().value("name").toString(), {}};
+        TypeEntry entry{xml.attributes().value("name").toString(), {}, {}, {}};
         while (xml.readNextStartElement()) {
             if (xml.name() == u"category") {
                 entry.category = xml.attributes().value("name").toString();
+                xml.skipCurrentElement();
+            } else if (xml.name() == u"value") {
+                const QString tier = xml.attributes().value("name").toString();
+                if (!tier.isEmpty()) {
+                    entry.tiers.append(tier);
+                }
+                xml.skipCurrentElement();
+            } else if (xml.name() == u"nominal") {
+                bool ok = false;
+                const int nominal = xml.readElementText().trimmed().toInt(&ok);
+                if (ok) {
+                    entry.nominal = nominal;
+                }
+            } else {
+                xml.skipCurrentElement();
             }
-            xml.skipCurrentElement();
         }
 
         if (!entry.name.isEmpty()) {

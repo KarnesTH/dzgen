@@ -2,16 +2,21 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <expected>
+#include <optional>
 
 struct TypeEntry {
     QString name;
     QString category;
+    std::optional<int> nominal;
+    QStringList tiers;
 };
 
 class TypesFile {
 public:
-    /// Reads every type element of a types.xml with its name attribute and the name of its category child, if present.
+    /// Reads every type element of a types.xml with its name attribute, the name of its category child, the value of
+    /// its nominal child and the names of its value children, each only if present.
     static std::expected<TypesFile, QString> load(const QString &path);
 
     QList<TypeEntry> entries() const;

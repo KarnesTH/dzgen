@@ -12,7 +12,10 @@ class TestTypesFile : public QObject {
 private slots:
     void init();
     void cleanup();
-    void readsEntries() const;
+    void readsCompleteEntry() const;
+    void readsEntryWithoutNominalAndCategory() const;
+    void keepsZeroNominal() const;
+    void ignoresInvalidNominal() const;
     void failsOnWrongRoot() const;
     void failsOnInvalidXml() const;
 
@@ -32,20 +35,22 @@ void TestTypesFile::cleanup() {
     m_dir.reset();
 }
 
-void TestTypesFile::readsEntries() const {
+void TestTypesFile::readsCompleteEntry() const {
     const QString path = writeFile(R"(<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <types>
-    <!-- Weapons -->
-    <type name="ExampleRifle">
-        <nominal>5</nominal>
-        <lifetime>14400</lifetime>
-        <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>
-        <category name="weapons"/>
-        <usage name="Military"/>
-        <value name="Tier3"/>
-    </type>
-    <type name="ExampleWheel">
-        <nominal>0</nominal>
+    <type name="TTC_KAC">
+        <nominal>6</nominal>
+        <lifetime>10800</lifetime>
+        <restock>1800</restock>
+        <min>4</min>
+        <quantmin>-1</quantmin>
+        <quantmax>-1</quantmax>
+        <cost>100</cost>
+        <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0" />
+        <category name="weapons" />
+        <usage name="Military" />
+        <value name="Tier3" />
+        <value name="Tier4" />
     </type>
 </types>
 )");
@@ -53,12 +58,58 @@ void TestTypesFile::readsEntries() const {
     const auto types = TypesFile::load(path);
 
     QVERIFY2(types.has_value(), qPrintable(types ? QString() : types.error()));
-    const QList<TypeEntry> entries = types->entries();
-    QCOMPARE(entries.size(), 2);
-    QCOMPARE(entries.at(0).name, QString("ExampleRifle"));
-    QCOMPARE(entries.at(0).category, QString("weapons"));
-    QCOMPARE(entries.at(1).name, QString("ExampleWheel"));
-    QCOMPARE(entries.at(1).category, QString());
+    QCOMPARE(types->entries().size(), 1);
+    const TypeEntry entry = types->entries().first();
+    QCOMPARE(entry.name, QString("TTC_KAC"));
+    QCOMPARE(entry.category, QString("weapons"));
+    QCOMPARE(entry.nominal, std::optional<int>(6));
+    QCOMPARE(entry.tiers, QStringList({"Tier3", "Tier4"}));
+}
+
+void TestTypesFile::readsEntryWithoutNominalAndCategory() const {
+    const QString path = writeFile(R"(<types>
+    <type name="TTC_AKMod">
+        <lifetime>10800</lifetime>
+        <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="0" count_in_player="0" crafted="0" deloot="0" />
+    </type>
+</types>
+)");
+
+    const auto types = TypesFile::load(path);
+
+    QVERIFY(types.has_value());
+    const TypeEntry entry = types->entries().first();
+    QCOMPARE(entry.name, QString("TTC_AKMod"));
+    QCOMPARE(entry.category, QString());
+    QVERIFY(!entry.nominal.has_value());
+    QCOMPARE(types->entries().size(), 1);
+    QVERIFY(entry.tiers.isEmpty());
+}
+
+void TestTypesFile::keepsZeroNominal() const {
+    const QString path = writeFile(R"(<types>
+    <type name="MMG_tt_vest_admin">
+        <nominal>0</nominal>
+        <category name="clothes" />
+    </type>
+</types>
+)");
+
+    const auto types = TypesFile::load(path);
+
+    QVERIFY(types.has_value());
+    QCOMPARE(types->entries().size(), 1);
+    QCOMPARE(types->entries().first().nominal, std::optional<int>(0));
+}
+
+void TestTypesFile::ignoresInvalidNominal() const {
+    const QString path = writeFile("<types><type name=\"A\"><nominal>abc</nominal></type></types>");
+
+    const auto types = TypesFile::load(path);
+
+    QVERIFY(types.has_value());
+    QCOMPARE(types->entries().size(), 1);
+    QVERIFY(!types->entries().first().nominal.has_value());
 }
 
 void TestTypesFile::failsOnWrongRoot() const {
