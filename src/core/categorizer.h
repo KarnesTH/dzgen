@@ -17,8 +17,9 @@ public:
     /// types.xml category are treated as having the most common category of the other entries.
     static QList<ItemCategory> categorize(const QList<TypeEntry> &entries);
 
-    /// Picks the rule group from the types.xml category, returns the category of the first rule whose pattern matches
-    /// the name and falls back to Weapons, Clothing or Other.
+    /// Picks the rule group from the types.xml category and returns the category of the first matching rule in that
+    /// group, then of the first matching rule in all groups, then the fallback of the group (Weapons, Clothing,
+    /// Containers, Tools, Food, Vehicle_Parts or Other).
     static QString categoryOf(const QString &name, const QString &typesCategory);
 
     /// Returns the vanilla market category whose traders and trader mode the given category takes over, or an empty

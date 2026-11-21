@@ -10,6 +10,11 @@ struct Rule {
     QRegularExpression pattern;
 };
 
+struct RuleGroup {
+    QList<Rule> rules;
+    QString fallback;
+};
+
 Rule rule(const QString &category, const QString &pattern) {
     return {category, QRegularExpression(pattern, QRegularExpression::CaseInsensitiveOption)};
 }
@@ -32,6 +37,7 @@ const QList<Rule> &weaponRules() {
 
 const QList<Rule> &clothingRules() {
     static const QList<Rule> rules{
+        rule("Ghillies", "ghillie"),
         rule("Holsters_And_Pouches", "sheath"),
         rule("Drinks", "bottle|canteen"),
         rule("Electronics", "headphones|radio"),
@@ -39,18 +45,17 @@ const QList<Rule> &clothingRules() {
         rule("Sweaters_And_Hoodies", "hoodie|sweater"),
         rule("Vests", "vest|chestrig|armor|plate_carrier|jpc"),
         rule("Holsters_And_Pouches", "pouch|holster"),
-        rule("Backpacks", "backpack|(^|_)pack(_|$)|bag|camelback|sling"),
+        rule("Backpacks", "backpack|pack(_|$)|bag|camelback|sling"),
         rule("Helmets", "helmet"),
-        rule("Masks", "balaclava|mask|shemagh|gaiter"),
-        rule("Hats_And_Hoods", "(^|_)(hat|cap|beanie|boonie|hood)(_|$)"),
+        rule("Masks", "balaclava|mask|shemagh|gaiter|keffiyeh"),
+        rule("Hats_And_Hoods", "hat(_|$)|cap(_|$)|beanie|boonie|beret|(^|_)hood(_|$)"),
         rule("Eyewear", "goggles|glasses|nvg"),
         rule("Gloves", "glove"),
         rule("Boots_And_Shoes", "boot|shoe"),
+        rule("Shirts_And_TShirts", "shirt|longsleeve"),
         rule("Pants_And_Shorts", "pants|trousers|shorts|jeans"),
         rule("Coats_And_Jackets", "jacket|coat|parka|smock"),
-        rule("Shirts_And_TShirts", "shirt|longsleeve"),
         rule("Belts", "belt"),
-        rule("Ghillies", "ghillie"),
     };
     return rules;
 }
@@ -59,16 +64,67 @@ const QList<Rule> &otherRules() {
     static const QList<Rule> rules{
         rule("Kits", "(^|_)kit(_|$)"),
         rule("Tents", "tent"),
-        rule("Containers", "crate|case|locker|cabinet|rack|box|fridge|safe|chest"),
+        rule("Knifes", "knife|machete|cleaver|sword|scimitar|akinaka|jambiya"),
+        rule("Melee_Weapons", "knuckles|baton|(^|_)bat(_|$)|mace|broom"),
+        rule("Locks", "codelock|(^|_)lock(_|$)"),
+        rule("Containers", "crate|case|locker|cabinet|rack(_|$)|box|fridge|safe|chest(_|$)|barrel|pot(_|$)|sack"),
         rule("Furnishings", "trash|table|shelf|stand|wagon|palette|storage|gun_wall"),
         rule("Gardening", "planter|greenhouse"),
+        rule("Supplies", "plank|brick|mortar|nail|rope|wire|tape"),
+    };
+    return rules;
+}
+
+const QList<Rule> &foodRules() {
+    static const QList<Rule> rules{
+        rule("Drinks", "soda|lassi|ayran|bottle|wine|juice|milk|water"),
+    };
+    return rules;
+}
+
+const QList<Rule> &vehicleRules() {
+    static const QList<Rule> rules{
+        rule("Vehicle_Parts", "(^|_)(doors?|hood|trunk|wheel|shield[a-z]*|bumper|fender)(_|$)"),
+        rule("Cars", "motorbike|offroad|hatchback|sedan|truck|landrover|uaz|tractor|(^|_)bus(_|$)|vodnik"),
     };
     return rules;
 }
 
 const QList<Rule> &allRules() {
-    static const QList<Rule> rules = weaponRules() + clothingRules() + otherRules();
+    static const QList<Rule> rules = weaponRules() + clothingRules() + otherRules() + foodRules() + vehicleRules();
     return rules;
+}
+
+RuleGroup groupFor(const QString &typesCategory) {
+    const QString group = typesCategory.toLower();
+    if (group == u"weapons") {
+        return {weaponRules(), "Weapons"};
+    }
+    if (group == u"clothes") {
+        return {clothingRules(), "Clothing"};
+    }
+    if (group == u"containers") {
+        return {clothingRules() + otherRules(), "Containers"};
+    }
+    if (group == u"tools") {
+        return {otherRules(), "Tools"};
+    }
+    if (group == u"food") {
+        return {foodRules(), "Food"};
+    }
+    if (group == u"lootdispatch" || group == u"vehiclesparts") {
+        return {vehicleRules(), "Vehicle_Parts"};
+    }
+    return {{}, "Other"};
+}
+
+QString firstMatch(const QList<Rule> &rules, const QString &name) {
+    for (const Rule &rule : rules) {
+        if (rule.pattern.match(name).hasMatch()) {
+            return rule.category;
+        }
+    }
+    return {};
 }
 }
 
@@ -89,26 +145,15 @@ QList<ItemCategory> Categorizer::categorize(const QList<TypeEntry> &entries) {
 }
 
 QString Categorizer::categoryOf(const QString &name, const QString &typesCategory) {
-    const QString group = typesCategory.toLower();
+    const RuleGroup group = groupFor(typesCategory);
 
-    const QList<Rule> *rules = &allRules();
-    QString fallback = "Other";
-    if (group == u"weapons") {
-        rules = &weaponRules();
-        fallback = "Weapons";
-    } else if (group == u"clothes" || group == u"containers") {
-        rules = &clothingRules();
-        fallback = "Clothing";
-    } else if (group == u"tools") {
-        rules = &otherRules();
+    if (const QString category = firstMatch(group.rules, name); !category.isEmpty()) {
+        return category;
     }
-
-    for (const Rule &rule : *rules) {
-        if (rule.pattern.match(name).hasMatch()) {
-            return rule.category;
-        }
+    if (const QString category = firstMatch(allRules(), name); !category.isEmpty()) {
+        return category;
     }
-    return fallback;
+    return group.fallback;
 }
 
 QString Categorizer::templateOf(const QString &category) {

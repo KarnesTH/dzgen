@@ -3,16 +3,16 @@
 #include <QTest>
 
 namespace {
-class TestCategorizer : public QObject {
-    Q_OBJECT
+    class TestCategorizer : public QObject {
+        Q_OBJECT
 
-private slots:
-    void assignsCategory_data() const;
-    void assignsCategory() const;
-    void inheritsDominantCategory() const;
-    void returnsTemplates() const;
-    void sortsCategoriesByName() const;
-};
+    private slots:
+        void assignsCategory_data() const;
+        void assignsCategory() const;
+        void inheritsDominantCategory() const;
+        void returnsTemplates() const;
+        void sortsCategoriesByName() const;
+    };
 }
 
 void TestCategorizer::assignsCategory_data() const {
@@ -45,7 +45,26 @@ void TestCategorizer::assignsCategory_data() const {
     QTest::newRow("locker") << QString("mmg_equipment_locker_green") << QString("tools") << QString("Containers");
     QTest::newRow("furnishing") << QString("mmg_wall_shelf_wood") << QString("tools") << QString("Furnishings");
     QTest::newRow("unknown category") << QString("mmg_greenhouse") << QString("lantia") << QString("Gardening");
-    QTest::newRow("other fallback") << QString("Something") << QString("food") << QString("Other");
+    QTest::newRow("camel case hat") << QString("TurbanHat_Green") << QString("clothes") << QString("Hats_And_Hoods");
+    QTest::newRow("camel case cap") << QString("MilitaryCap_BDU") << QString("clothes") << QString("Hats_And_Hoods");
+    QTest::newRow("short sleeve is a shirt") << QString("ShortSleeveShirt_White") << QString("clothes") << QString("Shirts_And_TShirts");
+    QTest::newRow("ghillie hood") << QString("GhillieHood_Desert") << QString("clothes") << QString("Ghillies");
+    QTest::newRow("keffiyeh") << QString("Keffiyeh_Black") << QString("clothes") << QString("Masks");
+    QTest::newRow("nbc pack") << QString("NBCPack_Grey") << QString("") << QString("Backpacks");
+    QTest::newRow("bag in wrong types category") << QString("TortillaBag_Desert") << QString("weapons") << QString("Backpacks");
+    QTest::newRow("knife in weapons") << QString("Akinaka") << QString("weapons") << QString("Knifes");
+    QTest::newRow("baton") << QString("PoliceBaton") << QString("weapons") << QString("Melee_Weapons");
+    QTest::newRow("winchester is no chest") << QString("TTC_Winchester1873") << QString("weapons") << QString("Weapons");
+    QTest::newRow("crackers are no rack") << QString("SpicyCrackers") << QString("food") << QString("Food");
+    QTest::newRow("drink") << QString("SodaCan_Takola") << QString("food") << QString("Drinks");
+    QTest::newRow("ceramic pot") << QString("CeramicPot_White") << QString("containers") << QString("Containers");
+    QTest::newRow("code lock") << QString("DigitalCodeLock") << QString("tools") << QString("Locks");
+    QTest::newRow("planks") << QString("PileOfWoodenPlanks") << QString("tools") << QString("Supplies");
+    QTest::newRow("tools fallback") << QString("SmallStone") << QString("tools") << QString("Tools");
+    QTest::newRow("vehicle hood") << QString("Offroad_02_Hood_Beige") << QString("lootdispatch") << QString("Vehicle_Parts");
+    QTest::newRow("motorbike shield") << QString("Motorbike_02_ShieldLeft_Blue") << QString("") << QString("Vehicle_Parts");
+    QTest::newRow("motorbike") << QString("Motorbike_01_Blue") << QString("") << QString("Cars");
+    QTest::newRow("other fallback") << QString("Something") << QString("") << QString("Other");
 }
 
 void TestCategorizer::assignsCategory() const {

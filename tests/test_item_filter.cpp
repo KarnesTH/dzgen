@@ -59,6 +59,8 @@ void TestItemFilter::excludesByDefault_data() const {
     QTest::newRow("static") << QString("Static_FrozenScientist_DE") << false << ExclusionReason::WorldObject;
     QTest::newRow("wreck") << QString("Wreck_UH1Y") << false << ExclusionReason::WorldObject;
     QTest::newRow("contaminated area") << QString("ContaminatedArea_Dynamic") << false << ExclusionReason::WorldObject;
+    QTest::newRow("bonfire") << QString("Bonfire") << false << ExclusionReason::WorldObject;
+    QTest::newRow("christmas tree") << QString("ChristmasTree") << false << ExclusionReason::WorldObject;
     QTest::newRow("ruined") << QString("CivSedanWheel_Ruined") << false << ExclusionReason::ItemState;
     QTest::newRow("opened") << QString("TunaCan_Opened") << false << ExclusionReason::ItemState;
     QTest::newRow("crafted") << QString("TTC_ModDMR_556") << true << ExclusionReason::Crafted;
