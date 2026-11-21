@@ -16,6 +16,8 @@ private slots:
     void collectsClassNamesAndVariants() const;
     void readsFileWithByteOrderMark() const;
     void ignoresOtherFiles() const;
+    void storesMedianPrices() const;
+    void calculatesMedian() const;
     void failsOnInvalidJson() const;
     void failsOnMissingFolder() const;
 
@@ -91,6 +93,31 @@ void TestMarketCatalog::ignoresOtherFiles() const {
 
     QVERIFY(catalog.has_value());
     QCOMPARE(catalog->size(), 1);
+}
+
+void TestMarketCatalog::storesMedianPrices() const {
+    writeFile("Pistols.json", R"({"Items": [
+        {"ClassName": "a", "MaxPriceThreshold": 1040},
+        {"ClassName": "b", "MaxPriceThreshold": 625},
+        {"ClassName": "c", "MaxPriceThreshold": 2000}
+    ]})");
+    writeFile("Ammo.json", R"({"Items": [{"ClassName": "d", "MaxPriceThreshold": 165}]})");
+    writeFile("Empty.json", R"({"Items": []})");
+
+    const auto catalog = MarketCatalog::load(m_dir->path());
+
+    QVERIFY(catalog.has_value());
+    QCOMPARE(catalog->medianMaxPrice("Pistols"), std::optional<int>(1040));
+    QCOMPARE(catalog->medianMaxPrice("Ammo"), std::optional<int>(165));
+    QVERIFY(!catalog->medianMaxPrice("Empty").has_value());
+    QVERIFY(!catalog->medianMaxPrice("Missing").has_value());
+    QCOMPARE(catalog->defaultMaxPrice(), std::optional<int>(602));
+}
+
+void TestMarketCatalog::calculatesMedian() const {
+    QCOMPARE(MarketCatalog::median({5, 1, 3}), std::optional<int>(3));
+    QCOMPARE(MarketCatalog::median({4, 1, 3, 2}), std::optional<int>(2));
+    QVERIFY(!MarketCatalog::median({}).has_value());
 }
 
 void TestMarketCatalog::failsOnInvalidJson() const {

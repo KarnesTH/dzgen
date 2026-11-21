@@ -32,6 +32,8 @@ add_library(dzgen_core STATIC
         src/core/prefix_detector.cpp
         src/core/variant_grouper.h
         src/core/variant_grouper.cpp
+        src/core/price_calculator.h
+        src/core/price_calculator.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -89,3 +91,7 @@ add_test(NAME test_prefix_detector COMMAND test_prefix_detector)
 add_executable(test_variant_grouper tests/test_variant_grouper.cpp)
 target_link_libraries(test_variant_grouper PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_variant_grouper COMMAND test_variant_grouper)
+
+add_executable(test_price_calculator tests/test_price_calculator.cpp)
+target_link_libraries(test_price_calculator PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_price_calculator COMMAND test_price_calculator)

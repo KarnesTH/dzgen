@@ -12,7 +12,7 @@ struct ItemGroup {
 
 class VariantGrouper {
 public:
-    /// Removes a trailing color or camo suffix (e.g. _black, _dark_woodland, _bluerust) from every name and groups
+    /// Removes a trailing color or camo suffix (e.g. _black, _dark_woodland, _multicam_tropic, _bluerust) from every name and groups
     /// entries with the same remaining stem. The entry named exactly like the stem becomes the base, otherwise the
     /// alphabetically first one. Groups keep the order in which their stems first appear.
     static QList<ItemGroup> group(const QList<TypeEntry> &entries);

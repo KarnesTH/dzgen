@@ -37,7 +37,7 @@ QList<ItemGroup> VariantGrouper::group(const QList<TypeEntry> &entries) {
 
 QString VariantGrouper::stemOf(const QString &name) {
     static const QRegularExpression suffix(
-        "_((dark|light)_)?(black|green|blue|red|tan|grey|gray|brown|white|beige|woodland|yellow|ucp|olive|tropic|"
+        "_((dark|light|multicam)_)?(black|green|blue|red|tan|grey|gray|brown|white|beige|woodland|yellow|ucp|olive|tropic|"
         "alpine|atacs|erdl|multicam|multicamblack|desert|orange|winter|camo|pink|khaki|navyblue|navy|natural|gold|"
         "purple|digitan|digi|upc|autumn|summer|spring|violet|wine|snow|wood|skyblue|lightblue|darkgrey|mossy|spotted|"
         "od|multi|nwu|worn|[a-z]+rust)$",

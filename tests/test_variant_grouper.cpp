@@ -38,6 +38,7 @@ void TestVariantGrouper::removesColorSuffix_data() const {
 
     QTest::newRow("single word color") << QString("MMG_JPC_Vest_alpine") << QString("MMG_JPC_Vest");
     QTest::newRow("two word camo") << QString("MMG_JPC_Vest_dark_woodland") << QString("MMG_JPC_Vest");
+    QTest::newRow("multicam camo") << QString("MMG_JPC_Vest_multicam_tropic") << QString("MMG_JPC_Vest");
     QTest::newRow("upper case") << QString("TTC_Universal_Suppressor_BLACK") << QString("TTC_Universal_Suppressor");
     QTest::newRow("rust color") << QString("Offroad_02_Door_1_1_BeigeRust") << QString("Offroad_02_Door_1_1");
     QTest::newRow("no color") << QString("TTC_KAC") << QString("TTC_KAC");

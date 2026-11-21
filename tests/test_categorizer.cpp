@@ -3,16 +3,16 @@
 #include <QTest>
 
 namespace {
-    class TestCategorizer : public QObject {
-        Q_OBJECT
+class TestCategorizer : public QObject {
+    Q_OBJECT
 
-    private slots:
-        void assignsCategory_data() const;
-        void assignsCategory() const;
-        void inheritsDominantCategory() const;
-        void returnsTemplates() const;
-        void sortsCategoriesByName() const;
-    };
+private slots:
+    void assignsCategory_data() const;
+    void assignsCategory() const;
+    void inheritsDominantCategory() const;
+    void returnsTemplates() const;
+    void sortsCategoriesByName() const;
+};
 }
 
 void TestCategorizer::assignsCategory_data() const {
@@ -34,6 +34,8 @@ void TestCategorizer::assignsCategory_data() const {
     QTest::newRow("weapon fallback") << QString("TTC_HK416Tan") << QString("weapons") << QString("Weapons");
     QTest::newRow("mag pouch is a pouch") << QString("MMG_Mag_Pouch_alpine") << QString("clothes") << QString("Holsters_And_Pouches");
     QTest::newRow("vest") << QString("MMG_JPC_Vest_alpine") << QString("clothes") << QString("Vests");
+    QTest::newRow("armor") << QString("MMG_MK_III_Armor_alpine") << QString("clothes") << QString("Vests");
+    QTest::newRow("armored helmet") << QString("mmg_armored_helmet_black") << QString("clothes") << QString("Helmets");
     QTest::newRow("backpack") << QString("MMG_carrier_backpack_alpine") << QString("clothes") << QString("Backpacks");
     QTest::newRow("bottle") << QString("MMG_bottle_alpine") << QString("clothes") << QString("Drinks");
     QTest::newRow("patch") << QString("MMG_patch_rubber_medic") << QString("clothes") << QString("Armbands");

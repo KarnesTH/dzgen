@@ -2,17 +2,18 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="74" />
-      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="54" />
-      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="66" />
-      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="50" />
-      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="82" />
-      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="78" />
-      <lineNumber testId="path:CMakeLists.txt test:test_prefix_detector" value="86" />
-      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="58" />
-      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="70" />
-      <lineNumber testId="path:CMakeLists.txt test:test_variant_grouper" value="90" />
-      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="62" />
+      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="76" />
+      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="56" />
+      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="68" />
+      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="52" />
+      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="84" />
+      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="80" />
+      <lineNumber testId="path:CMakeLists.txt test:test_prefix_detector" value="88" />
+      <lineNumber testId="path:CMakeLists.txt test:test_price_calculator" value="96" />
+      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="60" />
+      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="72" />
+      <lineNumber testId="path:CMakeLists.txt test:test_variant_grouper" value="92" />
+      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="64" />
     </ctestState>
   </component>
 </project>

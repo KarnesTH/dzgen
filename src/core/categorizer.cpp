@@ -43,7 +43,7 @@ const QList<Rule> &clothingRules() {
         rule("Electronics", "headphones|radio"),
         rule("Armbands", "patch|armband"),
         rule("Sweaters_And_Hoodies", "hoodie|sweater"),
-        rule("Vests", "vest|chestrig|armor|plate_carrier|jpc"),
+        rule("Vests", "vest|chestrig|(^|_)armor(_|$)|plate_carrier|jpc"),
         rule("Holsters_And_Pouches", "pouch|holster"),
         rule("Backpacks", "backpack|pack(_|$)|bag|camelback|sling"),
         rule("Helmets", "helmet"),
