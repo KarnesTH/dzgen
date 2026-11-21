@@ -7,6 +7,7 @@ namespace {
 const QString ConfigFileName = "serverDZ.cfg";
 const QString WhitelistFileName = "whitelist.txt";
 const QString MissionsFolderName = "mpmissions";
+const QString ProfilesFolderName = "profiles";
 }
 
 std::expected<ServerDirectory, QString> ServerDirectory::open(const QString &rootPath) {
@@ -47,6 +48,10 @@ QString ServerDirectory::whitelistPath() const {
 
 QString ServerDirectory::missionPath() const {
     return m_missionPath;
+}
+
+QString ServerDirectory::profilesPath() const {
+    return m_root.filePath(ProfilesFolderName);
 }
 
 QStringList ServerDirectory::modIds() const {

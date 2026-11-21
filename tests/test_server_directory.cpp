@@ -6,25 +6,25 @@
 #include <memory>
 
 namespace {
-    class TestServerDirectory : public QObject {
-        Q_OBJECT
+class TestServerDirectory : public QObject {
+    Q_OBJECT
 
-    private slots:
-        void init();
-        void cleanup();
-        void opensValidServer() const;
-        void findsModIds() const;
-        void ignoresCommentedTemplate() const;
-        void failsWithoutConfig() const;
-        void failsWithoutTemplate() const;
-        void failsWithoutMissionFolder() const;
+private slots:
+    void init();
+    void cleanup();
+    void opensValidServer() const;
+    void findsModIds() const;
+    void ignoresCommentedTemplate() const;
+    void failsWithoutConfig() const;
+    void failsWithoutTemplate() const;
+    void failsWithoutMissionFolder() const;
 
-    private:
-        void writeConfig(const QByteArray &content) const;
-        void createFolder(const QString &relativePath) const;
+private:
+    void writeConfig(const QByteArray &content) const;
+    void createFolder(const QString &relativePath) const;
 
-        std::unique_ptr<QTemporaryDir> m_dir;
-    };
+    std::unique_ptr<QTemporaryDir> m_dir;
+};
 }
 
 void TestServerDirectory::init() {
@@ -46,6 +46,7 @@ void TestServerDirectory::opensValidServer() const {
     QCOMPARE(server->configPath(), m_dir->filePath("serverDZ.cfg"));
     QCOMPARE(server->whitelistPath(), m_dir->filePath("whitelist.txt"));
     QCOMPARE(server->missionPath(), m_dir->filePath("mpmissions/dayzOffline.chernarusplus"));
+    QCOMPARE(server->profilesPath(), m_dir->filePath("profiles"));
 }
 
 void TestServerDirectory::findsModIds() const {

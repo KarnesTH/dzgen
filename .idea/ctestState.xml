@@ -2,13 +2,15 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="67" />
-      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="47" />
-      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="59" />
-      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="43" />
-      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="51" />
-      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="63" />
-      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="55" />
+      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="70" />
+      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="50" />
+      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="62" />
+      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="46" />
+      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="78" />
+      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="74" />
+      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="54" />
+      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="66" />
+      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="58" />
     </ctestState>
   </component>
 </project>

@@ -24,8 +24,11 @@ add_library(dzgen_core STATIC
         src/core/types_file.cpp
         src/core/categorizer.h
         src/core/categorizer.cpp
+        src/core/market_catalog.h
+        src/core/market_catalog.cpp
+        src/core/item_filter.h
+        src/core/item_filter.cpp
 )
-
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
 
@@ -66,3 +69,11 @@ add_test(NAME test_types_file COMMAND test_types_file)
 add_executable(test_categorizer tests/test_categorizer.cpp)
 target_link_libraries(test_categorizer PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_categorizer COMMAND test_categorizer)
+
+add_executable(test_market_catalog tests/test_market_catalog.cpp)
+target_link_libraries(test_market_catalog PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_market_catalog COMMAND test_market_catalog)
+
+add_executable(test_item_filter tests/test_item_filter.cpp)
+target_link_libraries(test_item_filter PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_item_filter COMMAND test_item_filter)

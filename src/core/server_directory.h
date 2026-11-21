@@ -14,6 +14,7 @@ public:
     QString configPath() const;
     QString whitelistPath() const;
     QString missionPath() const;
+    QString profilesPath() const;
 
     /// Lists all folders in the root path whose names consist only of ASCII digits.
     QStringList modIds() const;
