@@ -34,6 +34,8 @@ add_library(dzgen_core STATIC
         src/core/variant_grouper.cpp
         src/core/price_calculator.h
         src/core/price_calculator.cpp
+        src/core/expansion_market_writer.h
+        src/core/expansion_market_writer.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -95,3 +97,7 @@ add_test(NAME test_variant_grouper COMMAND test_variant_grouper)
 add_executable(test_price_calculator tests/test_price_calculator.cpp)
 target_link_libraries(test_price_calculator PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_price_calculator COMMAND test_price_calculator)
+
+add_executable(test_expansion_market_writer tests/test_expansion_market_writer.cpp)
+target_link_libraries(test_expansion_market_writer PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_expansion_market_writer COMMAND test_expansion_market_writer)
