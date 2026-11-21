@@ -28,6 +28,10 @@ add_library(dzgen_core STATIC
         src/core/market_catalog.cpp
         src/core/item_filter.h
         src/core/item_filter.cpp
+        src/core/prefix_detector.h
+        src/core/prefix_detector.cpp
+        src/core/variant_grouper.h
+        src/core/variant_grouper.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -77,3 +81,11 @@ add_test(NAME test_market_catalog COMMAND test_market_catalog)
 add_executable(test_item_filter tests/test_item_filter.cpp)
 target_link_libraries(test_item_filter PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_item_filter COMMAND test_item_filter)
+
+add_executable(test_prefix_detector tests/test_prefix_detector.cpp)
+target_link_libraries(test_prefix_detector PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_prefix_detector COMMAND test_prefix_detector)
+
+add_executable(test_variant_grouper tests/test_variant_grouper.cpp)
+target_link_libraries(test_variant_grouper PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_variant_grouper COMMAND test_variant_grouper)

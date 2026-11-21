@@ -2,15 +2,17 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="70" />
-      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="50" />
-      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="62" />
-      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="46" />
-      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="78" />
-      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="74" />
-      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="54" />
-      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="66" />
-      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="58" />
+      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="74" />
+      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="54" />
+      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="66" />
+      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="50" />
+      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="82" />
+      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="78" />
+      <lineNumber testId="path:CMakeLists.txt test:test_prefix_detector" value="86" />
+      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="58" />
+      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="70" />
+      <lineNumber testId="path:CMakeLists.txt test:test_variant_grouper" value="90" />
+      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="62" />
     </ctestState>
   </component>
 </project>
