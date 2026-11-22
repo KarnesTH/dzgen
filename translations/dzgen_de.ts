@@ -674,6 +674,93 @@
         </message>
     </context>
     <context>
+        <name>GuidPage</name>
+        <message>
+            <source>GUID &amp; Whitelist</source>
+            <translation>GUID &amp; Whitelist</translation>
+        </message>
+        <message>
+            <source>Generates the BattlEye GUID of a SteamID64 and maintains whitelist.txt.</source>
+            <translation>Erzeugt die BattlEye-GUID einer SteamID64 und pflegt die whitelist.txt.</translation>
+        </message>
+        <message>
+            <source>Generate GUID</source>
+            <translation>GUID erzeugen</translation>
+        </message>
+        <message>
+            <source>SteamID64</source>
+            <translation>SteamID64</translation>
+        </message>
+        <message>
+            <source>17 digits, starts with 7656119</source>
+            <translation>17 Ziffern, beginnt mit 7656119</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopieren</translation>
+        </message>
+        <message>
+            <source>e.g. player name</source>
+            <translation>z. B. Spielername</translation>
+        </message>
+        <message>
+            <source>Comment</source>
+            <translation>Kommentar</translation>
+        </message>
+        <message>
+            <source>Saved behind the GUID as // comment</source>
+            <translation>Wird hinter der GUID als // Kommentar gespeichert</translation>
+        </message>
+        <message>
+            <source>Add to whitelist</source>
+            <translation>Zur Whitelist hinzufügen</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>GUID</source>
+            <translation>GUID</translation>
+        </message>
+        <message>
+            <source>On the whitelist</source>
+            <translation>Auf der Whitelist</translation>
+        </message>
+        <message>
+            <source>Not on the whitelist</source>
+            <translation>Nicht auf der Whitelist</translation>
+        </message>
+        <message>
+            <source>active</source>
+            <translation>aktiv</translation>
+        </message>
+        <message>
+            <source>inactive</source>
+            <translation>inaktiv</translation>
+        </message>
+        <message>
+            <source>enableWhitelist = 1 is not set in serverDZ.cfg</source>
+            <translation>enableWhitelist = 1 ist in der serverDZ.cfg nicht gesetzt</translation>
+        </message>
+        <message>
+            <source>whitelist.txt · %1</source>
+            <translation>whitelist.txt · %1</translation>
+        </message>
+        <message>
+            <source>1 entry</source>
+            <translation>1 Eintrag</translation>
+        </message>
+        <message>
+            <source>%1 entries</source>
+            <translation>%1 Einträge</translation>
+        </message>
+        <message>
+            <source>Whitelist</source>
+            <translation>Whitelist</translation>
+        </message>
+    </context>
+    <context>
         <name>InstalledMod</name>
         <message>
             <source>Server folder not found: %1</source>
@@ -720,6 +807,10 @@
         <message>
             <source>Overview</source>
             <translation>Übersicht</translation>
+        </message>
+        <message>
+            <source>GUID &amp;&amp; Whitelist</source>
+            <translation>GUID &amp;&amp; Whitelist</translation>
         </message>
     </context>
     <context>

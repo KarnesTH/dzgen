@@ -3,6 +3,7 @@
 #include "core/installed_mod.h"
 #include "core/trader_plan.h"
 #include "gui/icons.h"
+#include "gui/pages/guid_page.h"
 #include "gui/pages/overview_page.h"
 
 #include <QCoreApplication>
@@ -74,6 +75,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     addPage("home", tr("Overview"), overview,
             [overview](const ServerDirectory &server) { overview->setServer(server); });
     connect(overview, &OverviewPage::pageRequested, this, &MainWindow::showPage);
+    auto *guid = new GuidPage;
+    addPage("id", tr("GUID && Whitelist"), guid, [guid](const ServerDirectory &server) { guid->setServer(server); });
 
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);

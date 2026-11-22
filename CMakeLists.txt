@@ -70,6 +70,10 @@ add_executable(dzgen
         src/gui/pages/server_picker_page.cpp
         src/gui/pages/overview_page.h
         src/gui/pages/overview_page.cpp
+        src/gui/pages/guid_page.h
+        src/gui/pages/guid_page.cpp
+        src/gui/widgets/field.h
+        src/gui/widgets/field.cpp
         src/gui/widgets/info_box.h
         src/gui/widgets/info_box.cpp
         src/gui/widgets/page_header.h
