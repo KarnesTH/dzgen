@@ -74,6 +74,8 @@ add_executable(dzgen
         src/gui/pages/guid_page.cpp
         src/gui/pages/day_night_page.h
         src/gui/pages/day_night_page.cpp
+        src/gui/widgets/divider.h
+        src/gui/widgets/divider.cpp
         src/gui/widgets/field.h
         src/gui/widgets/field.cpp
         src/gui/widgets/info_box.h
@@ -127,6 +129,7 @@ target_compile_definitions(dzgen PRIVATE DZGEN_VERSION="${PROJECT_VERSION}")
 target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets Qt::Svg)
 
 file(GLOB DZGEN_ICONS CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} assets/icons/*.svg)
+qt_add_resources(dzgen "dzgen_logo" PREFIX "/" BASE assets FILES assets/dzgen_logo.svg)
 qt_add_resources(dzgen "dzgen_icons" PREFIX "/" BASE assets FILES ${DZGEN_ICONS})
 qt_add_resources(dzgen "dzgen_styles" PREFIX "/" BASE resources FILES resources/styles/kd-ui.qss)
 

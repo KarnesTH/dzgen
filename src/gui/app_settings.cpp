@@ -42,3 +42,11 @@ bool AppSettings::overwriteByDefault() const {
 void AppSettings::setOverwriteByDefault(bool overwrite) {
     m_settings.setValue("overwriteByDefault", overwrite);
 }
+
+bool AppSettings::sidebarCollapsed() const {
+    return m_settings.value("sidebarCollapsed", false).toBool();
+}
+
+void AppSettings::setSidebarCollapsed(bool collapsed) {
+    m_settings.setValue("sidebarCollapsed", collapsed);
+}

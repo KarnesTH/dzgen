@@ -3,6 +3,7 @@
 #include "core/day_night_cycle.h"
 #include "core/economy_core.h"
 #include "core/installed_mod.h"
+#include "core/prefix_detector.h"
 #include "core/service_installer.h"
 #include "core/trader_plan.h"
 #include "core/types_file.h"
@@ -12,8 +13,7 @@
 #include "gui/widgets/page_header.h"
 
 #include <QDir>
-#include <QFileInfo>
-#include <QHBoxLayout>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -21,6 +21,8 @@
 #include <algorithm>
 
 namespace {
+    enum Value { Map, Mods, TradeSystem, DayNight, BattlEye, WhitelistEntries, LaunchMethod, System };
+
     QString entryCount(qsizetype count) {
         return count == 1 ? OverviewPage::tr("1 entry") : OverviewPage::tr("%1 entries").arg(count);
     }
@@ -40,68 +42,43 @@ OverviewPage::OverviewPage(QWidget *parent) : QWidget(parent) {
     header->addAction(reload);
     layout->addWidget(header);
 
-    auto *stats = new QHBoxLayout;
-    stats->setSpacing(12);
-    for (const QString &title: {tr("Mission"), tr("Mods"), tr("Trade system"), tr("Day/Night")}) {
-        auto *frame = new QFrame;
-        frame->setProperty("role", "stat");
-        auto *frameLayout = new QVBoxLayout(frame);
-        frameLayout->setContentsMargins(20, 18, 20, 18);
-        frameLayout->setSpacing(8);
-        auto *titleLabel = new QLabel(title.toUpper());
-        titleLabel->setProperty("role", "stat-title");
+    auto *serverCard = new Card(tr("Server"));
+    auto *grid = new QGridLayout;
+    grid->setHorizontalSpacing(20);
+    grid->setVerticalSpacing(20);
+    const QStringList keys{
+        tr("Mission"), tr("Mods"), tr("Trade system"), tr("Day/Night"),
+        tr("BattlEye"), tr("Whitelist"), tr("Launch method"), tr("Platform")
+    };
+    for (int index = 0; index < keys.size(); ++index) {
+        auto *cell = new QVBoxLayout;
+        cell->setSpacing(4);
+        auto *key = new QLabel(keys.at(index));
+        key->setProperty("role", "field-hint");
         auto *value = new QLabel;
-        value->setProperty("role", "stat-value");
-        auto *description = new QLabel;
-        description->setProperty("role", "stat-desc");
-        frameLayout->addWidget(titleLabel);
-        frameLayout->addWidget(value);
-        frameLayout->addWidget(description);
-        stats->addWidget(frame, 1);
+        cell->addWidget(key);
+        cell->addWidget(value);
+        grid->addLayout(cell, index / 4, index % 4);
         m_values.append(value);
-        m_descriptions.append(description);
     }
-    layout->addLayout(stats);
+    for (int column = 0; column < 4; ++column) {
+        grid->setColumnStretch(column, 1);
+    }
+    serverCard->body()->addLayout(grid);
+    layout->addWidget(serverCard);
 
-    auto *row = new QHBoxLayout;
-    row->setSpacing(20);
-    auto *sourcesCard = new Card(tr("Types sources from cfgeconomycore.xml"));
-    m_sources = new QTableWidget(0, 2);
-    m_sources->setHorizontalHeaderLabels({tr("Source"), tr("Types")});
+    auto *sourcesCard = new Card(tr("Types sources"));
+    m_sources = new QTableWidget(0, 3);
+    m_sources->setHorizontalHeaderLabels({tr("Source"), tr("Prefix"), tr("Types")});
     m_sources->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_sources->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_sources->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_sources->verticalHeader()->hide();
     m_sources->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_sources->setSelectionMode(QAbstractItemView::NoSelection);
     sourcesCard->body()->addWidget(m_sources);
-    row->addWidget(sourcesCard, 1);
-
-    auto *side = new QVBoxLayout;
-    side->setSpacing(20);
-    m_info = new InfoBox(tr("Server"));
-    side->addWidget(m_info);
-    auto *generators = new Card(tr("Generators"));
-    const QList<std::pair<QString, QString> > buttons{
-        {"id", tr("GUID & Whitelist")}, {"moon", tr("Day/Night cycle")},
-        {"shopping-cart", tr("Trader")}, {"rocket", tr("Launch parameters")}
-    };
-    for (qsizetype index = 0; index < buttons.size(); ++index) {
-        auto *button = new QPushButton(QString(buttons.at(index).second).replace('&', "&&"));
-        button->setProperty("align", "left");
-        button->ensurePolished();
-        button->setIcon(Icons::get(buttons.at(index).first, button->palette().color(QPalette::ButtonText)));
-        generators->body()->addWidget(button);
-        connect(button, &QPushButton::clicked, this, [this, index] {
-            emit pageRequested(static_cast<int>(index) + 1);
-        });
-    }
-    side->addWidget(generators);
-    side->addStretch(1);
-    auto *sideWidget = new QWidget;
-    sideWidget->setFixedWidth(340);
-    sideWidget->setLayout(side);
-    side->setContentsMargins(0, 0, 0, 0);
-    row->addWidget(sideWidget);
-    layout->addLayout(row, 1);
+    sourcesCard->setFooterText(tr("From cfgeconomycore.xml"));
+    layout->addWidget(sourcesCard, 1);
 
     connect(reload, &QPushButton::clicked, this, [this] {
         if (m_server) {
@@ -112,15 +89,10 @@ OverviewPage::OverviewPage(QWidget *parent) : QWidget(parent) {
 
 void OverviewPage::setServer(const ServerDirectory &server) {
     m_server = server;
-    const QString mission = QFileInfo(server.missionPath()).fileName();
-    m_values[0]->setText(mission.section('.', -1));
-    m_descriptions[0]->setText(mission);
+    const QDir root(server.rootPath());
 
     const auto mods = InstalledMod::scan(server.rootPath());
     const qsizetype serverMods = mods ? std::ranges::count_if(*mods, &InstalledMod::serverMod) : 0;
-    m_values[1]->setText(QString::number(mods ? mods->size() : 0));
-    m_descriptions[1]->setText(tr("installed, %1 server mods").arg(serverMods));
-
     QStringList systems;
     for (const TradeTarget target: TraderPlan::targets(server)) {
         systems.append(target == TradeTarget::Expansion
@@ -129,58 +101,51 @@ void OverviewPage::setServer(const ServerDirectory &server) {
                                  ? "Trader"
                                  : "TraderPlus");
     }
-    m_values[2]->setText(systems.isEmpty() ? tr("none") : systems.join(", "));
-    m_descriptions[2]->setText(systems.isEmpty()
-                                   ? tr("no trade system found")
-                                   : QDir(server.rootPath()).relativeFilePath(server.profilesPath()));
-
     const auto day = DayNightCycle::currentValue(server.configPath(), "serverTimeAcceleration");
     const auto night = DayNightCycle::currentValue(server.configPath(), "serverNightTimeAcceleration");
-    m_values[3]->setText(day && night ? QString::fromUtf8("×%1 / ×%2").arg(*day).arg(*night) : tr("not set"));
-    m_descriptions[3]->setText(QFileInfo(server.configPath()).fileName());
+    const auto whitelist = Whitelist::load(server.whitelistPath());
+    QString launchMethod = tr("not set up");
+    if (QFile::exists(ServiceInstaller("dayz-server").unitPath())) {
+        launchMethod = tr("systemd service");
+    } else if (root.exists("start_server.sh")) {
+        launchMethod = "start_server.sh";
+    } else if (root.exists("start_server.bat")) {
+        launchMethod = "start_server.bat";
+    } else if (root.exists("start_server.ps1")) {
+        launchMethod = "start_server.ps1";
+    }
+
+    m_values[Map]->setText(server.mapName());
+    m_values[Mods]->setText(tr("%1 installed, %2 server mods").arg(mods ? mods->size() : 0).arg(serverMods));
+    m_values[TradeSystem]->setText(systems.isEmpty() ? tr("none") : systems.join(", "));
+    m_values[DayNight]->setText(day && night ? QString::fromUtf8("×%1 / ×%2").arg(*day).arg(*night) : tr("not set"));
+    m_values[BattlEye]->setText(root.exists("battleye") ? tr("present") : tr("missing"));
+    m_values[WhitelistEntries]->setText(whitelist ? entryCount(whitelist->entries().size()) : tr("missing"));
+    m_values[LaunchMethod]->setText(launchMethod);
+    m_values[System]->setText(server.windowsServer() ? "Windows" : "Linux");
 
     m_sources->setRowCount(0);
     if (const auto core = EconomyCore::load(server.missionPath())) {
-        QList<std::pair<QString, qsizetype> > counts;
+        QList<std::pair<QString, QList<TypeEntry> > > sources;
         for (const TypesSource &source: core->typesSources()) {
             const auto types = TypesFile::load(source.path);
-            const qsizetype count = types ? types->entries().size() : 0;
-            auto existing = std::ranges::find(counts, source.folder, &std::pair<QString, qsizetype>::first);
-            if (existing == counts.end()) {
-                counts.append({source.folder, count});
+            const QList<TypeEntry> entries = types ? types->entries() : QList<TypeEntry>();
+            auto existing = std::ranges::find(sources, source.folder, &std::pair<QString, QList<TypeEntry> >::first);
+            if (existing == sources.end()) {
+                sources.append({source.folder, entries});
             } else {
-                existing->second += count;
+                existing->second.append(entries);
             }
         }
-        for (const auto &[folder, count]: counts) {
+        for (const auto &[folder, entries]: sources) {
             const int row = m_sources->rowCount();
             m_sources->insertRow(row);
             m_sources->setItem(row, 0, new QTableWidgetItem(folder));
-            auto *countItem = new QTableWidgetItem(QString::number(count));
-            countItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            m_sources->setItem(row, 1, countItem);
+            const auto prefix = folder == u"db" ? std::optional<QString>("Vanilla") : PrefixDetector::detect(entries);
+            m_sources->setItem(row, 1, new QTableWidgetItem(prefix.value_or(QString())));
+            auto *count = new QTableWidgetItem(QString::number(entries.size()));
+            count->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            m_sources->setItem(row, 2, count);
         }
     }
-
-    const QDir root(server.rootPath());
-    const auto whitelist = Whitelist::load(server.whitelistPath());
-    QString launchFile = tr("none");
-    if (QFile::exists(ServiceInstaller("dayz-server").unitPath())) {
-        launchFile = "dayz-server.service";
-    } else if (root.exists("start_server.sh")) {
-        launchFile = "start_server.sh";
-    } else if (root.exists("start_server.bat")) {
-        launchFile = "start_server.bat";
-    }
-    m_info->setRows({
-        {tr("Folder"), server.rootPath(), {}},
-        {tr("Config"), QFileInfo(server.configPath()).fileName(), {}},
-        {tr("Profiles"), root.relativeFilePath(server.profilesPath()), {}},
-        {
-            tr("BattlEye"), root.exists("battleye") ? tr("present") : tr("missing"),
-            root.exists("battleye") ? "success" : "warning"
-        },
-        {tr("Whitelist"), whitelist ? entryCount(whitelist->entries().size()) : tr("missing"), {}},
-        {tr("Launch file"), launchFile, {}},
-    });
 }

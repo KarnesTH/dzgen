@@ -3,6 +3,7 @@
 #include "core/day_night_cycle.h"
 #include "gui/icons.h"
 #include "gui/widgets/card.h"
+#include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
 
 #include <QHBoxLayout>
@@ -38,11 +39,7 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
                                      tr(
                                          "Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.")));
 
-    auto *row = new QHBoxLayout;
-    row->setSpacing(20);
-
-    auto *inputCard = new Card(tr("Desired cycle"));
-    inputCard->setFixedWidth(480);
+    m_card = new Card;
     m_day = new QLineEdit;
     m_day->setProperty("role", "mono");
     m_day->setPlaceholderText("2h 30min");
@@ -51,6 +48,10 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
     m_night->setProperty("role", "mono");
     m_night->setPlaceholderText("30min");
     m_nightField = new Field(tr("Night"), m_night, tr("e.g. 2h 30min or 90min"));
+    auto *fields = new QHBoxLayout;
+    fields->setSpacing(16);
+    fields->addWidget(m_dayField, 1);
+    fields->addWidget(m_nightField, 1);
 
     m_dayShare = new QLabel;
     m_dayShare->setProperty("role", "field-hint");
@@ -63,25 +64,16 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
     m_split = new QProgressBar;
     m_split->setProperty("variant", "warning");
     m_split->setTextVisible(false);
-    m_total = new QLabel;
-    m_total->setProperty("role", "muted");
+    auto *inputs = new QVBoxLayout;
+    inputs->setSpacing(16);
+    inputs->addLayout(fields);
     auto *splitBox = new QVBoxLayout;
     splitBox->setSpacing(6);
     splitBox->addLayout(shares);
     splitBox->addWidget(m_split);
-    splitBox->addWidget(m_total);
+    inputs->addLayout(splitBox);
+    inputs->addStretch(1);
 
-    m_write = new QPushButton(tr("Write to serverDZ.cfg"));
-    m_write->setProperty("variant", "primary");
-    m_write->ensurePolished();
-    m_write->setIcon(Icons::get("check", m_write->palette().color(QPalette::ButtonText)));
-
-    inputCard->body()->addWidget(m_dayField);
-    inputCard->body()->addWidget(m_nightField);
-    inputCard->body()->addLayout(splitBox);
-    inputCard->body()->addWidget(m_write, 0, Qt::AlignLeft);
-
-    auto *valueCard = new Card(tr("serverDZ.cfg"));
     m_table = new QTableWidget(2, 3);
     m_table->setHorizontalHeaderLabels({tr("Setting"), tr("Current"), tr("New")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -104,14 +96,24 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
     m_table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_table->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_table->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+
+    auto *work = new QHBoxLayout;
+    work->setSpacing(20);
+    work->addLayout(inputs, 1);
+    work->addWidget(new Divider(Qt::Vertical));
+    work->addWidget(m_table, 1, Qt::AlignTop);
+    m_card->body()->addLayout(work);
+
+    m_write = new QPushButton(tr("Write to serverDZ.cfg"));
+    m_write->setProperty("variant", "primary");
+    m_write->ensurePolished();
+    m_write->setIcon(Icons::get("check", m_write->palette().color(QPalette::ButtonText)));
+    m_card->addFooterWidget(m_write);
+
     m_result = new Alert("success");
     m_result->hide();
-    valueCard->body()->addWidget(m_table);
-    valueCard->body()->addWidget(m_result);
-
-    row->addWidget(inputCard, 0, Qt::AlignTop);
-    row->addWidget(valueCard, 1, Qt::AlignTop);
-    layout->addLayout(row);
+    layout->addWidget(m_result);
+    layout->addWidget(m_card);
     layout->addStretch(1);
 
     connect(m_day, &QLineEdit::textChanged, this, &DayNightPage::update);
@@ -163,7 +165,7 @@ void DayNightPage::update() {
         m_table->item(1, 2)->setText(QString());
         m_dayShare->clear();
         m_nightShare->clear();
-        m_total->clear();
+        m_card->setFooterText(QString());
         m_split->setRange(0, 1);
         m_split->setValue(0);
         m_write->setEnabled(false);
@@ -176,7 +178,7 @@ void DayNightPage::update() {
     m_table->item(1, 2)->setText(QString::number(cycle->nightTimeAcceleration()));
     m_dayShare->setText(tr("Day %1").arg(formatMinutes(dayMinutes)));
     m_nightShare->setText(tr("Night %1").arg(formatMinutes(nightMinutes)));
-    m_total->setText(tr("One full cycle lasts %1").arg(formatMinutes(dayMinutes + nightMinutes)));
+    m_card->setFooterText(tr("One full cycle lasts %1").arg(formatMinutes(dayMinutes + nightMinutes)));
     m_split->setRange(0, static_cast<int>(std::lround(dayMinutes + nightMinutes)));
     m_split->setValue(static_cast<int>(std::lround(dayMinutes)));
 

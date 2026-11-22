@@ -1261,6 +1261,17 @@ QFrame[role="setting"][first="true"] {
     border-top: none;
 }
 
+QFrame[role="divider"] {
+    background-color: #251f33;
+    border: none;
+}
+
+QFrame[role="card-footer"] {
+    background: transparent;
+    border: none;
+    border-top: 1px solid #251f33;
+}
+
 QLabel[role="settings-title"] {
     background: transparent;
     color: #5e596e;

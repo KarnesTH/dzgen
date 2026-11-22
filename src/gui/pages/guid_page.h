@@ -2,11 +2,10 @@
 
 #include "core/server_directory.h"
 #include "gui/widgets/card.h"
-#include "gui/widgets/field.h"
 
 #include <QIcon>
 #include <QLabel>
-#include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QWidget>
@@ -23,29 +22,31 @@ public:
     void setServer(const ServerDirectory &server);
 
 private:
-    /// Generates the GUID of the entered SteamID64, shows it with its whitelist state or shows the validation error as
-    /// hint, and enables the buttons that apply.
-    void updateGuid();
+    /// Generates the GUID of every entered SteamID64 (one per line, duplicates once) and lists it with its whitelist
+    /// state, or the validation error for invalid IDs; updates the footer counts and the buttons.
+    void updateGuids();
 
-    /// Reads whitelist.txt into the table with one remove button per row and shows whether enableWhitelist is set.
+    /// Reads whitelist.txt into the table with one remove icon per row and shows whether enableWhitelist is set.
     void reload();
 
-    /// Adds the GUID with the comment; creates an empty whitelist.txt first when it is missing.
-    void add();
+    /// Adds every new GUID with the comment from its row; creates an empty whitelist.txt first when it is missing.
+    void addNew();
 
     /// Removes the GUID from whitelist.txt.
     void remove(const QString &guid);
 
     std::optional<ServerDirectory> m_server;
-    QLineEdit *m_steamId;
-    Field *m_steamIdField;
-    QLineEdit *m_guid;
-    QLabel *m_state;
-    QLineEdit *m_comment;
-    QPushButton *m_add;
-    QPushButton *m_remove;
+    QPlainTextEdit *m_steamIds;
+    QTableWidget *m_results;
+    Card *m_generateCard;
+    QPushButton *m_copyAll;
+    QPushButton *m_addNew;
     Card *m_listCard;
     QLabel *m_enabled;
     QTableWidget *m_table;
     QIcon m_trash;
+    QIcon m_copy;
+    QIcon m_listed;
+    QIcon m_new;
+    QIcon m_invalid;
 };

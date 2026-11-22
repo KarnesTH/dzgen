@@ -10,7 +10,7 @@ class Card : public QFrame {
     Q_OBJECT
 
 public:
-    /// Creates a frame with role card, an uppercase eyebrow title and an empty body layout.
+    /// Creates a frame with role card, an uppercase eyebrow title above the body layout and a hidden footer below it.
     explicit Card(const QString &title = {}, QWidget *parent = nullptr);
 
     QVBoxLayout *body() const;
@@ -21,8 +21,21 @@ public:
     /// Appends a widget to the right of the title.
     void addHeaderWidget(QWidget *widget);
 
+    /// Removes the body padding so a widget can reach the card edges.
+    void setBodyFlush();
+
+    /// Shows the footer and replaces its muted text on the left.
+    void setFooterText(const QString &text);
+
+    /// Shows the footer and appends the widget to its right side.
+    void addFooterWidget(QWidget *widget);
+
 private:
+    QWidget *m_content;
     QLabel *m_title;
     QHBoxLayout *m_header;
     QVBoxLayout *m_body;
+    QFrame *m_footer;
+    QLabel *m_footerText;
+    QHBoxLayout *m_footerWidgets;
 };

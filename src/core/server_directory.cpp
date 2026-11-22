@@ -1,6 +1,8 @@
 #include "server_directory.h"
 
 #include <QFile>
+#include <QFileInfo>
+#include <QHash>
 #include <QRegularExpression>
 
 namespace {
@@ -8,6 +10,7 @@ namespace {
     const QString WhitelistFileName = "whitelist.txt";
     const QString MissionsFolderName = "mpmissions";
     const QString ProfilesFolderName = "profiles";
+    const QString WindowsExecutable = "DayZServer_x64.exe";
 }
 
 std::expected<ServerDirectory, QString> ServerDirectory::open(const QString &rootPath) {
@@ -32,6 +35,28 @@ std::expected<ServerDirectory, QString> ServerDirectory::open(const QString &roo
     }
 
     return ServerDirectory(root, missionPath);
+}
+
+QString ServerDirectory::mapName() const {
+    static const QHash<QString, QString> names{
+        {"chernarusplus", "Chernarus"},
+        {"winterchernarusplus", "Chernarus (Winter)"},
+        {"enoch", "Livonia"},
+        {"sakhal", "Sakhal (Frostline)"},
+        {"nasdara", "Nasdara (Badlands)"},
+        {"deerisle", "Deer Isle"},
+        {"takistanplus", "Takistan"},
+        {"swansisland", "Swans Island"},
+    };
+    const QString world = QFileInfo(m_missionPath).fileName().section('.', -1);
+    if (const auto name = names.constFind(world.toLower()); name != names.constEnd()) {
+        return *name;
+    }
+    return world.isEmpty() ? world : world.front().toUpper() + world.mid(1);
+}
+
+bool ServerDirectory::windowsServer() const {
+    return m_root.exists(WindowsExecutable);
 }
 
 QString ServerDirectory::rootPath() const {

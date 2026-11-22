@@ -8,19 +8,23 @@
 #include "gui/pages/overview_page.h"
 
 #include <QCoreApplication>
-#include <QFileInfo>
-#include <QFrame>
 #include <QHBoxLayout>
-#include <QPushButton>
+#include <QIcon>
 #include <QStatusBar>
-#include <QToolBar>
+#include <QStyle>
+
+namespace {
+    constexpr int ExpandedMargin = 8;
+    constexpr int CollapsedMargin = 14;
+}
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("dzgen");
+    setWindowIcon(QIcon(":/dzgen_logo.svg"));
     resize(1280, 800);
 
-    auto *toolbar = addToolBar(tr("Server"));
-    toolbar->setMovable(false);
+    m_toolbar = addToolBar(tr("Server"));
+    m_toolbar->setMovable(false);
     m_path = new QLabel;
     m_path->setProperty("role", "mono");
     auto *change = new QPushButton(tr("Change server"));
@@ -28,43 +32,50 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     change->setProperty("scale", "sm");
     change->ensurePolished();
     change->setIcon(Icons::get("folder", change->palette().color(QPalette::ButtonText)));
-    toolbar->addWidget(m_path);
-    toolbar->addWidget(change);
+    m_toolbar->addWidget(m_path);
+    m_toolbar->addWidget(change);
 
-    auto *central = new QWidget;
-    auto *centralLayout = new QHBoxLayout(central);
-    centralLayout->setContentsMargins(0, 0, 0, 0);
-    centralLayout->setSpacing(0);
-
-    auto *sidebar = new QFrame;
-    sidebar->setProperty("role", "sidebar");
-    auto *sidebarLayout = new QVBoxLayout(sidebar);
-    sidebarLayout->setContentsMargins(8, 12, 8, 8);
-    sidebarLayout->setSpacing(2);
-    auto *brand = new QLabel("dzgen");
-    brand->setProperty("role", "title");
-    auto *version = new QLabel("v" + QCoreApplication::applicationVersion());
-    version->setProperty("role", "badge");
-    auto *brandRow = new QHBoxLayout;
-    brandRow->setContentsMargins(8, 0, 8, 12);
-    brandRow->addWidget(brand);
-    brandRow->addStretch(1);
-    brandRow->addWidget(version);
-    sidebarLayout->addLayout(brandRow);
+    m_sidebar = new QFrame;
+    m_sidebar->setProperty("role", "sidebar");
+    m_sidebar->setProperty("collapsed", m_settings.sidebarCollapsed());
+    m_sidebarLayout = new QVBoxLayout(m_sidebar);
+    m_sidebarLayout->setContentsMargins(ExpandedMargin, 12, ExpandedMargin, 8);
+    m_sidebarLayout->setSpacing(2);
+    m_logo = new QLabel;
+    m_logo->setPixmap(QIcon(":/dzgen_logo.svg").pixmap(28, 28));
+    m_brand = new QLabel("dzgen");
+    m_brand->setProperty("role", "title");
+    m_brandRow = new QHBoxLayout;
+    m_brandRow->setContentsMargins(4, 0, 4, 14);
+    m_brandRow->setSpacing(10);
+    m_toggle = new QPushButton;
+    m_toggle->setProperty("variant", "ghost");
+    m_toggle->setProperty("scale", "sm");
+    m_brandRow->addWidget(m_logo);
+    m_brandRow->addWidget(m_brand, 1);
+    m_brandRow->addWidget(m_toggle);
+    m_sidebarLayout->addLayout(m_brandRow);
     m_navigation = new QVBoxLayout;
     m_navigation->setSpacing(2);
-    sidebarLayout->addLayout(m_navigation);
-    sidebarLayout->addStretch(1);
+    m_sidebarLayout->addLayout(m_navigation);
+    m_sidebarLayout->addStretch(1);
 
     m_buttons = new QButtonGroup(this);
     m_buttons->setExclusive(true);
-    m_stack = new QStackedWidget;
-    m_picker = new ServerPickerPage(m_settings);
-    m_stack->addWidget(m_picker);
+    m_pages = new QStackedWidget;
 
-    centralLayout->addWidget(sidebar);
-    centralLayout->addWidget(m_stack, 1);
-    setCentralWidget(central);
+    m_shell = new QWidget;
+    auto *shellLayout = new QHBoxLayout(m_shell);
+    shellLayout->setContentsMargins(0, 0, 0, 0);
+    shellLayout->setSpacing(0);
+    shellLayout->addWidget(m_sidebar);
+    shellLayout->addWidget(m_pages, 1);
+
+    m_picker = new ServerPickerPage(m_settings);
+    m_root = new QStackedWidget;
+    m_root->addWidget(m_picker);
+    m_root->addWidget(m_shell);
+    setCentralWidget(m_root);
 
     m_statusIcon = new QLabel;
     m_statusText = new QLabel;
@@ -85,7 +96,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     auto *overview = new OverviewPage;
     addPage("home", tr("Overview"), overview,
             [overview](const ServerDirectory &server) { overview->setServer(server); });
-    connect(overview, &OverviewPage::pageRequested, this, &MainWindow::showPage);
     auto *guid = new GuidPage;
     addPage("id", tr("GUID && Whitelist"), guid, [guid](const ServerDirectory &server) { guid->setServer(server); });
     auto *dayNight = new DayNightPage;
@@ -101,7 +111,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);
     connect(m_buttons, &QButtonGroup::idClicked, this, &MainWindow::showPage);
+    connect(m_toggle, &QPushButton::clicked, this, [this] {
+        const bool collapsed = !m_sidebar->property("collapsed").toBool();
+        m_settings.setSidebarCollapsed(collapsed);
+        setSidebarCollapsed(collapsed);
+    });
 
+    setSidebarCollapsed(m_settings.sidebarCollapsed());
     showPicker();
     if (const QString path = m_settings.defaultServer(); !path.isEmpty()) {
         m_picker->open(path);
@@ -112,35 +128,31 @@ int MainWindow::addPage(const QString &icon, const QString &label, QWidget *page
                         const std::function<void(const ServerDirectory &)> &onServer) {
     const int index = static_cast<int>(m_serverCallbacks.size());
     auto *button = new QPushButton(label);
+    button->setProperty("label", label);
     button->setCheckable(true);
     button->ensurePolished();
     button->setIcon(Icons::get(icon, button->palette().color(QPalette::ButtonText)));
     m_navigation->addWidget(button);
     m_buttons->addButton(button, index);
-    m_stack->addWidget(page);
+    m_pages->addWidget(page);
     m_serverCallbacks.append(onServer);
+    setSidebarCollapsed(m_sidebar->property("collapsed").toBool());
     return index;
 }
 
 void MainWindow::showPage(int index) {
     if (auto *button = m_buttons->button(index)) {
         button->setChecked(true);
-        m_stack->setCurrentIndex(index + 1);
+        m_pages->setCurrentIndex(index);
     }
 }
 
 void MainWindow::setServer(const ServerDirectory &server) {
     m_server = server;
     m_path->setText(server.rootPath());
-    for (QAbstractButton *button: m_buttons->buttons()) {
-        button->setEnabled(true);
-    }
 
     const auto mods = InstalledMod::scan(server.rootPath());
-    QStringList details{
-        QFileInfo(server.missionPath()).fileName().section('.', -1),
-        tr("%1 mods").arg(mods ? mods->size() : 0)
-    };
+    QStringList details{server.mapName(), tr("%1 mods").arg(mods ? mods->size() : 0)};
     for (const TradeTarget target: TraderPlan::targets(server)) {
         details.append(target == TradeTarget::Expansion
                            ? "Expansion"
@@ -148,33 +160,44 @@ void MainWindow::setServer(const ServerDirectory &server) {
                                  ? "Trader"
                                  : "TraderPlus");
     }
-    setStatus("point", Icons::themeColor("field-hint", "success"), tr("Server found"));
+    m_statusIcon->setPixmap(Icons::get("point", Icons::themeColor("field-hint", "success")).pixmap(24, 24));
+    m_statusText->setText(tr("Server found"));
     m_details->setText(details.join("   "));
 
     for (const auto &callback: m_serverCallbacks) {
         callback(server);
     }
-    if (m_buttons->buttons().isEmpty()) {
-        m_stack->setCurrentWidget(m_picker);
-    } else {
-        showPage(0);
-    }
-}
-
-void MainWindow::setStatus(const QString &icon, const QColor &color, const QString &text) {
-    m_statusIcon->setPixmap(Icons::get(icon, color).pixmap(24, 24));
-    m_statusText->setText(text);
+    m_toolbar->show();
+    statusBar()->show();
+    m_root->setCurrentWidget(m_shell);
+    showPage(0);
 }
 
 void MainWindow::showPicker() {
-    for (QAbstractButton *button: m_buttons->buttons()) {
-        button->setEnabled(m_server.has_value());
-    }
     m_picker->refresh();
-    m_stack->setCurrentWidget(m_picker);
-    if (!m_server) {
-        m_path->setText(tr("No server selected"));
-        setStatus("point", Icons::themeColor("field-hint"), tr("No server selected"));
-        m_details->clear();
+    m_toolbar->hide();
+    statusBar()->hide();
+    m_root->setCurrentWidget(m_picker);
+}
+
+void MainWindow::setSidebarCollapsed(bool collapsed) {
+    m_sidebar->setProperty("collapsed", collapsed);
+    m_sidebar->style()->unpolish(m_sidebar);
+    m_sidebar->style()->polish(m_sidebar);
+    const int margin = collapsed ? CollapsedMargin : ExpandedMargin;
+    m_sidebarLayout->setContentsMargins(margin, 12, margin, 8);
+    m_brandRow->setContentsMargins(collapsed ? 0 : 4, 0, collapsed ? 0 : 4, 14);
+    m_logo->setVisible(!collapsed);
+    m_brand->setVisible(!collapsed);
+    m_brandRow->setAlignment(m_toggle, collapsed ? Qt::AlignHCenter : Qt::AlignRight);
+
+    for (QAbstractButton *button: m_buttons->buttons()) {
+        const QString label = button->property("label").toString();
+        button->setText(collapsed ? QString() : label);
+        button->setToolTip(collapsed ? QString(label).replace("&&", "&") : QString());
     }
+    m_toggle->setToolTip(collapsed ? tr("Expand") : tr("Collapse"));
+    m_toggle->ensurePolished();
+    m_toggle->setIcon(Icons::get(collapsed ? "layout-sidebar-left-expand" : "layout-sidebar-left-collapse",
+                                 m_toggle->palette().color(QPalette::ButtonText)));
 }

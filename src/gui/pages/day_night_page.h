@@ -2,6 +2,7 @@
 
 #include "core/server_directory.h"
 #include "gui/widgets/alert.h"
+#include "gui/widgets/card.h"
 #include "gui/widgets/field.h"
 
 #include <QLabel>
@@ -47,7 +48,7 @@ private:
     QLabel *m_dayShare;
     QLabel *m_nightShare;
     QProgressBar *m_split;
-    QLabel *m_total;
+    Card *m_card;
     QPushButton *m_write;
     QTableWidget *m_table;
     Alert *m_result;

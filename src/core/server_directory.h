@@ -23,6 +23,13 @@ public:
 
     QString profilesPath() const;
 
+    /// Takes the world name after the last dot of the mission folder and returns its display name from a table of
+    /// official and community maps, or the world name with an uppercase first letter for unknown maps.
+    QString mapName() const;
+
+    /// Returns true if DayZServer_x64.exe exists in the root path.
+    bool windowsServer() const;
+
     /// Lists all folders in the root path whose names consist only of ASCII digits.
     QStringList modIds() const;
 

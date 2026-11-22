@@ -24,6 +24,7 @@ signals:
 
 private:
     AppSettings &m_settings;
+    QWidget *m_recentBox;
     QListWidget *m_recent;
     Alert *m_error;
 };

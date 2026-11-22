@@ -618,10 +618,6 @@
         <translation>Tag/Nacht-Zyklus</translation>
     </message>
     <message>
-        <source>Desired cycle</source>
-        <translation>Wunsch-Zyklus</translation>
-    </message>
-    <message>
         <source>Day</source>
         <translation>Tag</translation>
     </message>
@@ -632,10 +628,6 @@
     <message>
         <source>Write to serverDZ.cfg</source>
         <translation>In serverDZ.cfg schreiben</translation>
-    </message>
-    <message>
-        <source>serverDZ.cfg</source>
-        <translation>serverDZ.cfg</translation>
     </message>
     <message>
         <source>Setting</source>
@@ -750,40 +742,16 @@
         <translation>GUID &amp; Whitelist</translation>
     </message>
     <message>
-        <source>Generates the BattlEye GUID of a SteamID64 and maintains whitelist.txt.</source>
-        <translation>Erzeugt die BattlEye-GUID einer SteamID64 und pflegt die whitelist.txt.</translation>
-    </message>
-    <message>
-        <source>Generate GUID</source>
-        <translation>GUID erzeugen</translation>
-    </message>
-    <message>
         <source>SteamID64</source>
         <translation>SteamID64</translation>
-    </message>
-    <message>
-        <source>17 digits, starts with 7656119</source>
-        <translation>17 Ziffern, beginnt mit 7656119</translation>
     </message>
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
     </message>
     <message>
-        <source>e.g. player name</source>
-        <translation>z. B. Spielername</translation>
-    </message>
-    <message>
         <source>Comment</source>
         <translation>Kommentar</translation>
-    </message>
-    <message>
-        <source>Saved behind the GUID as // comment</source>
-        <translation>Wird hinter der GUID als // Kommentar gespeichert</translation>
-    </message>
-    <message>
-        <source>Add to whitelist</source>
-        <translation>Zur Whitelist hinzufügen</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -792,14 +760,6 @@
     <message>
         <source>GUID</source>
         <translation>GUID</translation>
-    </message>
-    <message>
-        <source>On the whitelist</source>
-        <translation>Auf der Whitelist</translation>
-    </message>
-    <message>
-        <source>Not on the whitelist</source>
-        <translation>Nicht auf der Whitelist</translation>
     </message>
     <message>
         <source>active</source>
@@ -828,6 +788,54 @@
     <message>
         <source>Whitelist</source>
         <translation>Whitelist</translation>
+    </message>
+    <message>
+        <source>Generates the BattlEye GUIDs of SteamID64s and maintains whitelist.txt.</source>
+        <translation>Erzeugt die BattlEye-GUIDs von SteamID64s und pflegt die whitelist.txt.</translation>
+    </message>
+    <message>
+        <source>Generate</source>
+        <translation>Erzeugen</translation>
+    </message>
+    <message>
+        <source>One per line</source>
+        <translation>Eine pro Zeile</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Copy all</source>
+        <translation>Alle kopieren</translation>
+    </message>
+    <message>
+        <source>listed</source>
+        <translation>gelistet</translation>
+    </message>
+    <message>
+        <source>new</source>
+        <translation>neu</translation>
+    </message>
+    <message>
+        <source>invalid</source>
+        <translation>ungültig</translation>
+    </message>
+    <message>
+        <source>%1 generated</source>
+        <translation>%1 erzeugt</translation>
+    </message>
+    <message>
+        <source>%1 new</source>
+        <translation>%1 neu</translation>
+    </message>
+    <message>
+        <source>%1 invalid</source>
+        <translation>%1 ungültig</translation>
+    </message>
+    <message>
+        <source>Add %1 to whitelist</source>
+        <translation>%1 zur Whitelist</translation>
     </message>
 </context>
 <context>
@@ -871,10 +879,6 @@
         <translation>Server erkannt</translation>
     </message>
     <message>
-        <source>No server selected</source>
-        <translation>Kein Server gewählt</translation>
-    </message>
-    <message>
         <source>Overview</source>
         <translation>Übersicht</translation>
     </message>
@@ -885,6 +889,14 @@
     <message>
         <source>Day/Night cycle</source>
         <translation>Tag/Nacht-Zyklus</translation>
+    </message>
+    <message>
+        <source>Expand</source>
+        <translation>Ausklappen</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Einklappen</translation>
     </message>
 </context>
 <context>
@@ -941,10 +953,6 @@
         <translation>Tag/Nacht</translation>
     </message>
     <message>
-        <source>Types sources from cfgeconomycore.xml</source>
-        <translation>Types-Quellen aus cfgeconomycore.xml</translation>
-    </message>
-    <message>
         <source>Source</source>
         <translation>Quelle</translation>
     </message>
@@ -957,52 +965,12 @@
         <translation>Server</translation>
     </message>
     <message>
-        <source>Generators</source>
-        <translation>Generatoren</translation>
-    </message>
-    <message>
-        <source>GUID &amp; Whitelist</source>
-        <translation>GUID &amp; Whitelist</translation>
-    </message>
-    <message>
-        <source>Day/Night cycle</source>
-        <translation>Tag/Nacht-Zyklus</translation>
-    </message>
-    <message>
-        <source>Trader</source>
-        <translation>Trader</translation>
-    </message>
-    <message>
-        <source>Launch parameters</source>
-        <translation>Startparameter</translation>
-    </message>
-    <message>
-        <source>installed, %1 server mods</source>
-        <translation>installiert, %1 Servermods</translation>
-    </message>
-    <message>
         <source>none</source>
         <translation>keine</translation>
     </message>
     <message>
-        <source>no trade system found</source>
-        <translation>kein Handelssystem gefunden</translation>
-    </message>
-    <message>
         <source>not set</source>
         <translation>nicht gesetzt</translation>
-    </message>
-    <message>
-        <source>Folder</source>
-        <translation>Ordner</translation>
-    </message>
-    <message>
-        <source>Config</source>
-        <translation>Config</translation>
-    </message>
-    <message>
-        <source>Profiles</source>
-        <translation>Profile</translation>
     </message>
     <message>
         <source>BattlEye</source>
@@ -1021,8 +989,36 @@
         <translation>Whitelist</translation>
     </message>
     <message>
-        <source>Launch file</source>
-        <translation>Startdatei</translation>
+        <source>Launch method</source>
+        <translation>Startverfahren</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>Plattform</translation>
+    </message>
+    <message>
+        <source>Types sources</source>
+        <translation>Types-Quellen</translation>
+    </message>
+    <message>
+        <source>Prefix</source>
+        <translation>Präfix</translation>
+    </message>
+    <message>
+        <source>From cfgeconomycore.xml</source>
+        <translation>Aus cfgeconomycore.xml</translation>
+    </message>
+    <message>
+        <source>not set up</source>
+        <translation>nicht eingerichtet</translation>
+    </message>
+    <message>
+        <source>systemd service</source>
+        <translation>systemd-Dienst</translation>
+    </message>
+    <message>
+        <source>%1 installed, %2 server mods</source>
+        <translation>%1 installiert, %2 Servermods</translation>
     </message>
 </context>
 <context>
@@ -1051,18 +1047,6 @@
 <context>
     <name>ServerPickerPage</name>
     <message>
-        <source>No server selected</source>
-        <translation>Kein Server gewählt</translation>
-    </message>
-    <message>
-        <source>Choose the folder of your DayZ server, the folder with serverDZ.cfg. dzgen remembers the servers you used last.</source>
-        <translation>Wähle den Ordner deines DayZ-Servers, also den Ordner mit der serverDZ.cfg. dzgen merkt sich die zuletzt genutzten Server.</translation>
-    </message>
-    <message>
-        <source>Choose folder</source>
-        <translation>Ordner wählen</translation>
-    </message>
-    <message>
         <source>Recently used</source>
         <translation>Zuletzt verwendet</translation>
     </message>
@@ -1073,6 +1057,14 @@
     <message>
         <source>No DayZ server folder.</source>
         <translation>Kein DayZ-Serverordner.</translation>
+    </message>
+    <message>
+        <source>Choose the folder of your DayZ server, the one with serverDZ.cfg.</source>
+        <translation>Wähle den Ordner deines DayZ-Servers, den mit der serverDZ.cfg.</translation>
+    </message>
+    <message>
+        <source>Choose server folder</source>
+        <translation>Serverordner wählen</translation>
     </message>
 </context>
 <context>

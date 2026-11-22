@@ -32,6 +32,10 @@ public:
 
     void setOverwriteByDefault(bool overwrite);
 
+    bool sidebarCollapsed() const;
+
+    void setSidebarCollapsed(bool collapsed);
+
 private:
     QSettings m_settings{"KarnesDevelopment", "dzgen"};
 };
