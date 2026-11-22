@@ -94,8 +94,7 @@ TraderPage::TraderPage(QWidget *parent) : QWidget(parent) {
 
     m_exclude = new PatternInput("*_Ruined");
     m_include = new PatternInput(tr("Pattern"));
-    m_overwrite = new QCheckBox(tr("Replace existing categories"));
-    m_overwrite->setProperty("role", "toggle");
+    m_overwrite = new Toggle(tr("Replace existing categories"));
     QLabel probe;
     probe.setProperty("role", "field-label");
     probe.ensurePolished();
@@ -194,7 +193,7 @@ TraderPage::TraderPage(QWidget *parent) : QWidget(parent) {
     connect(m_source, &QComboBox::activated, this, &TraderPage::rebuild);
     connect(m_exclude, &PatternInput::changed, this, &TraderPage::rebuild);
     connect(m_include, &PatternInput::changed, this, &TraderPage::rebuild);
-    connect(m_overwrite, &QCheckBox::toggled, this, [this] {
+    connect(m_overwrite, &Toggle::toggled, this, [this] {
         m_written = false;
         updateState();
     });

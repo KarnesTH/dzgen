@@ -36,7 +36,8 @@ private:
     /// Reads the mods of the server again, all enabled, in the default order.
     void reload();
 
-    /// Fills the mod table from the current order with checkbox, position, name, folder and load type.
+    /// Fills the mod table from the current order with checkbox, position, name, folder and load type and makes it
+    /// tall enough for all rows; the page scrolls instead.
     void fillMods();
 
     /// Reads port, CPU cores and FPS limit into the options and marks invalid fields, then shows the command line.

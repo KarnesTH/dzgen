@@ -82,6 +82,8 @@ add_executable(dzgen
         src/gui/pages/settings_page.cpp
         src/gui/dialogs/service_dialog.h
         src/gui/dialogs/service_dialog.cpp
+        src/gui/widgets/toggle.h
+        src/gui/widgets/toggle.cpp
         src/gui/widgets/code_block.h
         src/gui/widgets/code_block.cpp
         src/gui/widgets/reorder_table.h
@@ -145,7 +147,7 @@ target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets Qt::Svg)
 file(GLOB DZGEN_ICONS CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} assets/icons/*.svg)
 qt_add_resources(dzgen "dzgen_logo" PREFIX "/" BASE assets FILES assets/dzgen_logo.svg)
 qt_add_resources(dzgen "dzgen_icons" PREFIX "/" BASE assets FILES ${DZGEN_ICONS})
-qt_add_resources(dzgen "dzgen_styles" PREFIX "/" BASE resources FILES resources/styles/kd-ui.qss)
+qt_add_resources(dzgen "dzgen_styles" PREFIX "/" BASE resources FILES resources/styles/kd-ui.qss resources/styles/check.svg)
 
 qt_add_translations(TARGETS dzgen SOURCE_TARGETS dzgen dzgen_core TS_FILES translations/dzgen_de.ts translations/dzgen_en.ts)
 

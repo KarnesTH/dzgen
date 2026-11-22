@@ -1881,3 +1881,30 @@ QTableView::indicator:checked {
     background-color: #b210f2;
     border-color: #b210f2;
 }
+
+QCheckBox::indicator:checked,
+QTableView::indicator:checked {
+    image: url(:/styles/check.svg);
+}
+
+Toggle {
+    color: #c5bfd4;
+    qproperty-trackColor: #1c1827;
+    qproperty-trackCheckedColor: #b210f2;
+    qproperty-borderColor: #322a44;
+    qproperty-borderCheckedColor: #b210f2;
+    qproperty-knobColor: #8c869c;
+    qproperty-knobCheckedColor: #ffffff;
+    qproperty-disabledColor: #14111c;
+}
+
+Toggle[variant="success"] {
+    qproperty-trackCheckedColor: #6fd6a1;
+    qproperty-borderCheckedColor: #6fd6a1;
+    qproperty-knobCheckedColor: #0c0a11;
+}
+
+QTableWidget[hover="none"]::item:hover {
+    background-color: transparent;
+    color: #c5bfd4;
+}

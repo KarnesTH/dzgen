@@ -11,6 +11,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIntValidator>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 namespace {
@@ -51,7 +52,19 @@ namespace {
 }
 
 LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
-    auto *layout = new QVBoxLayout(this);
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    auto *scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *content = new QWidget;
+    content->setAttribute(Qt::WA_TranslucentBackground);
+    scroll->setWidget(content);
+    scroll->viewport()->setAttribute(Qt::WA_TranslucentBackground);
+    outer->addWidget(scroll);
+
+    auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(28, 24, 28, 24);
     layout->setSpacing(20);
     auto *header = new PageHeader(tr("Launch parameters"),
@@ -74,6 +87,8 @@ LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
     all->setProperty("scale", "sm");
     modsCard->addHeaderWidget(all);
     m_table = new ReorderTable(0, 6);
+    m_table->setProperty("hover", "none");
+    m_table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_table->setHorizontalHeaderLabels({QString(), QString(), tr("Pos"), tr("Name"), tr("Folder"), tr("Loaded as")});
     m_table->horizontalHeaderItem(2)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
     for (int column = 3; column < 6; ++column) {
@@ -93,8 +108,8 @@ LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setIconSize(QSize(14, 14));
     m_table->setToolTip(tr("Drag a row to change the load order"));
-    modsCard->body()->addWidget(m_table, 1);
-    layout->addWidget(modsCard, 1);
+    modsCard->body()->addWidget(m_table);
+    layout->addWidget(modsCard);
 
     m_commandCard = new Card(tr("Launch line"));
     m_port = new QLineEdit(QString::number(LaunchParameters::DefaultPort));
@@ -132,6 +147,7 @@ LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
         m_commandCard->addFooterWidget(button);
     }
     layout->addWidget(m_commandCard);
+    layout->addStretch(1);
 
     m_table->ensurePolished();
     m_grip = Icons::get("grip-vertical", Icons::themeColor("count"));
@@ -239,6 +255,10 @@ void LaunchPage::fillMods() {
     }
     m_table->setColumnWidth(4, widths[0]);
     m_table->setColumnWidth(5, widths[1]);
+    const int frame = 2 * m_table->frameWidth();
+    const int rows = qMax(1, static_cast<int>(m_mods.size()));
+    m_table->setFixedHeight(m_table->horizontalHeader()->sizeHint().height()
+                            + rows * m_table->verticalHeader()->defaultSectionSize() + frame);
 }
 
 void LaunchPage::updateCommand() {

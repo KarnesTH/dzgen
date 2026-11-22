@@ -2,8 +2,8 @@
 
 #include "gui/app_settings.h"
 #include "gui/widgets/alert.h"
+#include "gui/widgets/toggle.h"
 
-#include <QCheckBox>
 #include <QComboBox>
 #include <QGridLayout>
 #include <QLineEdit>
@@ -25,6 +25,6 @@ private:
     Alert *m_restart;
     QComboBox *m_language;
     QLineEdit *m_defaultServer;
-    QCheckBox *m_overwrite;
-    QCheckBox *m_backups;
+    Toggle *m_overwrite;
+    Toggle *m_backups;
 };

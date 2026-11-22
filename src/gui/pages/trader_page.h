@@ -8,8 +8,8 @@
 #include "gui/widgets/card.h"
 #include "gui/widgets/field.h"
 #include "gui/widgets/pattern_input.h"
+#include "gui/widgets/toggle.h"
 
-#include <QCheckBox>
 #include <QComboBox>
 #include <QIcon>
 #include <QLabel>
@@ -87,7 +87,7 @@ private:
     Field *m_fallbackField;
     PatternInput *m_exclude;
     PatternInput *m_include;
-    QCheckBox *m_overwrite;
+    Toggle *m_overwrite;
     QListWidget *m_categoryList;
     QLabel *m_categoryName;
     QLabel *m_categoryCount;

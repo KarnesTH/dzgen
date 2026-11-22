@@ -7,8 +7,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
-#include <QStyle>
-#include <QStyleOptionButton>
 #include <QVBoxLayout>
 
 SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
@@ -42,13 +40,11 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
     m_defaultServer->setProperty("role", "mono");
     addRow(grid, tr("Default server folder"), tr("Opened on start"), m_defaultServer);
 
-    m_overwrite = new QCheckBox;
-    m_overwrite->setProperty("role", "toggle");
+    m_overwrite = new Toggle;
     m_overwrite->setChecked(m_settings.overwriteByDefault());
     addRow(grid, tr("Trader: preset replace"), tr("Replace existing categories by default"), m_overwrite);
 
-    m_backups = new QCheckBox;
-    m_backups->setProperty("role", "toggle");
+    m_backups = new Toggle;
     m_backups->setChecked(m_settings.backups());
     addRow(grid, tr("Create backups"), tr(".bak before every write"), m_backups);
 
@@ -63,9 +59,8 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
     connect(m_defaultServer, &QLineEdit::editingFinished, this, [this] {
         m_settings.setDefaultServer(m_defaultServer->text().trimmed());
     });
-    connect(m_overwrite, &QCheckBox::toggled, this,
-            [this](bool checked) { m_settings.setOverwriteByDefault(checked); });
-    connect(m_backups, &QCheckBox::toggled, this, [this](bool checked) { m_settings.setBackups(checked); });
+    connect(m_overwrite, &Toggle::toggled, this, [this](bool checked) { m_settings.setOverwriteByDefault(checked); });
+    connect(m_backups, &Toggle::toggled, this, [this](bool checked) { m_settings.setBackups(checked); });
 }
 
 void SettingsPage::addRow(QGridLayout *grid, const QString &label, const QString &description, QWidget *control) {
@@ -90,13 +85,9 @@ void SettingsPage::addRow(QGridLayout *grid, const QString &label, const QString
     box->setFixedWidth(320);
     auto *boxLayout = new QHBoxLayout(box);
     boxLayout->setContentsMargins(0, 0, 0, 0);
-    if (auto *toggle = qobject_cast<QCheckBox *>(control)) {
-        toggle->ensurePolished();
-        QStyleOptionButton option;
-        option.initFrom(toggle);
-        toggle->setFixedWidth(toggle->style()->subElementRect(QStyle::SE_CheckBoxIndicator, &option, toggle).width());
+    if (qobject_cast<Toggle *>(control)) {
         boxLayout->addStretch(1);
-        boxLayout->addWidget(toggle);
+        boxLayout->addWidget(control);
     } else {
         boxLayout->addWidget(control, 1);
     }
