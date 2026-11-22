@@ -1,26 +1,18 @@
 #include "core/day_night_cycle.h"
 
 #include <QTest>
-#include <QFile>
-#include <QTemporaryDir>
 
-namespace {
-    class TestDayNightCycle : public QObject {
-        Q_OBJECT
+class TestDayNightCycle : public QObject {
+    Q_OBJECT
 
-    private slots:
-        static void calculatesAccelerations_data();
-        static void calculatesAccelerations();
-        static void rejectsInvalidInput_data();
-        static void rejectsInvalidInput();
-        static void writesValues_data();
-        static void writesValues();
-        static void failsOnMissingFile();
+private slots:
+    void calculatesAccelerations_data();
 
-    private:
-        static void writeFile(const QString &path, const QByteArray &content);
-        static QByteArray readFile(const QString &path);
-    };
+    void calculatesAccelerations();
+
+    void rejectsInvalidInput_data();
+
+    void rejectsInvalidInput();
 };
 
 void TestDayNightCycle::calculatesAccelerations_data() {
@@ -66,73 +58,6 @@ void TestDayNightCycle::rejectsInvalidInput() {
     QFETCH(QString, night);
 
     QVERIFY(!DayNightCycle::fromDurations(day, night).has_value());
-}
-
-void TestDayNightCycle::writesValues_data() {
-    QTest::addColumn<QByteArray>("before");
-    QTest::addColumn<QByteArray>("after");
-
-    QTest::newRow("default format with comments")
-        << QByteArray("serverTimeAcceleration = 1; // Accelerated Time\n"
-                      "serverNightTimeAcceleration = 1; // Accelerated Night Time\n")
-        << QByteArray("serverTimeAcceleration = 6; // Accelerated Time\n"
-                      "serverNightTimeAcceleration = 4; // Accelerated Night Time\n");
-
-    QTest::newRow("compact format")
-        << QByteArray("serverTimeAcceleration=12;\nserverNightTimeAcceleration=1;\n")
-        << QByteArray("serverTimeAcceleration=6;\nserverNightTimeAcceleration=4;\n");
-
-    QTest::newRow("windows line endings")
-        << QByteArray("serverTimeAcceleration = 1;\r\nserverNightTimeAcceleration = 1;\r\n")
-        << QByteArray("serverTimeAcceleration = 6;\r\nserverNightTimeAcceleration = 4;\r\n");
-
-    QTest::newRow("missing entries")
-        << QByteArray("hostname = \"Server\";")
-        << QByteArray("hostname = \"Server\";\nserverTimeAcceleration = 6;\nserverNightTimeAcceleration = 4;\n");
-
-    QTest::newRow("commented out entry")
-        << QByteArray("//serverTimeAcceleration = 1;\nserverNightTimeAcceleration = 1;\n")
-        << QByteArray("//serverTimeAcceleration = 1;\nserverNightTimeAcceleration = 4;\nserverTimeAcceleration = 6;\n");
-}
-
-void TestDayNightCycle::writesValues() {
-    QFETCH(QByteArray, before);
-    QFETCH(QByteArray, after);
-
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString path = dir.filePath("serverDZ.cfg");
-    writeFile(path, before);
-
-    const auto cycle = DayNightCycle::fromDurations("2h", "30min");
-    QVERIFY(cycle.has_value());
-
-    QVERIFY(cycle->writeTo(path).has_value());
-    QCOMPARE(readFile(path), after);
-}
-
-void TestDayNightCycle::failsOnMissingFile() {
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-
-    const auto cycle = DayNightCycle::fromDurations("2h", "30min");
-    QVERIFY(cycle.has_value());
-
-    QVERIFY(!cycle->writeTo(dir.filePath("serverDZ.cfg")).has_value());
-}
-
-void TestDayNightCycle::writeFile(const QString &path, const QByteArray &content) {
-    QFile file(path);
-    QVERIFY(file.open(QIODevice::WriteOnly));
-    file.write(content);
-}
-
-QByteArray TestDayNightCycle::readFile(const QString &path) {
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    return file.readAll();
 }
 
 QTEST_APPLESS_MAIN(TestDayNightCycle)

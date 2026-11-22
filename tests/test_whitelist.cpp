@@ -6,32 +6,46 @@
 #include <memory>
 
 namespace {
-const QString FirstGuid = "WZp_byq7TJ985mzZG0hKuPk86Hve32JiIAxUJDAAmQE=";
-const QString SecondGuid = "aCmkbGGjbvoEOXGJd7ayb9tbbk1JaGudM2p8oG7rLwg=";
+    const QString FirstGuid = "WZp_byq7TJ985mzZG0hKuPk86Hve32JiIAxUJDAAmQE=";
+    const QString SecondGuid = "aCmkbGGjbvoEOXGJd7ayb9tbbk1JaGudM2p8oG7rLwg=";
 
-class TestWhitelist : public QObject {
-    Q_OBJECT
+    class TestWhitelist : public QObject {
+        Q_OBJECT
 
-private slots:
-    void init();
-    void cleanup();
-    void findsEntryWithComment() const;
-    void ignoresCommentedEntry() const;
-    void addsEntry() const;
-    void addsEntryWithComment() const;
-    void skipsDuplicate() const;
-    void rejectsInvalidGuid() const;
-    void removesEntry() const;
-    void keepsWindowsLineEndings() const;
-    void failsOnMissingFile() const;
+    private slots:
+        void init();
 
-private:
-    [[nodiscard]] QString path() const;
-    void writeFile(const QByteArray &content) const;
-    [[nodiscard]] QByteArray readFile() const;
+        void cleanup();
 
-    std::unique_ptr<QTemporaryDir> m_dir;
-};
+        void findsEntryWithComment() const;
+
+        void ignoresCommentedEntry() const;
+
+        void addsEntry() const;
+
+        void addsEntryWithComment() const;
+
+        void skipsDuplicate() const;
+
+        void rejectsInvalidGuid() const;
+
+        void removesEntry() const;
+
+        void keepsWindowsLineEndings() const;
+
+        void failsOnMissingFile() const;
+
+        void listsEntries() const;
+
+    private:
+        QString path() const;
+
+        void writeFile(const QByteArray &content) const;
+
+        QByteArray readFile() const;
+
+        std::unique_ptr<QTemporaryDir> m_dir;
+    };
 }
 
 void TestWhitelist::init() {
@@ -41,6 +55,22 @@ void TestWhitelist::init() {
 
 void TestWhitelist::cleanup() {
     m_dir.reset();
+}
+
+void TestWhitelist::listsEntries() const {
+    writeFile(
+        "// header\n" + FirstGuid.toUtf8() + "\t//Player\n//" + SecondGuid.toUtf8() + "\n" + SecondGuid.toUtf8() +
+        "\n");
+
+    const auto whitelist = Whitelist::load(path());
+
+    QVERIFY(whitelist.has_value());
+    const QList<WhitelistEntry> entries = whitelist->entries();
+    QCOMPARE(entries.size(), 2);
+    QCOMPARE(entries.at(0).guid, FirstGuid);
+    QCOMPARE(entries.at(0).comment, QString("Player"));
+    QCOMPARE(entries.at(1).guid, SecondGuid);
+    QVERIFY(entries.at(1).comment.isEmpty());
 }
 
 void TestWhitelist::findsEntryWithComment() const {
@@ -103,7 +133,8 @@ void TestWhitelist::rejectsInvalidGuid() const {
 }
 
 void TestWhitelist::removesEntry() const {
-    writeFile("// header\n//" + FirstGuid.toUtf8() + "\n" + FirstGuid.toUtf8() + "\t//Player\n" + SecondGuid.toUtf8() + "\n");
+    writeFile(
+        "// header\n//" + FirstGuid.toUtf8() + "\n" + FirstGuid.toUtf8() + "\t//Player\n" + SecondGuid.toUtf8() + "\n");
 
     auto whitelist = Whitelist::load(path());
     QVERIFY(whitelist.has_value());

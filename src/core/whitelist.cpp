@@ -31,6 +31,16 @@ bool Whitelist::contains(const QString &guid) const {
     return false;
 }
 
+QList<WhitelistEntry> Whitelist::entries() const {
+    QList<WhitelistEntry> found;
+    for (const QString &line: m_lines) {
+        if (const QString guid = entryOf(line); !guid.isEmpty()) {
+            found.append({guid, line.section("//", 1).trimmed()});
+        }
+    }
+    return found;
+}
+
 std::expected<void, QString> Whitelist::add(const QString &guid, const QString &comment) {
     static const QRegularExpression guidFormat("^[A-Za-z0-9_-]{43}=$");
     if (!guidFormat.match(guid).hasMatch()) {

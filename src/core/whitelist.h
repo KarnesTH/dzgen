@@ -1,9 +1,15 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QList>
 #include <QString>
 #include <QStringList>
 #include <expected>
+
+struct WhitelistEntry {
+    QString guid;
+    QString comment;
+};
 
 class Whitelist {
     Q_DECLARE_TR_FUNCTIONS(Whitelist)
@@ -14,6 +20,9 @@ public:
 
     /// Compares the guid with the part before "//" of every line.
     bool contains(const QString &guid) const;
+
+    /// Returns every uncommented line with a guid, with the text after "//" as comment.
+    QList<WhitelistEntry> entries() const;
 
     /// Appends the guid with an optional "//" comment and saves the file. Does nothing if the guid is already listed.
     std::expected<void, QString> add(const QString &guid, const QString &comment = {});

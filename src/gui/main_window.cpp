@@ -3,6 +3,7 @@
 #include "core/installed_mod.h"
 #include "core/trader_plan.h"
 #include "gui/icons.h"
+#include "gui/pages/overview_page.h"
 
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -68,6 +69,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     statusBar()->addWidget(m_status);
     statusBar()->addWidget(m_details);
     statusBar()->addPermanentWidget(new QLabel("v" + QCoreApplication::applicationVersion()));
+
+    auto *overview = new OverviewPage;
+    addPage("home", tr("Overview"), overview,
+            [overview](const ServerDirectory &server) { overview->setServer(server); });
+    connect(overview, &OverviewPage::pageRequested, this, &MainWindow::showPage);
 
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);

@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QString>
 #include <expected>
+#include <optional>
 
 class DayNightCycle {
     Q_DECLARE_TR_FUNCTIONS(DayNightCycle)
@@ -10,6 +11,10 @@ class DayNightCycle {
 public:
     /// Parses both durations into minutes, divides 720 in-game minutes by them and checks that both accelerations are between 0.1 and 64.
     static std::expected<DayNightCycle, QString> fromDurations(const QString &day, const QString &night);
+
+    /// Returns the value of the first uncommented `key = value;` line in the config file, or no value if the file or
+    /// the line is missing.
+    static std::optional<double> currentValue(const QString &configPath, const QString &key);
 
     double timeAcceleration() const;
 

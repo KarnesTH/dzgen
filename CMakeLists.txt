@@ -68,6 +68,12 @@ add_executable(dzgen
         src/gui/widgets/card.cpp
         src/gui/pages/server_picker_page.h
         src/gui/pages/server_picker_page.cpp
+        src/gui/pages/overview_page.h
+        src/gui/pages/overview_page.cpp
+        src/gui/widgets/info_box.h
+        src/gui/widgets/info_box.cpp
+        src/gui/widgets/page_header.h
+        src/gui/widgets/page_header.cpp
         src/cli/command_line.h
         src/cli/command_line.cpp
         src/cli/kd/bar.cpp

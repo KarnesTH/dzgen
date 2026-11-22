@@ -716,6 +716,10 @@
             <source>No server selected</source>
             <translation>No server selected</translation>
         </message>
+        <message>
+            <source>Overview</source>
+            <translation>Overview</translation>
+        </message>
     </context>
     <context>
         <name>MarketCatalog</name>
@@ -730,6 +734,129 @@
         <message>
             <source>%1, offset %2: %3</source>
             <translation>%1, offset %2: %3</translation>
+        </message>
+    </context>
+    <context>
+        <name>OverviewPage</name>
+        <message>
+            <source>1 entry</source>
+            <translation>1 entry</translation>
+        </message>
+        <message>
+            <source>%1 entries</source>
+            <translation>%1 entries</translation>
+        </message>
+        <message>
+            <source>Overview</source>
+            <translation>Overview</translation>
+        </message>
+        <message>
+            <source>Everything dzgen found in this server folder.</source>
+            <translation>Everything dzgen found in this server folder.</translation>
+        </message>
+        <message>
+            <source>Reload</source>
+            <translation>Reload</translation>
+        </message>
+        <message>
+            <source>Mission</source>
+            <translation>Mission</translation>
+        </message>
+        <message>
+            <source>Mods</source>
+            <translation>Mods</translation>
+        </message>
+        <message>
+            <source>Trade system</source>
+            <translation>Trade system</translation>
+        </message>
+        <message>
+            <source>Day/Night</source>
+            <translation>Day/Night</translation>
+        </message>
+        <message>
+            <source>Types sources from cfgeconomycore.xml</source>
+            <translation>Types sources from cfgeconomycore.xml</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Source</translation>
+        </message>
+        <message>
+            <source>Types</source>
+            <translation>Types</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Server</translation>
+        </message>
+        <message>
+            <source>Generators</source>
+            <translation>Generators</translation>
+        </message>
+        <message>
+            <source>GUID &amp; Whitelist</source>
+            <translation>GUID &amp; Whitelist</translation>
+        </message>
+        <message>
+            <source>Day/Night cycle</source>
+            <translation>Day/Night cycle</translation>
+        </message>
+        <message>
+            <source>Trader</source>
+            <translation>Trader</translation>
+        </message>
+        <message>
+            <source>Launch parameters</source>
+            <translation>Launch parameters</translation>
+        </message>
+        <message>
+            <source>installed, %1 server mods</source>
+            <translation>installed, %1 server mods</translation>
+        </message>
+        <message>
+            <source>none</source>
+            <translation>none</translation>
+        </message>
+        <message>
+            <source>no trade system found</source>
+            <translation>no trade system found</translation>
+        </message>
+        <message>
+            <source>not set</source>
+            <translation>not set</translation>
+        </message>
+        <message>
+            <source>Folder</source>
+            <translation>Folder</translation>
+        </message>
+        <message>
+            <source>Config</source>
+            <translation>Config</translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>Profiles</translation>
+        </message>
+        <message>
+            <source>BattlEye</source>
+            <translation>BattlEye</translation>
+        </message>
+        <message>
+            <source>present</source>
+            <translation>present</translation>
+        </message>
+        <message>
+            <source>missing</source>
+            <translation>missing</translation>
+        </message>
+        <message>
+            <source>Whitelist</source>
+            <translation>Whitelist</translation>
+        </message>
+        <message>
+            <source>Launch file</source>
+            <translation>Launch file</translation>
         </message>
     </context>
     <context>

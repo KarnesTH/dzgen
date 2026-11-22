@@ -67,6 +67,20 @@ std::expected<void, QString> DayNightCycle::writeTo(const QString &configPath) c
     return {};
 }
 
+std::optional<double> DayNightCycle::currentValue(const QString &configPath, const QString &key) {
+    QFile file(configPath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return std::nullopt;
+    }
+    const QRegularExpression line(
+        QString(R"(^[ \t]*%1[ \t]*=[ \t]*([0-9.]+)[ \t]*;)").arg(QRegularExpression::escape(key)),
+        QRegularExpression::MultilineOption);
+    const QRegularExpressionMatch match = line.match(QString::fromUtf8(file.readAll()));
+    bool valid = false;
+    const double value = match.hasMatch() ? match.captured(1).toDouble(&valid) : 0.0;
+    return valid ? std::optional<double>(value) : std::nullopt;
+}
+
 DayNightCycle::DayNightCycle(double timeAcceleration, double nightTimeAcceleration)
     : m_timeAcceleration(timeAcceleration), m_nightTimeAcceleration(nightTimeAcceleration) {
 }
