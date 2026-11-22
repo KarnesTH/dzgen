@@ -7,26 +7,33 @@
 #include <memory>
 
 namespace {
-class TestTraderPlan : public QObject {
-    Q_OBJECT
+    class TestTraderPlan : public QObject {
+        Q_OBJECT
 
-private slots:
-    void init();
-    void cleanup();
-    void listsSources() const;
-    void buildsPlanForModSource() const;
-    void ignoresOwnMarketFiles() const;
-    void usesVanillaPrefixForDb() const;
-    void usesGivenPrefix() const;
-    void failsForUnknownSource() const;
+    private slots:
+        void init();
 
-private:
-    void writeFile(const QString &relativePath, const QByteArray &content) const;
+        void cleanup();
 
-    std::unique_ptr<QTemporaryDir> m_dir;
-};
+        void listsSources() const;
 
-const QByteArray ModTypes = R"(<types>
+        void buildsPlanForModSource() const;
+
+        void ignoresOwnMarketFiles() const;
+
+        void usesVanillaPrefixForDb() const;
+
+        void usesGivenPrefix() const;
+
+        void failsForUnknownSource() const;
+
+    private:
+        void writeFile(const QString &relativePath, const QByteArray &content) const;
+
+        std::unique_ptr<QTemporaryDir> m_dir;
+    };
+
+    const QByteArray ModTypes = R"(<types>
     <type name="TTC_KAC"><nominal>6</nominal><category name="weapons" /><value name="Tier3" /></type>
     <type name="TTC_R700"><nominal>14</nominal><category name="weapons" /></type>
     <type name="TTC_R700_Black"><nominal>2</nominal><category name="weapons" /></type>
@@ -71,7 +78,7 @@ void TestTraderPlan::buildsPlanForModSource() const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server.has_value());
 
-    const auto plan = TraderPlan::create(*server, "ce_test", {}, {}, std::nullopt);
+    const auto plan = TraderPlan::create(*server, TradeTarget::Expansion, "ce_test", {}, {}, std::nullopt);
 
     QVERIFY2(plan.has_value(), qPrintable(plan ? QString() : plan.error()));
     QCOMPARE(plan->prefix(), QString("TTC"));
@@ -89,7 +96,7 @@ void TestTraderPlan::ignoresOwnMarketFiles() const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server.has_value());
 
-    const auto plan = TraderPlan::create(*server, "ce_test", {}, {}, std::nullopt);
+    const auto plan = TraderPlan::create(*server, TradeTarget::Expansion, "ce_test", {}, {}, std::nullopt);
 
     QVERIFY(plan.has_value());
     QCOMPARE(plan->categories().at(1).groups.size(), 2);
@@ -100,7 +107,7 @@ void TestTraderPlan::usesVanillaPrefixForDb() const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server.has_value());
 
-    const auto plan = TraderPlan::create(*server, "db", {}, {}, std::nullopt);
+    const auto plan = TraderPlan::create(*server, TradeTarget::Expansion, "db", {}, {}, std::nullopt);
 
     QVERIFY(plan.has_value());
     QCOMPARE(plan->prefix(), QString("Vanilla"));
@@ -112,7 +119,7 @@ void TestTraderPlan::usesGivenPrefix() const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server.has_value());
 
-    const auto plan = TraderPlan::create(*server, "ce_test", {}, {}, QString("Morty"));
+    const auto plan = TraderPlan::create(*server, TradeTarget::Expansion, "ce_test", {}, {}, QString("Morty"));
 
     QVERIFY(plan.has_value());
     QCOMPARE(plan->prefix(), QString("Morty"));
@@ -122,7 +129,7 @@ void TestTraderPlan::failsForUnknownSource() const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server.has_value());
 
-    QVERIFY(!TraderPlan::create(*server, "ce_missing", {}, {}, std::nullopt).has_value());
+    QVERIFY(!TraderPlan::create(*server, TradeTarget::Expansion, "ce_missing", {}, {}, std::nullopt).has_value());
 }
 
 void TestTraderPlan::writeFile(const QString &relativePath, const QByteArray &content) const {

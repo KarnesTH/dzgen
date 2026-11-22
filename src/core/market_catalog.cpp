@@ -1,5 +1,7 @@
 #include "market_catalog.h"
 
+#include "core/categorizer.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -50,12 +52,25 @@ std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketP
         }
 
         if (const auto price = median(prices)) {
-            medianPrices.insert(QFileInfo(fileName).completeBaseName(), *price);
+            medianPrices.insert(Categorizer::normalized(QFileInfo(fileName).completeBaseName()), *price);
         }
     }
     classNames.remove(QString());
 
     return MarketCatalog(classNames, medianPrices);
+}
+
+MarketCatalog MarketCatalog::create(const QSet<QString> &classNames,
+                                    const QHash<QString, QList<int> > &pricesByCategory) {
+    QHash<QString, int> medianPrices;
+    for (auto it = pricesByCategory.cbegin(); it != pricesByCategory.cend(); ++it) {
+        if (const auto price = median(it.value())) {
+            medianPrices.insert(Categorizer::normalized(it.key()), *price);
+        }
+    }
+    QSet<QString> names = classNames;
+    names.remove(QString());
+    return MarketCatalog(names, medianPrices);
 }
 
 bool MarketCatalog::contains(const QString &className) const {
@@ -67,7 +82,7 @@ qsizetype MarketCatalog::size() const {
 }
 
 std::optional<int> MarketCatalog::medianMaxPrice(const QString &category) const {
-    if (const auto it = m_medianPrices.constFind(category); it != m_medianPrices.cend()) {
+    if (const auto it = m_medianPrices.constFind(Categorizer::normalized(category)); it != m_medianPrices.cend()) {
         return *it;
     }
     return std::nullopt;

@@ -2,9 +2,12 @@
 
 #include "core/economy_core.h"
 #include "core/prefix_detector.h"
+#include "core/trader_config.h"
+#include "core/trader_plus_config.h"
 #include "core/variant_grouper.h"
 
 #include <QDir>
+#include <QFile>
 
 std::expected<QStringList, QString> TraderPlan::sources(const ServerDirectory &server) {
     const auto core = EconomyCore::load(server.missionPath());
@@ -21,7 +24,22 @@ std::expected<QStringList, QString> TraderPlan::sources(const ServerDirectory &s
     return folders;
 }
 
-std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &server, const QString &source,
+QList<TradeTarget> TraderPlan::targets(const ServerDirectory &server) {
+    QList<TradeTarget> found;
+    if (QDir(marketPath(server)).exists()) {
+        found.append(TradeTarget::Expansion);
+    }
+    if (QFile::exists(QDir(traderPath(server)).filePath(TraderConfig::FileName))) {
+        found.append(TradeTarget::Trader);
+    }
+    if (QFile::exists(QDir(traderPlusPath(server)).filePath(TraderPlusConfig::GeneralFileName))) {
+        found.append(TradeTarget::TraderPlus);
+    }
+    return found;
+}
+
+std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &server, TradeTarget target,
+                                                      const QString &source,
                                                       const QStringList &excludePatterns,
                                                       const QStringList &includePatterns,
                                                       const std::optional<QString> &prefix) {
@@ -58,7 +76,26 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
         return std::unexpected(tr("No common prefix found in %1, set one with --prefix").arg(source));
     }
 
-    const auto catalog = MarketCatalog::load(marketPath(server), usedPrefix);
+    std::expected<MarketCatalog, QString> catalog = std::unexpected(QString());
+    switch (target) {
+        case TradeTarget::Expansion:
+            catalog = MarketCatalog::load(marketPath(server), usedPrefix);
+            break;
+        case TradeTarget::Trader:
+            if (const auto config = TraderConfig::load(traderPath(server))) {
+                catalog = config->catalog(usedPrefix);
+            } else {
+                catalog = std::unexpected(config.error());
+            }
+            break;
+        case TradeTarget::TraderPlus:
+            if (const auto config = TraderPlusConfig::load(traderPlusPath(server))) {
+                catalog = config->catalog(usedPrefix);
+            } else {
+                catalog = std::unexpected(config.error());
+            }
+            break;
+    }
     if (!catalog) {
         return std::unexpected(catalog.error());
     }
@@ -76,6 +113,14 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
 
 QString TraderPlan::marketPath(const ServerDirectory &server) {
     return QDir(server.profilesPath()).filePath("ExpansionMod/Market");
+}
+
+QString TraderPlan::traderPath(const ServerDirectory &server) {
+    return QDir(server.profilesPath()).filePath("Trader");
+}
+
+QString TraderPlan::traderPlusPath(const ServerDirectory &server) {
+    return QDir(server.profilesPath()).filePath("TraderPlus/TraderPlusConfig");
 }
 
 QString TraderPlan::prefix() const {

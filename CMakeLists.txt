@@ -46,6 +46,10 @@ add_library(dzgen_core STATIC
         src/core/launch_script.cpp
         src/core/service_installer.h
         src/core/service_installer.cpp
+        src/core/trader_config.h
+        src/core/trader_config.cpp
+        src/core/trader_plus_config.h
+        src/core/trader_plus_config.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -169,6 +173,14 @@ add_test(NAME test_launch_parameters COMMAND test_launch_parameters)
 add_executable(test_launch_script tests/test_launch_script.cpp)
 target_link_libraries(test_launch_script PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_launch_script COMMAND test_launch_script)
+
+add_executable(test_trader_config tests/test_trader_config.cpp)
+target_link_libraries(test_trader_config PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_trader_config COMMAND test_trader_config)
+
+add_executable(test_trader_plus_config tests/test_trader_plus_config.cpp)
+target_link_libraries(test_trader_plus_config PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_trader_plus_config COMMAND test_trader_plus_config)
 
 add_executable(test_translations tests/test_translations.cpp)
 target_link_libraries(test_translations PRIVATE Qt::Core Qt::Test)

@@ -64,10 +64,6 @@
             <translation>Calculates the time accelerations for a day and night duration</translation>
         </message>
         <message>
-            <source>Generates Expansion market categories from the types of one source</source>
-            <translation>Generates Expansion market categories from the types of one source</translation>
-        </message>
-        <message>
             <source>Builds the DayZ server launch line from the installed mods</source>
             <translation>Builds the DayZ server launch line from the installed mods</translation>
         </message>
@@ -348,14 +344,6 @@
             <translation>Lists every excluded entry instead of a summary</translation>
         </message>
         <message>
-            <source>Replaces existing market files of the same name</source>
-            <translation>Replaces existing market files of the same name</translation>
-        </message>
-        <message>
-            <source>Prefix for the market file names instead of the detected one</source>
-            <translation>Prefix for the market file names instead of the detected one</translation>
-        </message>
-        <message>
             <source>name</source>
             <translation>name</translation>
         </message>
@@ -372,10 +360,6 @@
             <translation>[source] [options] without source: choose or list the sources</translation>
         </message>
         <message>
-            <source>Expansion market not found in %1</source>
-            <translation>Expansion market not found in %1</translation>
-        </message>
-        <message>
             <source>Available sources</source>
             <translation>Available sources</translation>
         </message>
@@ -390,10 +374,6 @@
         <message>
             <source>Choose a source</source>
             <translation>Choose a source</translation>
-        </message>
-        <message>
-            <source>Reading types and market of %1</source>
-            <translation>Reading types and market of %1</translation>
         </message>
         <message>
             <source>Read %1</source>
@@ -490,6 +470,114 @@
         <message>
             <source>crafted</source>
             <translation>crafted</translation>
+        </message>
+        <message>
+            <source>1 category</source>
+            <translation>1 category</translation>
+        </message>
+        <message>
+            <source>%1 categories</source>
+            <translation>%1 categories</translation>
+        </message>
+        <message>
+            <source>Generates trader categories from the types of one source</source>
+            <translation>Generates trader categories from the types of one source</translation>
+        </message>
+        <message>
+            <source>Trade system: expansion, trader or traderplus, default detected</source>
+            <translation>Trade system: expansion, trader or traderplus, default detected</translation>
+        </message>
+        <message>
+            <source>Trader for categories without a matching trader (name or Id)</source>
+            <translation>Trader for categories without a matching trader (name or Id)</translation>
+        </message>
+        <message>
+            <source>trader</source>
+            <translation>trader</translation>
+        </message>
+        <message>
+            <source>Replaces existing categories of the same name</source>
+            <translation>Replaces existing categories of the same name</translation>
+        </message>
+        <message>
+            <source>Prefix for the category names instead of the detected one</source>
+            <translation>Prefix for the category names instead of the detected one</translation>
+        </message>
+        <message>
+            <source>No trade system found in %1 (Expansion market, Trader or TraderPlus)</source>
+            <translation>No trade system found in %1 (Expansion market, Trader or TraderPlus)</translation>
+        </message>
+        <message>
+            <source>Unknown trade system &quot;%1&quot;, use expansion, trader or traderplus</source>
+            <translation>Unknown trade system &quot;%1&quot;, use expansion, trader or traderplus</translation>
+        </message>
+        <message>
+            <source>%1 not found in %2</source>
+            <translation>%1 not found in %2</translation>
+        </message>
+        <message>
+            <source>Several trade systems found, choose one with --format</source>
+            <translation>Several trade systems found, choose one with --format</translation>
+        </message>
+        <message>
+            <source>Choose the trade system</source>
+            <translation>Choose the trade system</translation>
+        </message>
+        <message>
+            <source>Reading types and %1 of %2</source>
+            <translation>Reading types and %1 of %2</translation>
+        </message>
+        <message>
+            <source>No &lt;Trader&gt; found in %1</source>
+            <translation>No &lt;Trader&gt; found in %1</translation>
+        </message>
+        <message>
+            <source>Unknown trader &quot;%1&quot;, available: %2</source>
+            <translation>Unknown trader &quot;%1&quot;, available: %2</translation>
+        </message>
+        <message>
+            <source>Backup: %1</source>
+            <translation>Backup: %1</translation>
+        </message>
+        <message>
+            <source>Restart the server to load the new trader categories</source>
+            <translation>Restart the server to load the new trader categories</translation>
+        </message>
+        <message>
+            <source>No traders found in %1</source>
+            <translation>No traders found in %1</translation>
+        </message>
+        <message>
+            <source>Unknown trader Id &quot;%1&quot;, available: %2</source>
+            <translation>Unknown trader Id &quot;%1&quot;, available: %2</translation>
+        </message>
+        <message>
+            <source>%1 has no categories yet, all prices are based on the default price</source>
+            <translation>%1 has no categories yet, all prices are based on the default price</translation>
+        </message>
+        <message>
+            <source>No trader matches %1, choose one with --trader</source>
+            <translation>No trader matches %1, choose one with --trader</translation>
+        </message>
+        <message>
+            <source>Choose the trader for %1</source>
+            <translation>Choose the trader for %1</translation>
+        </message>
+        <message>
+            <source>No trader chosen for %1</source>
+            <translation>No trader chosen for %1</translation>
+        </message>
+        <message>
+            <source>Choose per category</source>
+            <translation>Choose per category</translation>
+        </message>
+        <message>
+            <source>Trader for %1 without a matching trader</source>
+            <translation>Trader for %1 without a matching trader</translation>
+        </message>
+        <message>
+            <source>No trader chosen</source>
+            <translation>No trader chosen</translation>
         </message>
     </context>
     <context>
@@ -664,6 +752,25 @@
         </message>
     </context>
     <context>
+        <name>TraderConfig</name>
+        <message>
+            <source>Category %1 already exists</source>
+            <translation>Category %1 already exists</translation>
+        </message>
+        <message>
+            <source>Cannot create the backup %1</source>
+            <translation>Cannot create the backup %1</translation>
+        </message>
+        <message>
+            <source>Cannot write %1: %2</source>
+            <translation>Cannot write %1: %2</translation>
+        </message>
+        <message>
+            <source>Cannot read %1: %2</source>
+            <translation>Cannot read %1: %2</translation>
+        </message>
+    </context>
+    <context>
         <name>TraderPlan</name>
         <message>
             <source>No types source named %1</source>
@@ -672,6 +779,29 @@
         <message>
             <source>No common prefix found in %1, set one with --prefix</source>
             <translation>No common prefix found in %1, set one with --prefix</translation>
+        </message>
+    </context>
+    <context>
+        <name>TraderPlusConfig</name>
+        <message>
+            <source>Category %1 already exists</source>
+            <translation>Category %1 already exists</translation>
+        </message>
+        <message>
+            <source>Cannot read %1: %2</source>
+            <translation>Cannot read %1: %2</translation>
+        </message>
+        <message>
+            <source>%1, offset %2: %3</source>
+            <translation>%1, offset %2: %3</translation>
+        </message>
+        <message>
+            <source>Cannot create the backup %1</source>
+            <translation>Cannot create the backup %1</translation>
+        </message>
+        <message>
+            <source>Cannot write %1: %2</source>
+            <translation>Cannot write %1: %2</translation>
         </message>
     </context>
     <context>

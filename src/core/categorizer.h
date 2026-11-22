@@ -26,6 +26,12 @@ public:
     /// string for Other.
     static QString templateOf(const QString &category);
 
+    /// Returns the prefix, a space and the category name with underscores replaced by spaces.
+    static QString displayName(const QString &prefix, const ItemCategory &category);
+
+    /// Returns the name in lowercase with everything but letters and digits removed.
+    static QString normalized(const QString &name);
+
 private:
     /// Returns the most frequent non-empty types.xml category of the entries.
     static QString dominantCategory(const QList<TypeEntry> &entries);

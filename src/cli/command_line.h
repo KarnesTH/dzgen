@@ -3,6 +3,7 @@
 #include "core/expansion_market_writer.h"
 #include "core/launch_parameters.h"
 #include "core/launch_script.h"
+#include "core/server_directory.h"
 #include "core/trader_plan.h"
 
 #include <QCommandLineOption>
@@ -12,7 +13,9 @@
 #include <QStringList>
 #include <QTranslator>
 
+#include <expected>
 #include <optional>
+#include <utility>
 
 namespace kd::cli {
     class HelpFormatter;
@@ -48,14 +51,42 @@ private:
     /// needs `overwrite`.
     static int writeScript(const LaunchScript &script, LaunchFormat format, bool overwrite);
 
-    /// Builds the trader plan for one types source and prints it as a preview; without --dry-run writes the Expansion
-    /// market files and adds the categories to the matching traders of the server in the current folder. Without a
-    /// source the sources are offered as a selection on a terminal and listed otherwise.
+    /// Picks the trade system (--format, the only detected one or a selection on a terminal), builds the trader plan for
+    /// one types source and prints it as a preview; without --dry-run writes it into the trade system of the server in
+    /// the current folder. Without a source the sources are offered as a selection on a terminal and listed otherwise.
     int runTrader(const QStringList &arguments);
 
-    /// Prints every category as section with a table of its priced groups, followed by the excluded entries grouped
-    /// by reason and a summary line.
-    static void printPlan(const TraderPlan &plan, const ExpansionMarketWriter &writer, bool verbose);
+    /// Prints the plan and writes the Expansion market files, then adds the categories to the matching traders.
+    static int writeExpansion(const ServerDirectory &server, const TraderPlan &plan, bool dryRun, bool overwrite,
+                              bool verbose);
+
+    /// Prints the plan and inserts the categories into TraderConfig.txt at the trader holding the template category, the
+    /// --trader trader or the trader chosen on a terminal.
+    static int writeTraderMod(const ServerDirectory &server, const TraderPlan &plan, const QString &traderValue,
+                              bool dryRun,
+                              bool overwrite, bool verbose);
+
+    /// Prints the plan and writes the categories into the TraderPlus price and IDs config for the trader Id holding the
+    /// template category, the --trader Id or the trader chosen on a terminal.
+    static int writeTraderPlus(const ServerDirectory &server, const TraderPlan &plan, const QString &traderValue,
+                               bool dryRun,
+                               bool overwrite, bool verbose);
+
+    /// Asks once on a terminal which trader takes all categories without an assigned trader, with "Choose per category"
+    /// as last choice. Returns the chosen index, or no value for per category, no open category or no terminal.
+    static std::expected<std::optional<qsizetype>, QString> pickFallbackTrader(
+        const QList<std::optional<qsizetype> > &assigned,
+        const QStringList &labels);
+
+    /// Offers the traders as selection on a terminal and returns the chosen index; fails without a terminal.
+    static std::expected<qsizetype, QString> pickTrader(const QString &category, const QStringList &labels);
+
+    /// Returns the display name of the trade system.
+    static QString targetName(TradeTarget target);
+
+    /// Prints every category as section titled with its heading (name, trader) and a table of its priced groups,
+    /// followed by the excluded entries grouped by reason and a summary line.
+    static void printPlan(const TraderPlan &plan, const QList<std::pair<QString, QString> > &headings, bool verbose);
 
     /// Reads a positive number from the option into `target`. Returns false and prints an error for invalid values.
     static bool number(const QCommandLineParser &parser, const QCommandLineOption &option, int maximum,

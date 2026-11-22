@@ -16,6 +16,8 @@
 #include "core/installed_mod.h"
 #include "core/server_directory.h"
 #include "core/service_installer.h"
+#include "core/trader_config.h"
+#include "core/trader_plus_config.h"
 #include "core/whitelist.h"
 
 #include <QCoreApplication>
@@ -41,6 +43,10 @@ namespace {
 
     QString files(qsizetype count) {
         return count == 1 ? CommandLine::tr("1 file") : CommandLine::tr("%1 files").arg(count);
+    }
+
+    QString categoryCount(qsizetype count) {
+        return count == 1 ? CommandLine::tr("1 category") : CommandLine::tr("%1 categories").arg(count);
     }
 
     QString items(qsizetype count) {
@@ -90,7 +96,7 @@ int CommandLine::run(const QStringList &arguments) {
                 .command("guid", text(
                              tr("Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt")))
                 .command("dnc", text(tr("Calculates the time accelerations for a day and night duration")))
-                .command("trader", text(tr("Generates Expansion market categories from the types of one source")))
+                .command("trader", text(tr("Generates trader categories from the types of one source")))
                 .command("launch", text(tr("Builds the DayZ server launch line from the installed mods")));
         addOptions(help, {helpOption, versionOption, colorOption, languageHelpOption});
         Output::banner(Logo::lines, text(tr("DayZ server generator")));
@@ -469,10 +475,15 @@ int CommandLine::writeScript(const LaunchScript &script, LaunchFormat format, bo
 
 int CommandLine::runTrader(const QStringList &arguments) {
     QCommandLineParser parser;
+    const QCommandLineOption formatOption(
+        "format", tr("Trade system: expansion, trader or traderplus, default detected"),
+        tr("system"));
+    const QCommandLineOption traderOption("trader", tr("Trader for categories without a matching trader (name or Id)"),
+                                          tr("trader"));
     const QCommandLineOption dryRunOption("dry-run", tr("Shows the preview without writing anything"));
     const QCommandLineOption verboseOption("verbose", tr("Lists every excluded entry instead of a summary"));
-    const QCommandLineOption overwriteOption("overwrite", tr("Replaces existing market files of the same name"));
-    const QCommandLineOption prefixOption("prefix", tr("Prefix for the market file names instead of the detected one"),
+    const QCommandLineOption overwriteOption("overwrite", tr("Replaces existing categories of the same name"));
+    const QCommandLineOption prefixOption("prefix", tr("Prefix for the category names instead of the detected one"),
                                           tr("name"));
     const QCommandLineOption excludeOption("exclude", tr("Excludes entries matching the pattern (* and ?), repeatable"),
                                            tr("pattern"));
@@ -480,11 +491,12 @@ int CommandLine::runTrader(const QStringList &arguments) {
         "include", tr("Keeps entries matching the pattern even if excluded, repeatable"),
         tr("pattern"));
     HelpFormatter help(std::string(Name) + " trader", version(),
-                       text(tr("Generates Expansion market categories from the types of one source")));
+                       text(tr("Generates trader categories from the types of one source")));
     help.usage(text(tr("[source] [options]   without source: choose or list the sources")));
     if (const auto stop = parse(parser, {
-                                    dryRunOption, verboseOption, overwriteOption, prefixOption, excludeOption,
-                                    includeOption
+                                    formatOption, traderOption, dryRunOption, verboseOption, overwriteOption,
+                                    prefixOption,
+                                    excludeOption, includeOption
                                 },
                                 help, arguments)) {
         return *stop;
@@ -500,8 +512,40 @@ int CommandLine::runTrader(const QStringList &arguments) {
     if (!server) {
         return fail(server.error());
     }
-    if (!QDir(TraderPlan::marketPath(*server)).exists()) {
-        return fail(tr("Expansion market not found in %1").arg(TraderPlan::marketPath(*server)));
+
+    const QList<TradeTarget> targets = TraderPlan::targets(*server);
+    if (targets.isEmpty()) {
+        return fail(
+            tr("No trade system found in %1 (Expansion market, Trader or TraderPlus)").arg(server->profilesPath()));
+    }
+    const QList<std::pair<QString, TradeTarget> > formats{
+        {"expansion", TradeTarget::Expansion}, {"trader", TradeTarget::Trader}, {"traderplus", TradeTarget::TraderPlus}
+    };
+    TradeTarget target = targets.first();
+    if (parser.isSet(formatOption)) {
+        const QString value = parser.value(formatOption).toLower();
+        const auto format = std::ranges::find(formats, value, &std::pair<QString, TradeTarget>::first);
+        if (format == formats.end()) {
+            return fail(
+                tr("Unknown trade system \"%1\", use expansion, trader or traderplus").arg(parser.value(formatOption)));
+        }
+        if (!targets.contains(format->second)) {
+            return fail(tr("%1 not found in %2").arg(targetName(format->second), server->profilesPath()));
+        }
+        target = format->second;
+    } else if (targets.size() > 1) {
+        if (!Terminal::interactive()) {
+            return fail(tr("Several trade systems found, choose one with --format"));
+        }
+        std::vector<Choice> choices;
+        for (const TradeTarget found: targets) {
+            choices.push_back({text(targetName(found)), {}});
+        }
+        const auto chosen = Select(text(tr("Choose the trade system")), std::move(choices)).run();
+        if (!chosen) {
+            return 1;
+        }
+        target = targets.at(static_cast<qsizetype>(*chosen));
     }
 
     QString source = positional.value(1);
@@ -531,9 +575,11 @@ int CommandLine::runTrader(const QStringList &arguments) {
 
     const std::optional<QString> prefix =
             parser.isSet(prefixOption) ? std::optional<QString>(parser.value(prefixOption)) : std::nullopt;
-    std::optional<Spinner> spinner(std::in_place, text(tr("Reading types and market of %1").arg(source)));
-    const auto plan = TraderPlan::create(*server, source, parser.values(excludeOption), parser.values(includeOption),
-                                         prefix);
+    std::optional<Spinner> spinner(std::in_place,
+                                   text(tr("Reading types and %1 of %2").arg(targetName(target), source)));
+    const auto plan =
+            TraderPlan::create(*server, target, source, parser.values(excludeOption), parser.values(includeOption),
+                               prefix);
     if (!plan) {
         spinner.reset();
         return fail(plan.error());
@@ -541,23 +587,48 @@ int CommandLine::runTrader(const QStringList &arguments) {
     spinner->succeed(text(tr("Read %1").arg(source)));
     spinner.reset();
 
-    const ExpansionMarketWriter writer(server->profilesPath(), plan->prefix());
-    printPlan(*plan, writer, parser.isSet(verboseOption));
+    const QString traderValue = parser.value(traderOption);
+    const bool dryRun = parser.isSet(dryRunOption);
+    const bool overwrite = parser.isSet(overwriteOption);
+    const bool verbose = parser.isSet(verboseOption);
+    switch (target) {
+        case TradeTarget::Expansion:
+            return writeExpansion(*server, *plan, dryRun, overwrite, verbose);
+        case TradeTarget::Trader:
+            return writeTraderMod(*server, *plan, traderValue, dryRun, overwrite, verbose);
+        case TradeTarget::TraderPlus:
+            return writeTraderPlus(*server, *plan, traderValue, dryRun, overwrite, verbose);
+    }
+    return 1;
+}
 
-    if (plan->categories().isEmpty()) {
+int CommandLine::writeExpansion(const ServerDirectory &server, const TraderPlan &plan, bool dryRun, bool overwrite,
+                                bool verbose) {
+    const ExpansionMarketWriter writer(server.profilesPath(), plan.prefix());
+    QList<std::pair<QString, QString> > headings;
+    for (const PlannedCategory &planned: plan.categories()) {
+        headings.append({
+            writer.marketName(planned.category) + ".json",
+            planned.category.templateCategory.isEmpty()
+                ? tr("no trader")
+                : tr("traders like %1").arg(planned.category.templateCategory)
+        });
+    }
+    printPlan(plan, headings, verbose);
+    if (plan.categories().isEmpty()) {
         Output::warn(text(tr("Nothing to generate, every entry is excluded")));
         return 0;
     }
-    if (parser.isSet(dryRunOption)) {
+    if (dryRun) {
         Output::note(text(tr("Dry run, nothing written")));
         return 0;
     }
 
-    if (!parser.isSet(overwriteOption)) {
+    if (!overwrite) {
         QStringList existing;
-        for (const PlannedCategory &planned: plan->categories()) {
+        for (const PlannedCategory &planned: plan.categories()) {
             const QString file = writer.marketName(planned.category) + ".json";
-            if (QFile::exists(QDir(TraderPlan::marketPath(*server)).filePath(file))) {
+            if (QFile::exists(QDir(TraderPlan::marketPath(server)).filePath(file))) {
                 existing.append(file);
             }
         }
@@ -566,9 +637,9 @@ int CommandLine::runTrader(const QStringList &arguments) {
         }
     }
 
-    Output::section(text(tr("Writing")), text(files(plan->categories().size())));
+    Output::section(text(tr("Writing")), text(files(plan.categories().size())));
     QList<ItemCategory> categories;
-    for (const PlannedCategory &planned: plan->categories()) {
+    for (const PlannedCategory &planned: plan.categories()) {
         const auto written = writer.writeCategory(planned.category, planned.groups, true);
         if (!written) {
             return fail(written.error());
@@ -588,15 +659,251 @@ int CommandLine::runTrader(const QStringList &arguments) {
     return 0;
 }
 
-void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter &writer, bool verbose) {
+int CommandLine::writeTraderMod(const ServerDirectory &server, const TraderPlan &plan, const QString &traderValue,
+                                bool dryRun,
+                                bool overwrite, bool verbose) {
+    const auto config = TraderConfig::load(TraderPlan::traderPath(server));
+    if (!config) {
+        return fail(config.error());
+    }
+    QStringList labels;
+    for (const TraderModTrader &trader: config->traders()) {
+        labels.append(trader.name);
+    }
+    if (labels.isEmpty()) {
+        return fail(tr("No <Trader> found in %1").arg(TraderConfig::FileName));
+    }
+    std::optional<qsizetype> fromOption;
+    if (!traderValue.isEmpty()) {
+        const auto match = std::ranges::find_if(labels, [&traderValue](const QString &label) {
+            return label.compare(traderValue, Qt::CaseInsensitive) == 0;
+        });
+        if (match == labels.end()) {
+            return fail(tr("Unknown trader \"%1\", available: %2").arg(traderValue, labels.join(", ")));
+        }
+        fromOption = std::distance(labels.begin(), match);
+    }
+
+    QList<std::optional<qsizetype> > assigned;
+    QList<std::pair<QString, QString> > headings;
+    for (const PlannedCategory &planned: plan.categories()) {
+        const std::optional<qsizetype> trader = config->traderFor(planned.category.templateCategory);
+        assigned.append(trader ? trader : fromOption);
+        headings.append({
+            Categorizer::displayName(plan.prefix(), planned.category),
+            assigned.last() ? labels.at(*assigned.last()) : tr("no trader")
+        });
+    }
+    printPlan(plan, headings, verbose);
+    if (plan.categories().isEmpty()) {
+        Output::warn(text(tr("Nothing to generate, every entry is excluded")));
+        return 0;
+    }
+    if (dryRun) {
+        Output::note(text(tr("Dry run, nothing written")));
+        return 0;
+    }
+
+    const auto fallback = pickFallbackTrader(assigned, labels);
+    if (!fallback) {
+        return fail(fallback.error());
+    }
+    QList<TraderModInsertion> insertions;
+    QStringList existing;
+    const QList<PlannedCategory> categories = plan.categories();
+    for (qsizetype index = 0; index < categories.size(); ++index) {
+        const PlannedCategory &planned = categories.at(index);
+        const QString name = Categorizer::displayName(plan.prefix(), planned.category);
+        if (config->hasCategory(name) && !overwrite) {
+            existing.append(name);
+            continue;
+        }
+        const std::optional<qsizetype> known = assigned.at(index) ? assigned.at(index) : *fallback;
+        const auto trader = known ? std::expected<qsizetype, QString>(*known) : pickTrader(name, labels);
+        if (!trader) {
+            return fail(trader.error());
+        }
+        insertions.append({*trader, name, TraderConfig::itemLines(planned.category, planned.groups)});
+    }
+    if (!existing.isEmpty()) {
+        return fail(tr("Already existing, nothing written (use --overwrite): %1").arg(existing.join(", ")));
+    }
+
+    const auto written = config->write(insertions, overwrite);
+    if (!written) {
+        return fail(written.error());
+    }
+    Output::section(text(tr("Writing")), text(files(written->size())));
+    for (const TraderModInsertion &insertion: insertions) {
+        Output::success(text(insertion.category),
+                        text("→ " + labels.at(insertion.trader) + " (" + items(insertion.itemLines.size()) + ")"));
+    }
+    for (const QString &path: *written) {
+        Output::muted(text(tr("Backup: %1").arg(QFileInfo(path).fileName() + ".bak")));
+    }
+    Output::note(text(tr("Restart the server to load the new trader categories")));
+    return 0;
+}
+
+int CommandLine::writeTraderPlus(const ServerDirectory &server, const TraderPlan &plan, const QString &traderValue,
+                                 bool dryRun,
+                                 bool overwrite, bool verbose) {
+    const auto config = TraderPlusConfig::load(TraderPlan::traderPlusPath(server));
+    if (!config) {
+        return fail(config.error());
+    }
+    const QList<TraderPlusTrader> traders = config->traders();
+    if (traders.isEmpty()) {
+        return fail(tr("No traders found in %1").arg(TraderPlusConfig::GeneralFileName));
+    }
+    QStringList labels;
+    for (const TraderPlusTrader &trader: traders) {
+        labels.append(QString("%1 · %2 (%3)").arg(QString::number(trader.id), trader.role, trader.name));
+    }
+    const auto indexOfId = [&traders](int id) -> std::optional<qsizetype> {
+        for (qsizetype index = 0; index < traders.size(); ++index) {
+            if (traders.at(index).id == id) {
+                return index;
+            }
+        }
+        return std::nullopt;
+    };
+    std::optional<qsizetype> fromOption;
+    if (!traderValue.isEmpty()) {
+        bool valid = false;
+        const int id = traderValue.toInt(&valid);
+        fromOption = valid ? indexOfId(id) : std::nullopt;
+        if (!fromOption) {
+            return fail(tr("Unknown trader Id \"%1\", available: %2").arg(traderValue, labels.join(", ")));
+        }
+    }
+
+    QList<std::optional<qsizetype> > assigned;
+    QList<std::pair<QString, QString> > headings;
+    for (const PlannedCategory &planned: plan.categories()) {
+        const std::optional<int> id = config->traderFor(planned.category.templateCategory);
+        const std::optional<qsizetype> index = id ? indexOfId(*id) : std::nullopt;
+        assigned.append(index ? index : fromOption);
+        headings.append({
+            Categorizer::displayName(plan.prefix(), planned.category),
+            assigned.last() ? labels.at(*assigned.last()) : tr("no trader")
+        });
+    }
+    printPlan(plan, headings, verbose);
+    if (config->categoryCount() == 0) {
+        Output::warn(text(
+            tr("%1 has no categories yet, all prices are based on the default price").arg(
+                TraderPlusConfig::PriceFileName)));
+    }
+    if (plan.categories().isEmpty()) {
+        Output::warn(text(tr("Nothing to generate, every entry is excluded")));
+        return 0;
+    }
+    if (dryRun) {
+        Output::note(text(tr("Dry run, nothing written")));
+        return 0;
+    }
+
+    const auto fallback = pickFallbackTrader(assigned, labels);
+    if (!fallback) {
+        return fail(fallback.error());
+    }
+    QList<TraderPlusInsertion> insertions;
+    QStringList existing;
+    const QList<PlannedCategory> categories = plan.categories();
+    for (qsizetype index = 0; index < categories.size(); ++index) {
+        const PlannedCategory &planned = categories.at(index);
+        const QString name = Categorizer::displayName(plan.prefix(), planned.category);
+        if (config->hasCategory(name) && !overwrite) {
+            existing.append(name);
+            continue;
+        }
+        const std::optional<qsizetype> known = assigned.at(index) ? assigned.at(index) : *fallback;
+        const auto trader = known ? std::expected<qsizetype, QString>(*known) : pickTrader(name, labels);
+        if (!trader) {
+            return fail(trader.error());
+        }
+        insertions.append({traders.at(*trader).id, name, TraderPlusConfig::products(planned.category, planned.groups)});
+    }
+    if (!existing.isEmpty()) {
+        return fail(tr("Already existing, nothing written (use --overwrite): %1").arg(existing.join(", ")));
+    }
+
+    const auto written = config->write(insertions, overwrite);
+    if (!written) {
+        return fail(written.error());
+    }
+    Output::section(text(tr("Writing")), text(files(written->size())));
+    for (const TraderPlusInsertion &insertion: insertions) {
+        Output::success(text(insertion.category),
+                        text("→ " + labels.at(*indexOfId(insertion.trader)) + " (" + items(insertion.products.size()) +
+                             ")"));
+    }
+    for (const QString &path: *written) {
+        Output::muted(text(QFileInfo(path).fileName()));
+    }
+    Output::note(text(tr("Restart the server to load the new trader categories")));
+    return 0;
+}
+
+std::expected<std::optional<qsizetype>, QString> CommandLine::pickFallbackTrader(
+    const QList<std::optional<qsizetype> > &assigned,
+    const QStringList &labels) {
+    const auto open = std::ranges::count_if(assigned, [](const std::optional<qsizetype> &trader) { return !trader; });
+    if (open == 0 || !Terminal::interactive()) {
+        return std::optional<qsizetype>();
+    }
+    std::vector<Choice> choices;
+    for (const QString &label: labels) {
+        choices.push_back({text(label), {}});
+    }
+    choices.push_back({text(tr("Choose per category")), {}});
+    const auto chosen = Select(text(tr("Trader for %1 without a matching trader").arg(categoryCount(open))),
+                               std::move(choices)).run();
+    if (!chosen) {
+        return std::unexpected(tr("No trader chosen"));
+    }
+    if (*chosen >= static_cast<std::size_t>(labels.size())) {
+        return std::optional<qsizetype>();
+    }
+    return std::optional<qsizetype>(static_cast<qsizetype>(*chosen));
+}
+
+std::expected<qsizetype, QString> CommandLine::pickTrader(const QString &category, const QStringList &labels) {
+    if (!Terminal::interactive()) {
+        return std::unexpected(tr("No trader matches %1, choose one with --trader").arg(category));
+    }
+    std::vector<Choice> choices;
+    for (const QString &label: labels) {
+        choices.push_back({text(label), {}});
+    }
+    const auto chosen = Select(text(tr("Choose the trader for %1").arg(category)), std::move(choices)).run();
+    if (!chosen) {
+        return std::unexpected(tr("No trader chosen for %1").arg(category));
+    }
+    return static_cast<qsizetype>(*chosen);
+}
+
+QString CommandLine::targetName(TradeTarget target) {
+    switch (target) {
+        case TradeTarget::Expansion:
+            return "Expansion Market";
+        case TradeTarget::Trader:
+            return "Trader";
+        case TradeTarget::TraderPlus:
+            return "TraderPlus";
+    }
+    return {};
+}
+
+void CommandLine::printPlan(const TraderPlan &plan, const QList<std::pair<QString, QString> > &headings, bool verbose) {
     int groups = 0;
     int estimated = 0;
-    for (const PlannedCategory &planned: plan.categories()) {
-        const QString trader = planned.category.templateCategory.isEmpty()
-                                   ? tr("no trader")
-                                   : tr("traders like %1").arg(planned.category.templateCategory);
-        Output::section(text(writer.marketName(planned.category) + ".json"),
-                        text(items(planned.groups.size()) + " · " + trader));
+    const QList<PlannedCategory> categories = plan.categories();
+    for (qsizetype index = 0; index < categories.size(); ++index) {
+        const PlannedCategory &planned = categories.at(index);
+        Output::section(text(headings.at(index).first),
+                        text(items(planned.groups.size()) + " · " + headings.at(index).second));
         const bool anyVariants = std::ranges::any_of(planned.groups, [](const PricedGroup &priced) {
             return !priced.group.variants.isEmpty();
         });
@@ -665,7 +972,7 @@ void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter 
     Terminal::write("\n");
     Output::info(text(tr("Prefix %1").arg(plan.prefix())),
                  text(tr("%1 · %2 · %3 estimated prices · %4 excluded")
-                     .arg(files(plan.categories().size()), items(groups), QString::number(estimated),
+                     .arg(categoryCount(plan.categories().size()), items(groups), QString::number(estimated),
                           QString::number(plan.excluded().size()))));
 }
 

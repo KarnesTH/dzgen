@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QHash>
+#include <QList>
 #include <QSet>
 #include <QString>
 #include <expected>
@@ -16,12 +17,15 @@ public:
     /// starts with the ignored prefix and an underscore (case-insensitive) are skipped.
     static std::expected<MarketCatalog, QString> load(const QString &marketPath, const QString &ignoredPrefix = {});
 
+    /// Creates a catalog from lowercase class names and the prices of every category, stored as median per category.
+    static MarketCatalog create(const QSet<QString> &classNames, const QHash<QString, QList<int> > &pricesByCategory);
+
     /// Compares the class name case-insensitively with all collected names.
     bool contains(const QString &className) const;
 
     qsizetype size() const;
 
-    /// Returns the median MaxPriceThreshold of the market file with this name, if it exists and has items.
+    /// Returns the median price of the category whose normalized name matches, if it exists and has items.
     std::optional<int> medianMaxPrice(const QString &category) const;
 
     /// Returns the median of all per-file medians, or no value if no file has items.
