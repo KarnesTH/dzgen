@@ -695,6 +695,29 @@
         </message>
     </context>
     <context>
+        <name>MainWindow</name>
+        <message>
+            <source>Server</source>
+            <translation>Server</translation>
+        </message>
+        <message>
+            <source>Change server</source>
+            <translation>Change server</translation>
+        </message>
+        <message>
+            <source>%1 mods</source>
+            <translation>%1 mods</translation>
+        </message>
+        <message>
+            <source>Server found</source>
+            <translation>Server found</translation>
+        </message>
+        <message>
+            <source>No server selected</source>
+            <translation>No server selected</translation>
+        </message>
+    </context>
+    <context>
         <name>MarketCatalog</name>
         <message>
             <source>Market folder %1 does not exist</source>
@@ -730,6 +753,37 @@
         <message>
             <source>No mission template found in %1</source>
             <translation>No mission template found in %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>ServerPickerPage</name>
+        <message>
+            <source>No server selected</source>
+            <translation>No server selected</translation>
+        </message>
+        <message>
+            <source>Choose the folder of your DayZ server, the folder with serverDZ.cfg. dzgen remembers the servers you
+                used last.
+            </source>
+            <translation>Choose the folder of your DayZ server, the folder with serverDZ.cfg. dzgen remembers the
+                servers you used last.
+            </translation>
+        </message>
+        <message>
+            <source>Choose folder</source>
+            <translation>Choose folder</translation>
+        </message>
+        <message>
+            <source>Recently used</source>
+            <translation>Recently used</translation>
+        </message>
+        <message>
+            <source>Choose the DayZ server folder</source>
+            <translation>Choose the DayZ server folder</translation>
+        </message>
+        <message>
+            <source>No DayZ server folder.</source>
+            <translation>No DayZ server folder.</translation>
         </message>
     </context>
     <context>

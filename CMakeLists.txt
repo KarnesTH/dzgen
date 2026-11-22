@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Svg Test LinguistTools)
 
 add_library(dzgen_core STATIC
         src/core/guid.h
@@ -56,6 +56,18 @@ target_link_libraries(dzgen_core PUBLIC Qt::Core)
 
 add_executable(dzgen
         src/main.cpp
+        src/gui/app_settings.h
+        src/gui/app_settings.cpp
+        src/gui/icons.h
+        src/gui/icons.cpp
+        src/gui/main_window.h
+        src/gui/main_window.cpp
+        src/gui/widgets/alert.h
+        src/gui/widgets/alert.cpp
+        src/gui/widgets/card.h
+        src/gui/widgets/card.cpp
+        src/gui/pages/server_picker_page.h
+        src/gui/pages/server_picker_page.cpp
         src/cli/command_line.h
         src/cli/command_line.cpp
         src/cli/kd/bar.cpp
@@ -100,7 +112,11 @@ add_executable(dzgen
         src/cli/kd/theme.h
 )
 target_compile_definitions(dzgen PRIVATE DZGEN_VERSION="${PROJECT_VERSION}")
-target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets)
+target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets Qt::Svg)
+
+file(GLOB DZGEN_ICONS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} assets/icons/*.svg)
+qt_add_resources(dzgen "dzgen_icons" PREFIX "/" BASE assets FILES ${DZGEN_ICONS})
+qt_add_resources(dzgen "dzgen_styles" PREFIX "/" BASE resources FILES resources/styles/kd-ui.qss)
 
 qt_add_translations(TARGETS dzgen SOURCE_TARGETS dzgen dzgen_core TS_FILES translations/dzgen_de.ts translations/dzgen_en.ts)
 
