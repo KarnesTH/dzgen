@@ -6,6 +6,7 @@
 #include "gui/pages/day_night_page.h"
 #include "gui/pages/guid_page.h"
 #include "gui/pages/overview_page.h"
+#include "gui/pages/trader_page.h"
 
 #include <QCoreApplication>
 #include <QHBoxLayout>
@@ -101,6 +102,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     auto *dayNight = new DayNightPage;
     addPage("moon", tr("Day/Night cycle"), dayNight, [dayNight](const ServerDirectory &server) {
         dayNight->setServer(server);
+    });
+    auto *trader = new TraderPage;
+    addPage("shopping-cart", tr("Trader"), trader, [trader](const ServerDirectory &server) {
+        trader->setServer(server);
     });
     connect(dayNight, &DayNightPage::configChanged, this, [this, overview] {
         if (m_server) {

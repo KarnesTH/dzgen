@@ -82,6 +82,10 @@ add_executable(dzgen
         src/gui/widgets/info_box.cpp
         src/gui/widgets/page_header.h
         src/gui/widgets/page_header.cpp
+        src/gui/pages/trader_page.h
+        src/gui/pages/trader_page.cpp
+        src/gui/widgets/pattern_input.h
+        src/gui/widgets/pattern_input.cpp
         src/cli/command_line.h
         src/cli/command_line.cpp
         src/cli/kd/bar.cpp

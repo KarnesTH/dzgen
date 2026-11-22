@@ -898,6 +898,10 @@
         <source>Collapse</source>
         <translation>Einklappen</translation>
     </message>
+    <message>
+        <source>Trader</source>
+        <translation>Trader</translation>
+    </message>
 </context>
 <context>
     <name>MarketCatalog</name>
@@ -1022,6 +1026,13 @@
     </message>
 </context>
 <context>
+    <name>PatternInput</name>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 entfernen</translation>
+    </message>
+</context>
+<context>
     <name>ServerDirectory</name>
     <message>
         <source>Folder %1 does not exist</source>
@@ -1103,6 +1114,189 @@
     <message>
         <source>Cannot read %1: %2</source>
         <translation>%1 kann nicht gelesen werden: %2</translation>
+    </message>
+</context>
+<context>
+    <name>TraderPage</name>
+    <message>
+        <source>Trader</source>
+        <translation>Trader</translation>
+    </message>
+    <message>
+        <source>Generates trader categories with prices from the types of one source.</source>
+        <translation>Erzeugt Trader-Kategorien mit Preisen aus den Types einer Quelle.</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Quelle</translation>
+    </message>
+    <message>
+        <source>Trader without match</source>
+        <translation>Trader ohne Treffer</translation>
+    </message>
+    <message>
+        <source>Trade system</source>
+        <translation>Handelssystem</translation>
+    </message>
+    <message>
+        <source>Types source</source>
+        <translation>Types-Quelle</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Muster</translation>
+    </message>
+    <message>
+        <source>Replace existing categories</source>
+        <translation>Vorhandene Kategorien ersetzen</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>Ausschließen</translation>
+    </message>
+    <message>
+        <source>Keep anyway</source>
+        <translation>Trotzdem behalten</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Choose trader</source>
+        <translation>Trader wählen</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Item</translation>
+    </message>
+    <message>
+        <source>Buy</source>
+        <translation>Kaufen</translation>
+    </message>
+    <message>
+        <source>Sell</source>
+        <translation>Verkaufen</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>No trade system found in %1 (Expansion market, Trader or TraderPlus).</source>
+        <translation>Kein Handelssystem in %1 gefunden (Expansion Market, Trader oder TraderPlus).</translation>
+    </message>
+    <message>
+        <source>Choose per category</source>
+        <translation>Pro Kategorie wählen</translation>
+    </message>
+    <message>
+        <source>Estimated, the types have no nominal</source>
+        <translation>Geschätzt, die Types haben keinen Nominal-Wert</translation>
+    </message>
+    <message>
+        <source>1 category</source>
+        <translation>1 Kategorie</translation>
+    </message>
+    <message>
+        <source>%1 categories</source>
+        <translation>%1 Kategorien</translation>
+    </message>
+    <message>
+        <source>1 entry</source>
+        <translation>1 Eintrag</translation>
+    </message>
+    <message>
+        <source>%1 entries</source>
+        <translation>%1 Einträge</translation>
+    </message>
+    <message>
+        <source>%1 estimated</source>
+        <translation>%1 geschätzt</translation>
+    </message>
+    <message>
+        <source>%1 excluded</source>
+        <translation>%1 ausgeschlossen</translation>
+    </message>
+    <message>
+        <source>No preview.</source>
+        <translation>Keine Vorschau.</translation>
+    </message>
+    <message>
+        <source>1 category written.</source>
+        <translation>1 Kategorie geschrieben.</translation>
+    </message>
+    <message>
+        <source>%1 categories written.</source>
+        <translation>%1 Kategorien geschrieben.</translation>
+    </message>
+    <message>
+        <source>Restart the server.</source>
+        <translation>Starte den Server neu.</translation>
+    </message>
+    <message>
+        <source>The previous files are next to them as .bak. Restart the server.</source>
+        <translation>Die vorherigen Dateien liegen als .bak daneben. Starte den Server neu.</translation>
+    </message>
+    <message>
+        <source>Nothing to write.</source>
+        <translation>Nichts zu schreiben.</translation>
+    </message>
+    <message>
+        <source>Every entry of this source is excluded.</source>
+        <translation>Jeder Eintrag dieser Quelle ist ausgeschlossen.</translation>
+    </message>
+    <message>
+        <source>Already exists.</source>
+        <translation>Bereits vorhanden.</translation>
+    </message>
+    <message>
+        <source>1 category already exists.</source>
+        <translation>1 Kategorie gibt es schon.</translation>
+    </message>
+    <message>
+        <source>%1 categories already exist.</source>
+        <translation>%1 Kategorien gibt es schon.</translation>
+    </message>
+    <message>
+        <source>Turn on &quot;Replace existing categories&quot;.</source>
+        <translation>Schalte „Vorhandene Kategorien ersetzen“ ein.</translation>
+    </message>
+    <message>
+        <source>Trader missing.</source>
+        <translation>Trader fehlt.</translation>
+    </message>
+    <message>
+        <source>Choose a trader for 1 category.</source>
+        <translation>Wähle einen Trader für 1 Kategorie.</translation>
+    </message>
+    <message>
+        <source>Choose a trader for %1 categories.</source>
+        <translation>Wähle einen Trader für %1 Kategorien.</translation>
+    </message>
+    <message>
+        <source>No comparison prices.</source>
+        <translation>Keine Vergleichspreise.</translation>
+    </message>
+    <message>
+        <source>%1 has no categories yet, all prices are based on the default price.</source>
+        <translation>%1 hat noch keine Kategorien, alle Preise basieren auf dem Standardpreis.</translation>
+    </message>
+    <message>
+        <source>Written</source>
+        <translation>Geschrieben</translation>
+    </message>
+    <message>
+        <source>Write 1 category</source>
+        <translation>1 Kategorie schreiben</translation>
+    </message>
+    <message>
+        <source>Write %1 categories</source>
+        <translation>%1 Kategorien schreiben</translation>
+    </message>
+    <message>
+        <source>Not written.</source>
+        <translation>Nicht geschrieben.</translation>
     </message>
 </context>
 <context>

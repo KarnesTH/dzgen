@@ -898,6 +898,10 @@
         <source>Collapse</source>
         <translation>Collapse</translation>
     </message>
+    <message>
+        <source>Trader</source>
+        <translation>Trader</translation>
+    </message>
 </context>
 <context>
     <name>MarketCatalog</name>
@@ -1022,6 +1026,13 @@
     </message>
 </context>
 <context>
+    <name>PatternInput</name>
+    <message>
+        <source>Remove %1</source>
+        <translation>Remove %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerDirectory</name>
     <message>
         <source>Folder %1 does not exist</source>
@@ -1103,6 +1114,189 @@
     <message>
         <source>Cannot read %1: %2</source>
         <translation>Cannot read %1: %2</translation>
+    </message>
+</context>
+<context>
+    <name>TraderPage</name>
+    <message>
+        <source>Trader</source>
+        <translation>Trader</translation>
+    </message>
+    <message>
+        <source>Generates trader categories with prices from the types of one source.</source>
+        <translation>Generates trader categories with prices from the types of one source.</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Source</translation>
+    </message>
+    <message>
+        <source>Trader without match</source>
+        <translation>Trader without match</translation>
+    </message>
+    <message>
+        <source>Trade system</source>
+        <translation>Trade system</translation>
+    </message>
+    <message>
+        <source>Types source</source>
+        <translation>Types source</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Pattern</translation>
+    </message>
+    <message>
+        <source>Replace existing categories</source>
+        <translation>Replace existing categories</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>Exclude</translation>
+    </message>
+    <message>
+        <source>Keep anyway</source>
+        <translation>Keep anyway</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Choose trader</source>
+        <translation>Choose trader</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Item</translation>
+    </message>
+    <message>
+        <source>Buy</source>
+        <translation>Buy</translation>
+    </message>
+    <message>
+        <source>Sell</source>
+        <translation>Sell</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Open folder</translation>
+    </message>
+    <message>
+        <source>No trade system found in %1 (Expansion market, Trader or TraderPlus).</source>
+        <translation>No trade system found in %1 (Expansion market, Trader or TraderPlus).</translation>
+    </message>
+    <message>
+        <source>Choose per category</source>
+        <translation>Choose per category</translation>
+    </message>
+    <message>
+        <source>Estimated, the types have no nominal</source>
+        <translation>Estimated, the types have no nominal</translation>
+    </message>
+    <message>
+        <source>1 category</source>
+        <translation>1 category</translation>
+    </message>
+    <message>
+        <source>%1 categories</source>
+        <translation>%1 categories</translation>
+    </message>
+    <message>
+        <source>1 entry</source>
+        <translation>1 entry</translation>
+    </message>
+    <message>
+        <source>%1 entries</source>
+        <translation>%1 entries</translation>
+    </message>
+    <message>
+        <source>%1 estimated</source>
+        <translation>%1 estimated</translation>
+    </message>
+    <message>
+        <source>%1 excluded</source>
+        <translation>%1 excluded</translation>
+    </message>
+    <message>
+        <source>No preview.</source>
+        <translation>No preview.</translation>
+    </message>
+    <message>
+        <source>1 category written.</source>
+        <translation>1 category written.</translation>
+    </message>
+    <message>
+        <source>%1 categories written.</source>
+        <translation>%1 categories written.</translation>
+    </message>
+    <message>
+        <source>Restart the server.</source>
+        <translation>Restart the server.</translation>
+    </message>
+    <message>
+        <source>The previous files are next to them as .bak. Restart the server.</source>
+        <translation>The previous files are next to them as .bak. Restart the server.</translation>
+    </message>
+    <message>
+        <source>Nothing to write.</source>
+        <translation>Nothing to write.</translation>
+    </message>
+    <message>
+        <source>Every entry of this source is excluded.</source>
+        <translation>Every entry of this source is excluded.</translation>
+    </message>
+    <message>
+        <source>Already exists.</source>
+        <translation>Already exists.</translation>
+    </message>
+    <message>
+        <source>1 category already exists.</source>
+        <translation>1 category already exists.</translation>
+    </message>
+    <message>
+        <source>%1 categories already exist.</source>
+        <translation>%1 categories already exist.</translation>
+    </message>
+    <message>
+        <source>Turn on &quot;Replace existing categories&quot;.</source>
+        <translation>Turn on &quot;Replace existing categories&quot;.</translation>
+    </message>
+    <message>
+        <source>Trader missing.</source>
+        <translation>Trader missing.</translation>
+    </message>
+    <message>
+        <source>Choose a trader for 1 category.</source>
+        <translation>Choose a trader for 1 category.</translation>
+    </message>
+    <message>
+        <source>Choose a trader for %1 categories.</source>
+        <translation>Choose a trader for %1 categories.</translation>
+    </message>
+    <message>
+        <source>No comparison prices.</source>
+        <translation>No comparison prices.</translation>
+    </message>
+    <message>
+        <source>%1 has no categories yet, all prices are based on the default price.</source>
+        <translation>%1 has no categories yet, all prices are based on the default price.</translation>
+    </message>
+    <message>
+        <source>Written</source>
+        <translation>Written</translation>
+    </message>
+    <message>
+        <source>Write 1 category</source>
+        <translation>Write 1 category</translation>
+    </message>
+    <message>
+        <source>Write %1 categories</source>
+        <translation>Write %1 categories</translation>
+    </message>
+    <message>
+        <source>Not written.</source>
+        <translation>Not written.</translation>
     </message>
 </context>
 <context>

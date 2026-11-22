@@ -1787,3 +1787,56 @@ QWizard QLabel {
 QWizard QPushButton {
     min-width: 88px;
 }
+
+QLabel[role="strong"] {
+    color: #f0ecf5;
+    font-weight: 600;
+}
+
+QLabel[role="count"] {
+    color: #5e596e;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 12px;
+}
+
+QLabel[role="muted"][variant="warning"],
+QLabel[role="field-hint"][variant="warning"] {
+    color: #f0b150;
+}
+
+QLabel[role="badge"][scale="sm"] {
+    padding: 1px 6px;
+    font-size: 11px;
+}
+
+QLineEdit[role="mono"] {
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 13px;
+}
+
+QLineEdit[scale="sm"],
+QComboBox[scale="sm"] {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+QListWidget[flush="true"],
+QTableWidget[flush="true"] {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+QListWidget[flush="true"] {
+    padding: 8px;
+}
+
+QListWidget[flush="true"]::item {
+    padding: 0 12px;
+}
+
+QTableWidget[flush="true"]::item {
+    padding: 0;
+    border-bottom: 1px solid #251f33;
+}

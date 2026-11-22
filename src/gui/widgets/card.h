@@ -27,6 +27,9 @@ public:
     /// Shows the footer and replaces its muted text on the left.
     void setFooterText(const QString &text);
 
+    /// Shows the footer and appends the widget behind the text on its left side.
+    void addFooterInfo(QWidget *widget);
+
     /// Shows the footer and appends the widget to its right side.
     void addFooterWidget(QWidget *widget);
 
@@ -37,5 +40,6 @@ private:
     QVBoxLayout *m_body;
     QFrame *m_footer;
     QLabel *m_footerText;
+    QHBoxLayout *m_footerInfo;
     QHBoxLayout *m_footerWidgets;
 };

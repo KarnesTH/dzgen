@@ -29,9 +29,14 @@ Card::Card(const QString &title, QWidget *parent) : QFrame(parent) {
     footer->setSpacing(8);
     m_footerText = new QLabel;
     m_footerText->setProperty("role", "muted");
+    m_footerText->hide();
+    m_footerInfo = new QHBoxLayout;
+    m_footerInfo->setSpacing(16);
     m_footerWidgets = new QHBoxLayout;
     m_footerWidgets->setSpacing(8);
-    footer->addWidget(m_footerText, 1);
+    footer->addWidget(m_footerText);
+    footer->addLayout(m_footerInfo);
+    footer->addStretch(1);
     footer->addLayout(m_footerWidgets);
     m_footer->hide();
     layout->addWidget(m_footer);
@@ -57,6 +62,12 @@ void Card::setBodyFlush() {
 
 void Card::setFooterText(const QString &text) {
     m_footerText->setText(text);
+    m_footerText->show();
+    m_footer->show();
+}
+
+void Card::addFooterInfo(QWidget *widget) {
+    m_footerInfo->addWidget(widget);
     m_footer->show();
 }
 
