@@ -77,6 +77,7 @@ private:
     std::optional<TraderPlusConfig> m_traderPlusConfig;
     QString m_error;
     bool m_written = false;
+    bool m_backups = true;
     int m_current = -1;
 
     Alert *m_state;

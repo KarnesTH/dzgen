@@ -1840,3 +1840,44 @@ QTableWidget[flush="true"]::item {
     padding: 0;
     border-bottom: 1px solid #251f33;
 }
+
+QLabel[role="faint"] {
+    color: #5e596e;
+    font-size: 12px;
+}
+
+QFrame[role="code-block"] {
+    background-color: #0c0a11;
+    border: 1px solid #251f33;
+    border-radius: 10px;
+}
+
+QFrame[role="code-block"] QLabel[role="code-header"] {
+    background: transparent;
+    color: #5e596e;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 11px;
+}
+
+QFrame[role="code-block"] QTextEdit[role="code"] {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+QTableView::indicator {
+    width: 16px;
+    height: 16px;
+    background-color: #0c0a11;
+    border: 1px solid #5e596e;
+    border-radius: 4px;
+}
+
+QTableView::indicator:hover {
+    border-color: #8c869c;
+}
+
+QTableView::indicator:checked {
+    background-color: #b210f2;
+    border-color: #b210f2;
+}

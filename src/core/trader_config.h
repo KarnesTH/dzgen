@@ -63,8 +63,10 @@ public:
     /// Inserts every category as `<Category> name` with its item lines behind the last category of its trader, in the
     /// file of that category, keeping all other lines and the line endings of the file. With `overwrite` existing
     /// categories of the same name are removed first together with one empty line above them, otherwise they are
-    /// refused. Every changed file is copied to <file>.bak before it is written. Returns the paths of the changed files.
-    std::expected<QStringList, QString> write(const QList<TraderModInsertion> &insertions, bool overwrite) const;
+    /// refused. With `backup` every changed file is copied to <file>.bak before it is written. Returns the paths of the
+    /// changed files.
+    std::expected<QStringList, QString> write(const QList<TraderModInsertion> &insertions, bool overwrite,
+                                              bool backup = true) const;
 
     /// Returns W for Weapons, M for Magazines, 1 for Ammo (priced per round), VNK for Cars and * otherwise.
     static QString quantityOf(const QString &category);

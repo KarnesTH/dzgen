@@ -5,7 +5,9 @@
 #include "gui/icons.h"
 #include "gui/pages/day_night_page.h"
 #include "gui/pages/guid_page.h"
+#include "gui/pages/launch_page.h"
 #include "gui/pages/overview_page.h"
+#include "gui/pages/settings_page.h"
 #include "gui/pages/trader_page.h"
 
 #include <QCoreApplication>
@@ -60,6 +62,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_navigation->setSpacing(2);
     m_sidebarLayout->addLayout(m_navigation);
     m_sidebarLayout->addStretch(1);
+    m_footerNavigation = new QVBoxLayout;
+    m_footerNavigation->setSpacing(2);
+    m_sidebarLayout->addLayout(m_footerNavigation);
 
     m_buttons = new QButtonGroup(this);
     m_buttons->setExclusive(true);
@@ -107,11 +112,19 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     addPage("shopping-cart", tr("Trader"), trader, [trader](const ServerDirectory &server) {
         trader->setServer(server);
     });
-    connect(dayNight, &DayNightPage::configChanged, this, [this, overview] {
+    auto *launch = new LaunchPage;
+    addPage("rocket", tr("Launch parameters"), launch, [launch](const ServerDirectory &server) {
+        launch->setServer(server);
+    });
+    addPage("settings", tr("Settings"), new SettingsPage, [](const ServerDirectory &) {
+    }, true);
+    const auto reloadOverview = [this, overview] {
         if (m_server) {
             overview->setServer(*m_server);
         }
-    });
+    };
+    connect(dayNight, &DayNightPage::configChanged, this, reloadOverview);
+    connect(launch, &LaunchPage::launchChanged, this, reloadOverview);
 
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);
@@ -130,14 +143,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 }
 
 int MainWindow::addPage(const QString &icon, const QString &label, QWidget *page,
-                        const std::function<void(const ServerDirectory &)> &onServer) {
+                        const std::function<void(const ServerDirectory &)> &onServer, bool footer) {
     const int index = static_cast<int>(m_serverCallbacks.size());
     auto *button = new QPushButton(label);
     button->setProperty("label", label);
     button->setCheckable(true);
     button->ensurePolished();
     button->setIcon(Icons::get(icon, button->palette().color(QPalette::ButtonText)));
-    m_navigation->addWidget(button);
+    (footer ? m_footerNavigation : m_navigation)->addWidget(button);
     m_buttons->addButton(button, index);
     m_pages->addWidget(page);
     m_serverCallbacks.append(onServer);

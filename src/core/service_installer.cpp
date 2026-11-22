@@ -2,6 +2,8 @@
 
 #include <QFile>
 #include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
 #include <QTemporaryFile>
 
 #include <utility>
@@ -68,6 +70,48 @@ std::expected<void, QString> ServiceInstaller::install(const QString &content) c
 
 std::expected<void, QString> ServiceInstaller::enable() const {
     return run({"systemctl", "enable", "--now", m_unitName + ".service"});
+}
+
+std::expected<void, QString> ServiceInstaller::installGraphically(const QString &content, bool start) const {
+    const QString pkexec = QStandardPaths::findExecutable("pkexec");
+    if (pkexec.isEmpty()) {
+        return std::unexpected(tr("pkexec not found, install polkit or use the CLI"));
+    }
+    QTemporaryFile file;
+    if (!file.open()) {
+        return std::unexpected(tr("Cannot create a temporary file: %1").arg(file.errorString()));
+    }
+    file.write(content.toUtf8());
+    file.flush();
+    file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
+
+    const QString script =
+            R"(install -m 0644 "$1" "$2" && systemctl daemon-reload && { [ "$4" != 1 ] || systemctl enable --now "$3"; })";
+    QProcess process;
+    process.start(pkexec, {
+                      "/bin/sh", "-c", script, "sh", file.fileName(), unitPath(), m_unitName + ".service",
+                      start ? "1" : "0"
+                  });
+    if (!process.waitForStarted()) {
+        return std::unexpected(tr("Cannot start %1: %2").arg(pkexec, process.errorString()));
+    }
+    process.waitForFinished(-1);
+    if (process.exitStatus() != QProcess::NormalExit) {
+        return std::unexpected(tr("pkexec was terminated"));
+    }
+    if (process.exitCode() == 126 || process.exitCode() == 127) {
+        return std::unexpected(tr("Authentication was cancelled or refused"));
+    }
+    if (process.exitCode() != 0) {
+        const QString output = QString::fromLocal8Bit(process.readAllStandardError()).trimmed();
+        return std::unexpected(output.isEmpty() ? tr("Installing the service failed") : output);
+    }
+    return {};
+}
+
+bool ServiceInstaller::validUnitName(const QString &name) {
+    static const QRegularExpression pattern("^[A-Za-z0-9_.@-]+$");
+    return pattern.match(name).hasMatch();
 }
 
 std::expected<void, QString> ServiceInstaller::run(QStringList command) {

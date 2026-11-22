@@ -31,6 +31,13 @@ public:
     /// Runs `sudo systemctl enable --now <unitName>.service`.
     std::expected<void, QString> enable() const;
 
+    /// Writes the content to a temporary file and runs one pkexec call that installs it with mode 0644 to the unit
+    /// path, reloads systemd and, with `start`, enables and starts the service. The desktop asks for the password.
+    std::expected<void, QString> installGraphically(const QString &content, bool start) const;
+
+    /// Returns true for a non-empty name of letters, digits, `_`, `.`, `@` and `-`.
+    static bool validUnitName(const QString &name);
+
 private:
     /// Runs the command with sudo in front unless dzgen runs as root, with stdin, stdout and stderr forwarded to the
     /// terminal, and waits until it exits.

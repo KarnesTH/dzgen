@@ -3,6 +3,7 @@
 #include "core/day_night_cycle.h"
 #include "core/guid.h"
 #include "core/whitelist.h"
+#include "gui/app_settings.h"
 #include "gui/icons.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
@@ -236,6 +237,7 @@ void GuidPage::addNew() {
             return;
         }
     }
+    AppSettings().backup(path);
     auto whitelist = Whitelist::load(path);
     if (!whitelist) {
         QMessageBox::warning(this, tr("Whitelist"), whitelist.error());
@@ -260,6 +262,7 @@ void GuidPage::remove(const QString &guid) {
     if (!m_server || guid.isEmpty()) {
         return;
     }
+    AppSettings().backup(m_server->whitelistPath());
     auto whitelist = Whitelist::load(m_server->whitelistPath());
     const auto removed = whitelist ? whitelist->remove(guid) : std::unexpected(whitelist.error());
     if (!removed) {

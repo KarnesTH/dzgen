@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en" sourcelanguage="en">
 <context>
+    <name>CodeBlock</name>
+    <message>
+        <source>Copy</source>
+        <translation>Copy</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <source>1 file</source>
@@ -846,6 +853,129 @@
     </message>
 </context>
 <context>
+    <name>LaunchPage</name>
+    <message>
+        <source>Save %1</source>
+        <translation>Save %1</translation>
+    </message>
+    <message>
+        <source>Launch parameters</source>
+        <translation>Launch parameters</translation>
+    </message>
+    <message>
+        <source>The complete launch line from the installed mods. Frameworks load first.</source>
+        <translation>The complete launch line from the installed mods. Frameworks load first.</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation>Reload</translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>Mods</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Pos</source>
+        <translation>Pos</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Loaded as</source>
+        <translation>Loaded as</translation>
+    </message>
+    <message>
+        <source>Drag a row to change the load order</source>
+        <translation>Drag a row to change the load order</translation>
+    </message>
+    <message>
+        <source>Launch line</source>
+        <translation>Launch line</translation>
+    </message>
+    <message>
+        <source>empty</source>
+        <translation>empty</translation>
+    </message>
+    <message>
+        <source>max. 200</source>
+        <translation>max. 200</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Port</translation>
+    </message>
+    <message>
+        <source>CPU cores</source>
+        <translation>CPU cores</translation>
+    </message>
+    <message>
+        <source>FPS limit</source>
+        <translation>FPS limit</translation>
+    </message>
+    <message>
+        <source>Install systemd service</source>
+        <translation>Install systemd service</translation>
+    </message>
+    <message>
+        <source>Windows, detected by DayZServer_x64.exe</source>
+        <translation>Windows, detected by DayZServer_x64.exe</translation>
+    </message>
+    <message>
+        <source>Linux, detected by DayZServer</source>
+        <translation>Linux, detected by DayZServer</translation>
+    </message>
+    <message>
+        <source>No mods read.</source>
+        <translation>No mods read.</translation>
+    </message>
+    <message>
+        <source>Load %1</source>
+        <translation>Load %1</translation>
+    </message>
+    <message>
+        <source>1 to 65535</source>
+        <translation>1 to 65535</translation>
+    </message>
+    <message>
+        <source>A number from 1</source>
+        <translation>A number from 1</translation>
+    </message>
+    <message>
+        <source>1 to 200</source>
+        <translation>1 to 200</translation>
+    </message>
+    <message>
+        <source>Not saved.</source>
+        <translation>Not saved.</translation>
+    </message>
+    <message>
+        <source>%1 saved.</source>
+        <translation>%1 saved.</translation>
+    </message>
+    <message>
+        <source>Service installed.</source>
+        <translation>Service installed.</translation>
+    </message>
+    <message>
+        <source>%1 is enabled and running.</source>
+        <translation>%1 is enabled and running.</translation>
+    </message>
+    <message>
+        <source>Start it with systemctl start %1.</source>
+        <translation>Start it with systemctl start %1.</translation>
+    </message>
+</context>
+<context>
     <name>LaunchScript</name>
     <message>
         <source>The service is installed with ServiceInstaller</source>
@@ -901,6 +1031,14 @@
     <message>
         <source>Trader</source>
         <translation>Trader</translation>
+    </message>
+    <message>
+        <source>Launch parameters</source>
+        <translation>Launch parameters</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Settings</translation>
     </message>
 </context>
 <context>
@@ -1079,6 +1217,57 @@
     </message>
 </context>
 <context>
+    <name>ServiceDialog</name>
+    <message>
+        <source>Install systemd service</source>
+        <translation>Install systemd service</translation>
+    </message>
+    <message>
+        <source>Service name</source>
+        <translation>Service name</translation>
+    </message>
+    <message>
+        <source>Runs as</source>
+        <translation>Runs as</translation>
+    </message>
+    <message>
+        <source>Never as root</source>
+        <translation>Never as root</translation>
+    </message>
+    <message>
+        <source>Enable and start afterwards</source>
+        <translation>Enable and start afterwards</translation>
+    </message>
+    <message>
+        <source>Password required.</source>
+        <translation>Password required.</translation>
+    </message>
+    <message>
+        <source>To install, the system asks for your password.</source>
+        <translation>To install, the system asks for your password.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Install</translation>
+    </message>
+    <message>
+        <source>Only letters, digits, _ . @ and -</source>
+        <translation>Only letters, digits, _ . @ and -</translation>
+    </message>
+    <message>
+        <source>%1 exists and is replaced</source>
+        <translation>%1 exists and is replaced</translation>
+    </message>
+    <message>
+        <source>Not installed.</source>
+        <translation>Not installed.</translation>
+    </message>
+</context>
+<context>
     <name>ServiceInstaller</name>
     <message>
         <source>The server must not run as root, start dzgen as the user that owns the server</source>
@@ -1095,6 +1284,77 @@
     <message>
         <source>Failed: %1 %2</source>
         <translation>Failed: %1 %2</translation>
+    </message>
+    <message>
+        <source>pkexec not found, install polkit or use the CLI</source>
+        <translation>pkexec not found, install polkit or use the CLI</translation>
+    </message>
+    <message>
+        <source>pkexec was terminated</source>
+        <translation>pkexec was terminated</translation>
+    </message>
+    <message>
+        <source>Authentication was cancelled or refused</source>
+        <translation>Authentication was cancelled or refused</translation>
+    </message>
+    <message>
+        <source>Installing the service failed</source>
+        <translation>Installing the service failed</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Settings</translation>
+    </message>
+    <message>
+        <source>Apply to all servers, changes are saved right away.</source>
+        <translation>Apply to all servers, changes are saved right away.</translation>
+    </message>
+    <message>
+        <source>Restart required.</source>
+        <translation>Restart required.</translation>
+    </message>
+    <message>
+        <source>The language changes on the next start.</source>
+        <translation>The language changes on the next start.</translation>
+    </message>
+    <message>
+        <source>System (%1)</source>
+        <translation>System (%1)</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Language</translation>
+    </message>
+    <message>
+        <source>System language, English as fallback</source>
+        <translation>System language, English as fallback</translation>
+    </message>
+    <message>
+        <source>Default server folder</source>
+        <translation>Default server folder</translation>
+    </message>
+    <message>
+        <source>Opened on start</source>
+        <translation>Opened on start</translation>
+    </message>
+    <message>
+        <source>Trader: preset replace</source>
+        <translation>Trader: preset replace</translation>
+    </message>
+    <message>
+        <source>Replace existing categories by default</source>
+        <translation>Replace existing categories by default</translation>
+    </message>
+    <message>
+        <source>Create backups</source>
+        <translation>Create backups</translation>
+    </message>
+    <message>
+        <source>.bak before every write</source>
+        <translation>.bak before every write</translation>
     </message>
 </context>
 <context>

@@ -32,6 +32,14 @@ public:
 
     void setOverwriteByDefault(bool overwrite);
 
+    /// Returns true unless backups were turned off.
+    bool backups() const;
+
+    void setBackups(bool backups);
+
+    /// Copies an existing file to <path>.bak, replacing an older backup, when backups are on.
+    void backup(const QString &path) const;
+
     bool sidebarCollapsed() const;
 
     void setSidebarCollapsed(bool collapsed);

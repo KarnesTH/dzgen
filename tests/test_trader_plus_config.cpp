@@ -35,6 +35,8 @@ namespace {
 
         void keepsExistingCategories() const;
 
+        void skipsBackupWhenDisabled() const;
+
         void buildsCatalogAndFindsTrader() const;
 
         void refusesExistingWithoutOverwrite() const;
@@ -117,6 +119,15 @@ namespace {
         QVERIFY(QFile::exists(QDir(m_dir->path()).filePath(QString(TraderPlusConfig::PriceFileName) + ".bak")));
     }
 
+    void TestTraderPlusConfig::skipsBackupWhenDisabled() const {
+        writeFile(TraderPlusConfig::PriceFileName, R"({"TraderCategories": []})");
+
+        QVERIFY(load().write({{2, "TTC Ammo", {"TTC_Ammo_8mm,1,-1,-1,30,20"}}}, false, false).has_value());
+
+        QCOMPARE(readObject(TraderPlusConfig::PriceFileName).value("TraderCategories").toArray().size(), 1);
+        QVERIFY(!QFile::exists(QDir(m_dir->path()).filePath(QString(TraderPlusConfig::PriceFileName) + ".bak")));
+    }
+
     void TestTraderPlusConfig::buildsCatalogAndFindsTrader() const {
         writeFile(TraderPlusConfig::PriceFileName, R"({"TraderCategories": [
         {"CategoryName": "Ammo", "Products": ["Ammo_9x19,1,-1,-1,20,10", "Ammo_45ACP,1,-1,-1,40,20"]},
@@ -170,7 +181,8 @@ namespace {
 
         QCOMPARE(TraderPlusConfig::render(object),
                  QString(
-                     "{\n    \"Version\": \"\",\n    \"TraderCategories\": [],\n    \"Alpha\": 0.5,\n    \"Zeta\": 1\n}"));
+                     "{\n    \"Version\": \"\",\n    \"TraderCategories\": [],\n    \"Alpha\": 0.5,\n    \"Zeta\": 1\n}"
+                 ));
     }
 
     void TestTraderPlusConfig::writeFile(const QString &name, const QByteArray &content) const {

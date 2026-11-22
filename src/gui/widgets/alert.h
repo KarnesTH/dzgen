@@ -17,6 +17,9 @@ public:
     /// Changes the variant and the icon (check for success, alert-triangle for warning and error, info-circle else).
     void setVariant(const QString &variant);
 
+    /// Replaces the icon with the named one in the text color of the variant.
+    void setIcon(const QString &name);
+
 private:
     QLabel *m_icon;
     QLabel *m_text;

@@ -24,10 +24,10 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
 private:
-    /// Adds a checkable sidebar button with icon and label and the page to the page stack. The callback receives the
-    /// server whenever one is opened. Returns the sidebar index.
+    /// Adds a checkable sidebar button with icon and label, at the bottom of the sidebar with `footer`, and the page to
+    /// the page stack. The callback receives the server whenever one is opened. Returns the sidebar index.
     int addPage(const QString &icon, const QString &label, QWidget *page,
-                const std::function<void(const ServerDirectory &)> &onServer);
+                const std::function<void(const ServerDirectory &)> &onServer, bool footer = false);
 
     /// Shows the page with the sidebar index and checks its button.
     void showPage(int index);
@@ -55,6 +55,7 @@ private:
     QHBoxLayout *m_brandRow;
     QVBoxLayout *m_sidebarLayout;
     QVBoxLayout *m_navigation;
+    QVBoxLayout *m_footerNavigation;
     QButtonGroup *m_buttons;
     QPushButton *m_toggle;
     QList<std::function<void(const ServerDirectory &)> > m_serverCallbacks;

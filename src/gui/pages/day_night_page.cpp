@@ -1,6 +1,7 @@
 #include "day_night_page.h"
 
 #include "core/day_night_cycle.h"
+#include "gui/app_settings.h"
 #include "gui/icons.h"
 #include "gui/widgets/card.h"
 #include "gui/widgets/divider.h"
@@ -193,6 +194,9 @@ void DayNightPage::write() {
         return;
     }
     const auto cycle = DayNightCycle::fromDurations(m_day->text().trimmed(), m_night->text().trimmed());
+    if (cycle) {
+        AppSettings().backup(m_server->configPath());
+    }
     const auto written = cycle ? cycle->writeTo(m_server->configPath()) : std::unexpected(cycle.error());
     m_result->setVariant(written ? "success" : "error");
     m_result->setMessage(written ? tr("Saved.") : tr("Not saved."),

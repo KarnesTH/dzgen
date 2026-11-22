@@ -34,5 +34,9 @@ void Alert::setVariant(const QString &variant) {
                              : (variant == u"warning" || variant == u"error")
                                    ? "alert-triangle"
                                    : "info-circle";
+    setIcon(name);
+}
+
+void Alert::setIcon(const QString &name) {
     m_icon->setPixmap(Icons::get(name, m_text->palette().color(QPalette::WindowText)).pixmap(18, 18));
 }

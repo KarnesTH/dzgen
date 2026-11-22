@@ -74,6 +74,18 @@ add_executable(dzgen
         src/gui/pages/guid_page.cpp
         src/gui/pages/day_night_page.h
         src/gui/pages/day_night_page.cpp
+        src/gui/pages/trader_page.h
+        src/gui/pages/trader_page.cpp
+        src/gui/pages/launch_page.h
+        src/gui/pages/launch_page.cpp
+        src/gui/pages/settings_page.h
+        src/gui/pages/settings_page.cpp
+        src/gui/dialogs/service_dialog.h
+        src/gui/dialogs/service_dialog.cpp
+        src/gui/widgets/code_block.h
+        src/gui/widgets/code_block.cpp
+        src/gui/widgets/reorder_table.h
+        src/gui/widgets/reorder_table.cpp
         src/gui/widgets/divider.h
         src/gui/widgets/divider.cpp
         src/gui/widgets/field.h
@@ -82,8 +94,6 @@ add_executable(dzgen
         src/gui/widgets/info_box.cpp
         src/gui/widgets/page_header.h
         src/gui/widgets/page_header.cpp
-        src/gui/pages/trader_page.h
-        src/gui/pages/trader_page.cpp
         src/gui/widgets/pattern_input.h
         src/gui/widgets/pattern_input.cpp
         src/cli/command_line.h
@@ -221,3 +231,7 @@ add_executable(test_translations tests/test_translations.cpp)
 target_link_libraries(test_translations PRIVATE Qt::Core Qt::Test)
 target_compile_definitions(test_translations PRIVATE DZGEN_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
 add_test(NAME test_translations COMMAND test_translations)
+
+add_executable(test_service_installer tests/test_service_installer.cpp)
+target_link_libraries(test_service_installer PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_service_installer COMMAND test_service_installer)

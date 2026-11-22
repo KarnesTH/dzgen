@@ -56,6 +56,8 @@ namespace {
 
         void insertsIntoLinkedFile() const;
 
+        void skipsBackupWhenDisabled() const;
+
         void refusesExistingWithoutOverwrite() const;
 
         void replacesExistingWithOverwrite() const;
@@ -140,8 +142,16 @@ namespace {
         QCOMPARE(written->size(), 1);
         const QByteArray content = readFile("TraderConfig.txt");
         QVERIFY(content.contains(
-            "\t\tMag_AKM_30Rnd,\tM,\t\t40,\t\t20\r\n\r\n\t<Category> TTC Ammo\r\n\t\tTTC_Ammo_8mm,\t\t1,\t\t10,\t\t5\r\n\r\n//Marker 1\r\n"));
+            "\t\tMag_AKM_30Rnd,\tM,\t\t40,\t\t20\r\n\r\n\t<Category> TTC Ammo\r\n\t\tTTC_Ammo_8mm,\t\t1,\t\t10,\t\t5\r\n\r\n//Marker 1\r\n"
+        ));
         QCOMPARE(readFile("TraderConfig.txt.bak"), MainFile);
+    }
+
+    void TestTraderConfig::skipsBackupWhenDisabled() const {
+        QVERIFY(load().write({{0, "TTC Ammo", {"TTC_Ammo_8mm,\t\t1,\t\t10,\t\t5"}}}, false, false).has_value());
+
+        QVERIFY(readFile("TraderConfig.txt").contains("<Category> TTC Ammo"));
+        QVERIFY(!QFile::exists(QDir(m_dir->path()).filePath("TraderConfig.txt.bak")));
     }
 
     void TestTraderConfig::insertsIntoLinkedFile() const {

@@ -57,8 +57,9 @@ public:
     /// Adds every category with its products to the price config and its name to the categories of its trader Id. The
     /// IDs config gets one entry per trader of the general config. Existing categories of the same name are removed
     /// first with `overwrite` and refused otherwise. Missing files are created, existing ones are copied to
-    /// <file>.bak first. Both files are written with 4-space indentation. Returns the written paths.
-    std::expected<QStringList, QString> write(const QList<TraderPlusInsertion> &insertions, bool overwrite) const;
+    /// <file>.bak first when `backup` is set. Both files are written with 4-space indentation. Returns the written paths.
+    std::expected<QStringList, QString> write(const QList<TraderPlusInsertion> &insertions, bool overwrite,
+                                              bool backup = true) const;
 
     /// Returns 1 for Weapons, -1 for Ammo, 0 for Magazines and 1 otherwise.
     static int tradeQuantityOf(const QString &category);
@@ -78,8 +79,8 @@ private:
     /// Reads a JSON object file, stripping a UTF-8 BOM.
     static std::expected<QJsonObject, QString> readObject(const QString &path);
 
-    /// Copies an existing file to <file>.bak and writes the content.
-    static std::expected<void, QString> save(const QString &path, const QString &content);
+    /// Copies an existing file to <file>.bak when `backup` is set and writes the content.
+    static std::expected<void, QString> save(const QString &path, const QString &content, bool backup);
 
     QString m_folderPath;
     QList<TraderPlusTrader> m_traders;

@@ -3,6 +3,7 @@
 #include "core/categorizer.h"
 #include "core/expansion_market_writer.h"
 #include "core/price_calculator.h"
+#include "gui/app_settings.h"
 #include "gui/icons.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
@@ -222,7 +223,7 @@ void TraderPage::setServer(const ServerDirectory &server) {
     m_server = server;
     m_exclude->clear();
     m_include->clear();
-    m_overwrite->setChecked(false);
+    m_overwrite->setChecked(AppSettings().overwriteByDefault());
 
     m_source->clear();
     if (const auto sources = TraderPlan::sources(server)) {
@@ -488,7 +489,7 @@ void TraderPage::updateState() {
     } else if (m_written) {
         m_state->setVariant("success");
         m_state->setMessage(count == 1 ? tr("1 category written.") : tr("%1 categories written.").arg(count),
-                            m_target == TradeTarget::Expansion
+                            m_target == TradeTarget::Expansion || !m_backups
                                 ? tr("Restart the server.")
                                 : tr("The previous files are next to them as .bak. Restart the server."));
     } else if (m_categories.isEmpty()) {
@@ -532,6 +533,7 @@ void TraderPage::write() {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     QString error;
     const bool overwrite = m_overwrite->isChecked();
+    m_backups = AppSettings().backups();
     if (m_target == TradeTarget::Expansion) {
         const ExpansionMarketWriter writer(m_server->profilesPath(), m_prefix);
         QList<ItemCategory> categories;
@@ -555,7 +557,7 @@ void TraderPage::write() {
                 *traderOf(row), nameOf(planned), TraderConfig::itemLines(planned.category, planned.groups)
             });
         }
-        if (const auto written = m_traderConfig->write(insertions, overwrite); !written) {
+        if (const auto written = m_traderConfig->write(insertions, overwrite, m_backups); !written) {
             error = written.error();
         }
     } else if (m_traderPlusConfig) {
@@ -568,7 +570,7 @@ void TraderPage::write() {
                 TraderPlusConfig::products(planned.category, planned.groups)
             });
         }
-        if (const auto written = m_traderPlusConfig->write(insertions, overwrite); !written) {
+        if (const auto written = m_traderPlusConfig->write(insertions, overwrite, m_backups); !written) {
             error = written.error();
         }
     }

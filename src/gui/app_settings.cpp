@@ -1,5 +1,7 @@
 #include "app_settings.h"
 
+#include <QFile>
+
 QStringList AppSettings::recentServers() const {
     return m_settings.value("recentServers").toStringList();
 }
@@ -41,6 +43,21 @@ bool AppSettings::overwriteByDefault() const {
 
 void AppSettings::setOverwriteByDefault(bool overwrite) {
     m_settings.setValue("overwriteByDefault", overwrite);
+}
+
+bool AppSettings::backups() const {
+    return m_settings.value("backups", true).toBool();
+}
+
+void AppSettings::setBackups(bool backups) {
+    m_settings.setValue("backups", backups);
+}
+
+void AppSettings::backup(const QString &path) const {
+    if (backups() && QFile::exists(path)) {
+        QFile::remove(path + ".bak");
+        QFile::copy(path, path + ".bak");
+    }
 }
 
 bool AppSettings::sidebarCollapsed() const {

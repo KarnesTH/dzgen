@@ -108,7 +108,7 @@ bool TraderPlusConfig::hasCategory(const QString &name) const {
 }
 
 std::expected<QStringList, QString> TraderPlusConfig::write(const QList<TraderPlusInsertion> &insertions,
-                                                            bool overwrite) const {
+                                                            bool overwrite, bool backup) const {
     QSet<QString> names;
     for (const TraderPlusInsertion &insertion: insertions) {
         if (hasCategory(insertion.category) && !overwrite) {
@@ -170,10 +170,10 @@ std::expected<QStringList, QString> TraderPlusConfig::write(const QList<TraderPl
     QDir().mkpath(m_folderPath);
     const QString pricePath = QDir(m_folderPath).filePath(PriceFileName);
     const QString idsPath = QDir(m_folderPath).filePath(IdsFileName);
-    if (const auto saved = save(pricePath, render(price) + "\n"); !saved) {
+    if (const auto saved = save(pricePath, render(price) + "\n", backup); !saved) {
         return std::unexpected(saved.error());
     }
-    if (const auto saved = save(idsPath, render(ids) + "\n"); !saved) {
+    if (const auto saved = save(idsPath, render(ids) + "\n", backup); !saved) {
         return std::unexpected(saved.error());
     }
     return QStringList{pricePath, idsPath};
@@ -264,8 +264,8 @@ std::expected<QJsonObject, QString> TraderPlusConfig::readObject(const QString &
     return document.object();
 }
 
-std::expected<void, QString> TraderPlusConfig::save(const QString &path, const QString &content) {
-    if (QFile::exists(path)) {
+std::expected<void, QString> TraderPlusConfig::save(const QString &path, const QString &content, bool backup) {
+    if (backup && QFile::exists(path)) {
         const QString backup = path + ".bak";
         QFile::remove(backup);
         if (!QFile::copy(path, backup)) {

@@ -105,7 +105,7 @@ bool TraderConfig::hasCategory(const QString &name) const {
 }
 
 std::expected<QStringList, QString> TraderConfig::write(const QList<TraderModInsertion> &insertions,
-                                                        bool overwrite) const {
+                                                        bool overwrite, bool backup) const {
     QHash<qsizetype, QSet<qsizetype> > deleted;
     QSet<QString> removedNames;
     for (const TraderModInsertion &insertion: insertions) {
@@ -172,10 +172,12 @@ std::expected<QStringList, QString> TraderConfig::write(const QList<TraderModIns
             bytes.prepend("\xEF\xBB\xBF");
         }
 
-        const QString backup = file.path + ".bak";
-        QFile::remove(backup);
-        if (!QFile::copy(file.path, backup)) {
-            return std::unexpected(tr("Cannot create the backup %1").arg(backup));
+        if (backup) {
+            const QString backupPath = file.path + ".bak";
+            QFile::remove(backupPath);
+            if (!QFile::copy(file.path, backupPath)) {
+                return std::unexpected(tr("Cannot create the backup %1").arg(backupPath));
+            }
         }
         QFile output(file.path);
         if (!output.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
