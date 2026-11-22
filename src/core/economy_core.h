@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QList>
 #include <QString>
 #include <expected>
@@ -10,6 +11,8 @@ struct TypesSource {
 };
 
 class EconomyCore {
+    Q_DECLARE_TR_FUNCTIONS(EconomyCore)
+
 public:
     /// Starts with db/types.xml of the mission folder, then reads cfgeconomycore.xml and adds every file with
     /// type="types" from all ce blocks.

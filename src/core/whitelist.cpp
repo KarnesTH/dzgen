@@ -7,7 +7,7 @@
 std::expected<Whitelist, QString> Whitelist::load(const QString &path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        return std::unexpected(QString("Cannot read %1: %2").arg(path, file.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(path, file.errorString()));
     }
 
     const QString content = QString::fromUtf8(file.readAll());
@@ -23,7 +23,7 @@ std::expected<Whitelist, QString> Whitelist::load(const QString &path) {
 }
 
 bool Whitelist::contains(const QString &guid) const {
-    for (const QString &line : m_lines) {
+    for (const QString &line: m_lines) {
         if (entryOf(line) == guid) {
             return true;
         }
@@ -34,7 +34,7 @@ bool Whitelist::contains(const QString &guid) const {
 std::expected<void, QString> Whitelist::add(const QString &guid, const QString &comment) {
     static const QRegularExpression guidFormat("^[A-Za-z0-9_-]{43}=$");
     if (!guidFormat.match(guid).hasMatch()) {
-        return std::unexpected(QString("%1 is not a valid GUID").arg(guid));
+        return std::unexpected(tr("%1 is not a valid GUID").arg(guid));
     }
 
     if (contains(guid)) {
@@ -67,11 +67,11 @@ std::expected<void, QString> Whitelist::save() const {
 
     QSaveFile file(m_path);
     if (!file.open(QIODevice::WriteOnly)) {
-        return std::unexpected(QString("Cannot write %1: %2").arg(m_path, file.errorString()));
+        return std::unexpected(tr("Cannot write %1: %2").arg(m_path, file.errorString()));
     }
     file.write(content.toUtf8());
     if (!file.commit()) {
-        return std::unexpected(QString("Cannot save %1: %2").arg(m_path, file.errorString()));
+        return std::unexpected(tr("Cannot save %1: %2").arg(m_path, file.errorString()));
     }
 
     return {};

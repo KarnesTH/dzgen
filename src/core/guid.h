@@ -1,14 +1,15 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <expected>
 
 class Guid {
+    Q_DECLARE_TR_FUNCTIONS(Guid)
+
 public:
-    /// Hashes the SteamID with SHA-256 and encodes the hash as URL-safe Base64.
     static std::expected<QString, QString> generate(const QString &steamId);
 
 private:
-    /// Checks that the SteamID has 17 characters, starts with 7656119 and contains only ASCII digits.
     static std::expected<void, QString> validate(const QString &steamId);
 };

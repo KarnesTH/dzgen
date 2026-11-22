@@ -11,11 +11,11 @@ std::expected<QList<InstalledMod>, QString> InstalledMod::scan(const QString &ro
 
     const QDir root(rootPath);
     if (!root.exists()) {
-        return std::unexpected(QString("Server folder not found: %1").arg(rootPath));
+        return std::unexpected(tr("Server folder not found: %1").arg(rootPath));
     }
 
     QList<InstalledMod> mods;
-    for (const QString &folder : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+    for (const QString &folder: root.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
         if (!modFolder.match(folder).hasMatch()) {
             continue;
         }
@@ -85,20 +85,25 @@ bool InstalledMod::serverMod() const {
 }
 
 bool InstalledMod::matches(const QString &pattern) const {
-    const QRegularExpression wildcard(QRegularExpression::anchoredPattern(QRegularExpression::wildcardToRegularExpression(
-                                          pattern, QRegularExpression::UnanchoredWildcardConversion)),
+    const QRegularExpression wildcard(QRegularExpression::anchoredPattern(
+                                          QRegularExpression::wildcardToRegularExpression(
+                                              pattern, QRegularExpression::UnanchoredWildcardConversion)),
                                       QRegularExpression::CaseInsensitiveOption);
     return std::ranges::any_of(QStringList{m_folder, m_name, m_workshopName, m_workshopId},
-                               [&wildcard](const QString &field) { return !field.isEmpty() && wildcard.match(field).hasMatch(); });
+                               [&wildcard](const QString &field) {
+                                   return !field.isEmpty() && wildcard.match(field).hasMatch();
+                               });
 }
 
 QString InstalledMod::value(const QString &content, const QString &key) {
     const QRegularExpression line(QString(R"re(^[ \t]*%1[ \t]*=[ \t]*("([^"\r\n]*)"|([^;\r\n]*?))[ \t]*;)re")
-                                      .arg(QRegularExpression::escape(key)),
+                                  .arg(QRegularExpression::escape(key)),
                                   QRegularExpression::MultilineOption | QRegularExpression::CaseInsensitiveOption);
     const QRegularExpressionMatch match = line.match(content);
     if (!match.hasMatch()) {
         return {};
     }
-    return match.capturedLength(2) > 0 || match.captured(1).startsWith('"') ? match.captured(2) : match.captured(3).trimmed();
+    return match.capturedLength(2) > 0 || match.captured(1).startsWith('"')
+               ? match.captured(2)
+               : match.captured(3).trimmed();
 }

@@ -12,27 +12,26 @@
 #endif
 
 namespace {
-
-bool runningAsRoot() {
+    bool runningAsRoot() {
 #ifdef Q_OS_UNIX
-    return geteuid() == 0;
+        return geteuid() == 0;
 #else
-    return false;
+        return false;
 #endif
-}
-
-QString currentUser() {
-#ifdef Q_OS_UNIX
-    if (const passwd *entry = getpwuid(geteuid())) {
-        return QString::fromLocal8Bit(entry->pw_name);
     }
+
+    QString currentUser() {
+#ifdef Q_OS_UNIX
+        if (const passwd *entry = getpwuid(geteuid())) {
+            return QString::fromLocal8Bit(entry->pw_name);
+        }
 #endif
-    return qEnvironmentVariable("USER");
+        return qEnvironmentVariable("USER");
+    }
 }
 
+ServiceInstaller::ServiceInstaller(QString unitName) : m_unitName(std::move(unitName)) {
 }
-
-ServiceInstaller::ServiceInstaller(QString unitName) : m_unitName(std::move(unitName)) {}
 
 QString ServiceInstaller::unitPath() const {
     return "/etc/systemd/system/" + m_unitName + ".service";
@@ -45,7 +44,7 @@ bool ServiceInstaller::exists() const {
 std::expected<QString, QString> ServiceInstaller::serviceUser() {
     const QString user = runningAsRoot() ? qEnvironmentVariable("SUDO_USER") : currentUser();
     if (user.isEmpty() || user == "root") {
-        return std::unexpected(QString("The server must not run as root, start dzgen as the user that owns the server"));
+        return std::unexpected(tr("The server must not run as root, start dzgen as the user that owns the server"));
     }
     return user;
 }
@@ -57,7 +56,7 @@ bool ServiceInstaller::usesSudo() {
 std::expected<void, QString> ServiceInstaller::install(const QString &content) const {
     QTemporaryFile file;
     if (!file.open()) {
-        return std::unexpected(QString("Cannot create a temporary file: ") + file.errorString());
+        return std::unexpected(tr("Cannot create a temporary file: %1").arg(file.errorString()));
     }
     file.write(content.toUtf8());
     file.flush();
@@ -81,11 +80,11 @@ std::expected<void, QString> ServiceInstaller::run(QStringList command) {
     const QString program = command.takeFirst();
     process.start(program, command);
     if (!process.waitForStarted()) {
-        return std::unexpected(QString("Cannot start %1: %2").arg(program, process.errorString()));
+        return std::unexpected(tr("Cannot start %1: %2").arg(program, process.errorString()));
     }
     process.waitForFinished(-1);
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
-        return std::unexpected(QString("Failed: %1 %2").arg(program, command.join(' ')));
+        return std::unexpected(tr("Failed: %1 %2").arg(program, command.join(' ')));
     }
     return {};
 }

@@ -3,6 +3,7 @@
 #include "core/launch_parameters.h"
 #include "core/server_directory.h"
 
+#include <QCoreApplication>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -12,6 +13,8 @@
 enum class LaunchFormat { Service, Shell, Batch, PowerShell };
 
 class LaunchScript {
+    Q_DECLARE_TR_FUNCTIONS(LaunchScript)
+
 public:
     static constexpr auto DefaultUnitName = "dayz-server";
     static constexpr int RestartDelay = 10;
@@ -39,8 +42,11 @@ public:
 
 private:
     QString service(const QString &user) const;
+
     QString shell() const;
+
     QString batch() const;
+
     QString powerShell() const;
 
     /// Wraps an argument in double quotes when it contains a space or `;`.

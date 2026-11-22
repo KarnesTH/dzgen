@@ -5,6 +5,7 @@
 #include "core/price_calculator.h"
 #include "core/server_directory.h"
 
+#include <QCoreApplication>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -17,6 +18,8 @@ struct PlannedCategory {
 };
 
 class TraderPlan {
+    Q_DECLARE_TR_FUNCTIONS(TraderPlan)
+
 public:
     /// Lists the folder names of all types sources of the server, starting with db.
     static std::expected<QStringList, QString> sources(const ServerDirectory &server);
@@ -33,7 +36,9 @@ public:
     static QString marketPath(const ServerDirectory &server);
 
     QString prefix() const;
+
     QList<PlannedCategory> categories() const;
+
     QList<ExcludedEntry> excluded() const;
 
 private:

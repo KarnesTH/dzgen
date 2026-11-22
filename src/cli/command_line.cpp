@@ -10,6 +10,7 @@
 #include "cli/kd/style.h"
 #include "cli/kd/table.h"
 #include "cli/kd/terminal.h"
+#include "cli/kd/texts.h"
 #include "core/day_night_cycle.h"
 #include "core/guid.h"
 #include "core/installed_mod.h"
@@ -31,33 +32,51 @@
 using namespace kd::cli;
 
 namespace {
+    constexpr auto Name = "dzgen";
+    constexpr int ExampleCount = 3;
 
-constexpr auto Name = "dzgen";
-constexpr int ExampleCount = 3;
+    std::string text(const QString &value) {
+        return value.toStdString();
+    }
 
-std::string text(const QString &value) {
-    return value.toStdString();
-}
+    QString files(qsizetype count) {
+        return count == 1 ? CommandLine::tr("1 file") : CommandLine::tr("%1 files").arg(count);
+    }
 
-QString items(qsizetype count) {
-    return QString::number(count) + (count == 1 ? " item" : " items");
-}
+    QString items(qsizetype count) {
+        return count == 1 ? CommandLine::tr("1 item") : CommandLine::tr("%1 items").arg(count);
+    }
 
-std::string version() {
-    return "v" + text(QCoreApplication::applicationVersion());
-}
-
+    std::string version() {
+        return "v" + text(QCoreApplication::applicationVersion());
+    }
 }
 
 int CommandLine::run(const QStringList &arguments) {
     QCommandLineParser parser;
-    const QCommandLineOption helpOption({"h", "help"}, "Shows this help");
-    const QCommandLineOption versionOption({"v", "version"}, "Shows the version");
-    const QCommandLineOption colorOption("color", "Colors: auto, always or never", "mode", "auto");
-    parser.addOptions({helpOption, versionOption, colorOption});
+    const QCommandLineOption languageOption("lang", {}, "language");
+    QCommandLineParser languageParser;
+    languageParser.addOption(languageOption);
+    languageParser.parse(arguments);
+    if (languageParser.isSet(languageOption)) {
+        const QString language = languageParser.value(languageOption).toLower();
+        if (language != "en" && language != "de") {
+            return fail(QString("Unknown language \"%1\", use en or de").arg(languageParser.value(languageOption)));
+        }
+        Texts::setGerman(language == "de");
+    }
+    if (m_translator.load(Texts::get().german ? "dzgen_de" : "dzgen_en", ":/i18n")) {
+        QCoreApplication::installTranslator(&m_translator);
+    }
+
+    const QCommandLineOption helpOption({"h", "help"}, tr("Shows this help"));
+    const QCommandLineOption versionOption({"v", "version"}, tr("Shows the version"));
+    const QCommandLineOption colorOption("color", tr("Colors: auto, always or never"), tr("mode"), "auto");
+    const QCommandLineOption languageHelpOption("lang", tr("Language: en or de, default from LANG"), tr("language"));
+    parser.addOptions({helpOption, versionOption, colorOption, languageHelpOption});
     parser.parse(arguments);
     if (parser.isSet(colorOption) && !Terminal::setColorMode(text(parser.value(colorOption)))) {
-        return fail(QString("Unknown color mode \"%1\", use auto, always or never").arg(parser.value(colorOption)));
+        return fail(tr("Unknown color mode \"%1\", use auto, always or never").arg(parser.value(colorOption)));
     }
 
     const QStringList positional = parser.positionalArguments();
@@ -66,14 +85,15 @@ int CommandLine::run(const QStringList &arguments) {
             Terminal::write(std::string(Name) + " " + version() + "\n");
             return 0;
         }
-        HelpFormatter help(Name, version(), "Generator for DayZ server files");
-        help.usage("<command> [options]")
-            .command("guid", "Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt")
-            .command("dnc", "Calculates the time accelerations for a day and night duration")
-            .command("trader", "Generates Expansion market categories from the types of one source")
-            .command("launch", "Builds the DayZ server launch line from the installed mods");
-        addOptions(help, {helpOption, versionOption, colorOption});
-        Output::banner(Logo::lines, "DayZ server generator");
+        HelpFormatter help(Name, version(), text(tr("Generator for DayZ server files")));
+        help.usage(text(tr("<command> [options]")))
+                .command("guid", text(
+                             tr("Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt")))
+                .command("dnc", text(tr("Calculates the time accelerations for a day and night duration")))
+                .command("trader", text(tr("Generates Expansion market categories from the types of one source")))
+                .command("launch", text(tr("Builds the DayZ server launch line from the installed mods")));
+        addOptions(help, {helpOption, versionOption, colorOption, languageHelpOption});
+        Output::banner(Logo::lines, text(tr("DayZ server generator")));
         help.print();
         return parser.isSet(helpOption) ? 0 : 1;
     }
@@ -91,16 +111,17 @@ int CommandLine::run(const QStringList &arguments) {
     if (command == "launch") {
         return runLaunch(arguments);
     }
-    return fail(QString("Unknown command \"%1\", use --help").arg(command));
+    return fail(tr("Unknown command \"%1\", use --help").arg(command));
 }
 
 int CommandLine::runGuid(const QStringList &arguments) {
     QCommandLineParser parser;
-    const QCommandLineOption addOption("add", "Adds the GUID to whitelist.txt of the server in the current folder");
-    const QCommandLineOption removeOption("remove", "Removes the GUID from whitelist.txt of the server in the current folder");
-    const QCommandLineOption commentOption("comment", "Comment written behind the GUID when adding", "text");
-    HelpFormatter help(std::string(Name) + " guid", version(), "Generates the GUID of a SteamID64");
-    help.usage("<steamid> [options]");
+    const QCommandLineOption addOption("add", tr("Adds the GUID to whitelist.txt of the server in the current folder"));
+    const QCommandLineOption removeOption(
+        "remove", tr("Removes the GUID from whitelist.txt of the server in the current folder"));
+    const QCommandLineOption commentOption("comment", tr("Comment written behind the GUID when adding"), tr("text"));
+    HelpFormatter help(std::string(Name) + " guid", version(), text(tr("Generates the GUID of a SteamID64")));
+    help.usage(text(tr("<steamid> [options]")));
     if (const auto stop = parse(parser, {addOption, removeOption, commentOption}, help, arguments)) {
         return *stop;
     }
@@ -114,7 +135,7 @@ int CommandLine::runGuid(const QStringList &arguments) {
     const bool add = parser.isSet(addOption);
     const bool remove = parser.isSet(removeOption);
     if (add && remove) {
-        return fail("--add and --remove cannot be used together");
+        return fail(tr("--add and --remove cannot be used together"));
     }
 
     const auto guid = Guid::generate(positional.at(1));
@@ -138,22 +159,24 @@ int CommandLine::runGuid(const QStringList &arguments) {
         if (!result) {
             return fail(result.error());
         }
-        Output::success(add ? "Added to whitelist.txt" : "Removed from whitelist.txt");
+        Output::success(text(add ? tr("Added to whitelist.txt") : tr("Removed from whitelist.txt")));
     }
 
     if (whitelist->contains(*guid)) {
-        Output::info("Whitelisted");
+        Output::info(text(tr("Whitelisted")));
     } else {
-        Output::muted("Not whitelisted");
+        Output::muted(text(tr("Not whitelisted")));
     }
     return 0;
 }
 
 int CommandLine::runDayNightCycle(const QStringList &arguments) {
     QCommandLineParser parser;
-    const QCommandLineOption writeOption("write", "Writes the values to serverDZ.cfg of the server in the current folder");
-    HelpFormatter help(std::string(Name) + " dnc", version(), "Calculates the time accelerations for a day and night duration");
-    help.usage("<day> <night> [options]   e.g. 2h 30min");
+    const QCommandLineOption writeOption(
+        "write", tr("Writes the values to serverDZ.cfg of the server in the current folder"));
+    HelpFormatter help(std::string(Name) + " dnc", version(),
+                       text(tr("Calculates the time accelerations for a day and night duration")));
+    help.usage(text(tr("<day> <night> [options]   e.g. 2h 30min")));
     if (const auto stop = parse(parser, {writeOption}, help, arguments)) {
         return *stop;
     }
@@ -184,34 +207,47 @@ int CommandLine::runDayNightCycle(const QStringList &arguments) {
         return fail(written.error());
     }
 
-    Output::success("Saved to serverDZ.cfg", text(server->configPath()));
+    Output::success(text(tr("Saved to serverDZ.cfg")), text(server->configPath()));
     return 0;
 }
 
 int CommandLine::runLaunch(const QStringList &arguments) {
     QCommandLineParser parser;
-    const QCommandLineOption portOption("port", "Game port, default 2302", "port");
-    const QCommandLineOption cpuCountOption("cpu-count", "Adds -cpuCount with the number of cores", "count");
-    const QCommandLineOption limitFpsOption("limit-fps", "Adds -limitFPS with the server frame limit (max 200)", "fps");
-    const QCommandLineOption platformOption("platform", "Executable for windows or linux instead of the current system",
-                                            "system");
-    const QCommandLineOption firstOption("first", "Loads mods matching the pattern right after the frameworks, repeatable",
-                                         "pattern");
-    const QCommandLineOption serverModOption("server-mod", "Loads mods matching the pattern with -serverMod, repeatable",
-                                             "pattern");
-    const QCommandLineOption clientModOption("client-mod", "Loads mods matching the pattern with -mod, repeatable", "pattern");
-    const QCommandLineOption excludeOption("exclude", "Leaves out mods matching the pattern (* and ?), repeatable", "pattern");
-    const QCommandLineOption includeOption("include", "Keeps mods matching the pattern even if excluded, repeatable",
-                                           "pattern");
-    const QCommandLineOption saveOption("save", "Saves the line as service or sh (Linux), bat or ps1 (Windows)", "format");
-    const QCommandLineOption nameOption("name", "Name of the systemd service, default dayz-server", "unit");
-    const QCommandLineOption overwriteOption("overwrite", "Replaces an existing service or start script");
-    const QCommandLineOption enableOption("enable", "Enables and starts the service without asking");
-    HelpFormatter help(std::string(Name) + " launch", version(), "Builds the DayZ server launch line from the installed mods");
-    help.usage("[options]   patterns match folder, mod name or workshop ID");
-    if (const auto stop = parse(parser, {portOption, cpuCountOption, limitFpsOption, platformOption, firstOption, serverModOption,
-                                         clientModOption, excludeOption, includeOption, saveOption, nameOption, overwriteOption,
-                                         enableOption},
+    const QCommandLineOption portOption("port", tr("Game port, default 2302"), tr("port"));
+    const QCommandLineOption cpuCountOption("cpu-count", tr("Adds -cpuCount with the number of cores"), tr("count"));
+    const QCommandLineOption limitFpsOption("limit-fps", tr("Adds -limitFPS with the server frame limit (max 200)"),
+                                            tr("fps"));
+    const QCommandLineOption platformOption(
+        "platform", tr("Executable for windows or linux instead of the current system"),
+        tr("system"));
+    const QCommandLineOption firstOption(
+        "first", tr("Loads mods matching the pattern right after the frameworks, repeatable"),
+        tr("pattern"));
+    const QCommandLineOption serverModOption("server-mod",
+                                             tr("Loads mods matching the pattern with -serverMod, repeatable"),
+                                             tr("pattern"));
+    const QCommandLineOption clientModOption("client-mod", tr("Loads mods matching the pattern with -mod, repeatable"),
+                                             tr("pattern"));
+    const QCommandLineOption excludeOption("exclude", tr("Leaves out mods matching the pattern (* and ?), repeatable"),
+                                           tr("pattern"));
+    const QCommandLineOption includeOption(
+        "include", tr("Keeps mods matching the pattern even if excluded, repeatable"),
+        tr("pattern"));
+    const QCommandLineOption saveOption("save", tr("Saves the line as service or sh (Linux), bat or ps1 (Windows)"),
+                                        tr("format"));
+    const QCommandLineOption nameOption("name", tr("Name of the systemd service, default dayz-server"), tr("unit"));
+    const QCommandLineOption overwriteOption("overwrite", tr("Replaces an existing service or start script"));
+    const QCommandLineOption enableOption("enable", tr("Enables and starts the service without asking"));
+    HelpFormatter help(std::string(Name) + " launch", version(),
+                       text(tr("Builds the DayZ server launch line from the installed mods")));
+    help.usage(text(tr("[options]   patterns match folder, mod name or workshop ID")));
+    if (const auto stop = parse(parser, {
+                                    portOption, cpuCountOption, limitFpsOption, platformOption, firstOption,
+                                    serverModOption,
+                                    clientModOption, excludeOption, includeOption, saveOption, nameOption,
+                                    overwriteOption,
+                                    enableOption
+                                },
                                 help, arguments)) {
         return *stop;
     }
@@ -225,7 +261,7 @@ int CommandLine::runLaunch(const QStringList &arguments) {
     if (parser.isSet(platformOption)) {
         const QString platform = parser.value(platformOption).toLower();
         if (platform != "windows" && platform != "linux") {
-            return fail(QString("Unknown platform \"%1\", use windows or linux").arg(parser.value(platformOption)));
+            return fail(tr("Unknown platform \"%1\", use windows or linux").arg(parser.value(platformOption)));
         }
         options.platform = platform == "windows" ? Platform::Windows : Platform::Linux;
     }
@@ -238,19 +274,24 @@ int CommandLine::runLaunch(const QStringList &arguments) {
     const QList<LaunchFormat> formats = LaunchScript::formats(options.platform);
     std::optional<LaunchFormat> save;
     if (parser.isSet(saveOption)) {
-        const QMap<QString, LaunchFormat> names{{"service", LaunchFormat::Service}, {"sh", LaunchFormat::Shell},
-                                                {"bat", LaunchFormat::Batch}, {"ps1", LaunchFormat::PowerShell}};
+        const QMap<QString, LaunchFormat> names{
+            {"service", LaunchFormat::Service}, {"sh", LaunchFormat::Shell},
+            {"bat", LaunchFormat::Batch}, {"ps1", LaunchFormat::PowerShell}
+        };
         const QString value = parser.value(saveOption).toLower();
         if (!names.contains(value) || !formats.contains(names.value(value))) {
-            return fail(QString("Unknown format \"%1\" for this platform, use %2")
-                            .arg(parser.value(saveOption), options.platform == Platform::Windows ? "bat or ps1" : "service or sh"));
+            return fail(options.platform == Platform::Windows
+                            ? tr("Unknown format \"%1\" for Windows, use bat or ps1").arg(parser.value(saveOption))
+                            : tr("Unknown format \"%1\" for Linux, use service or sh").arg(parser.value(saveOption)));
         }
         save = names.value(value);
     }
-    const QString unitName = parser.isSet(nameOption) ? parser.value(nameOption) : QString(LaunchScript::DefaultUnitName);
+    const QString unitName = parser.isSet(nameOption)
+                                 ? parser.value(nameOption)
+                                 : QString(LaunchScript::DefaultUnitName);
     static const QRegularExpression unitPattern("^[A-Za-z0-9_.@-]+$");
     if (!unitPattern.match(unitName).hasMatch()) {
-        return fail(QString("Invalid service name \"%1\", use letters, digits and _ . @ -").arg(unitName));
+        return fail(tr("Invalid service name \"%1\", use letters, digits and _ . @ -").arg(unitName));
     }
     options.first = parser.values(firstOption);
     options.serverMods = parser.values(serverModOption);
@@ -265,21 +306,22 @@ int CommandLine::runLaunch(const QStringList &arguments) {
         return fail(installed.error());
     }
     QList<InstalledMod> mods = LaunchParameters::order(
-        LaunchParameters::filter(*installed, parser.values(excludeOption), parser.values(includeOption)), options.first);
+        LaunchParameters::filter(*installed, parser.values(excludeOption), parser.values(includeOption)),
+        options.first);
 
     if (Terminal::interactive() && !mods.isEmpty()) {
         std::vector<Choice> choices;
         std::vector<std::size_t> all;
-        for (const InstalledMod &mod : mods) {
+        for (const InstalledMod &mod: mods) {
             all.push_back(choices.size());
             choices.push_back({text(mod.name()), text(mod.folder())});
         }
-        const auto chosen = MultiSelect("Choose the mods to load", std::move(choices)).selected(all).run();
+        const auto chosen = MultiSelect(text(tr("Choose the mods to load")), std::move(choices)).selected(all).run();
         if (!chosen) {
             return 1;
         }
         QList<InstalledMod> kept;
-        for (const std::size_t index : *chosen) {
+        for (const std::size_t index: *chosen) {
             kept.append(mods.at(static_cast<qsizetype>(index)));
         }
         mods = kept;
@@ -289,38 +331,45 @@ int CommandLine::runLaunch(const QStringList &arguments) {
     const QString line = LaunchParameters::commandLine(launchArguments, options.platform);
     const LaunchScript script(*server, launchArguments);
     const auto saveAs = [&](LaunchFormat format) {
-        return format == LaunchFormat::Service ? installService(script, unitName, parser.isSet(overwriteOption), parser.isSet(enableOption))
-                                               : writeScript(script, format, parser.isSet(overwriteOption));
+        return format == LaunchFormat::Service
+                   ? installService(script, unitName, parser.isSet(overwriteOption), parser.isSet(enableOption))
+                   : writeScript(script, format, parser.isSet(overwriteOption));
     };
     if (!Terminal::interactive()) {
         Terminal::write(text(line) + "\n");
         return save ? saveAs(*save) : 0;
     }
 
-    Output::section("Mods", text(QString::number(mods.size())));
+    Output::section(text(tr("Mods")), text(QString::number(mods.size())));
     if (mods.isEmpty()) {
-        Output::muted("No mods, the server starts vanilla");
+        Output::muted(text(tr("No mods, the server starts vanilla")));
     } else {
-        Table table({"Pos", "Name", "Folder", "Type"}, {Align::Right});
+        Table table({text(tr("Pos")), text(tr("Name")), text(tr("Folder")), text(tr("Type"))}, {Align::Right});
         int position = 0;
-        for (const InstalledMod &mod : mods) {
-            table.addRow({std::to_string(++position), text(mod.name()), text(mod.folder()),
-                          LaunchParameters::isServerMod(mod, options) ? "serverMod" : "mod"});
+        for (const InstalledMod &mod: mods) {
+            table.addRow({
+                std::to_string(++position), text(mod.name()), text(mod.folder()),
+                LaunchParameters::isServerMod(mod, options) ? "serverMod" : "mod"
+            });
         }
         table.print();
     }
-    Output::section("Launch line", options.platform == Platform::Windows ? "Windows" : "Linux");
+    Output::section(text(tr("Launch line")), options.platform == Platform::Windows ? "Windows" : "Linux");
     Terminal::write(text(line) + "\n");
 
     if (!save) {
         std::vector<Choice> choices;
-        for (const LaunchFormat format : formats) {
-            const QString target = format == LaunchFormat::Service ? ServiceInstaller(unitName).unitPath() : "in the server folder";
-            choices.push_back({format == LaunchFormat::Service ? "systemd service" : text(LaunchScript::fileName(format)), text(target)});
+        for (const LaunchFormat format: formats) {
+            const QString target = format == LaunchFormat::Service
+                                       ? ServiceInstaller(unitName).unitPath()
+                                       : tr("in the server folder");
+            choices.push_back({
+                format == LaunchFormat::Service ? "systemd service" : text(LaunchScript::fileName(format)), text(target)
+            });
         }
-        choices.push_back({"Only show the line", {}});
+        choices.push_back({text(tr("Only show the line")), {}});
         Terminal::write("\n");
-        const auto chosen = Select("Save the launch line as", std::move(choices)).run();
+        const auto chosen = Select(text(tr("Save the launch line as")), std::move(choices)).run();
         if (!chosen) {
             return 1;
         }
@@ -339,32 +388,32 @@ int CommandLine::installService(const LaunchScript &script, const QString &name,
     }
     const QString executable = script.executablePath(LaunchFormat::Service);
     if (!QFile::exists(executable)) {
-        Output::warn("DayZServer not found", text(executable));
+        Output::warn(text(tr("DayZServer not found")), text(executable));
     }
 
     const ServiceInstaller installer(name);
     if (installer.exists() && !overwrite) {
         if (!Terminal::interactive()) {
-            return fail("Already existing, nothing installed (use --overwrite): " + installer.unitPath());
+            return fail(tr("Already existing, nothing installed (use --overwrite): %1").arg(installer.unitPath()));
         }
-        const auto replace = Confirm(text("Replace " + installer.unitPath() + "?")).ask();
+        const auto replace = Confirm(text(tr("Replace %1?").arg(installer.unitPath()))).ask();
         if (!replace || !*replace) {
-            Output::note("Nothing installed");
+            Output::note(text(tr("Nothing installed")));
             return replace ? 0 : 1;
         }
     }
 
     if (ServiceInstaller::usesSudo()) {
-        Output::info("sudo asks for your password to install the service");
+        Output::info(text(tr("sudo asks for your password to install the service")));
     }
     if (const auto installed = installer.install(script.content(LaunchFormat::Service, *user)); !installed) {
         return fail(installed.error());
     }
-    Output::success(text("Installed " + installer.unitPath()), text("runs as " + *user));
+    Output::success(text(tr("Installed %1").arg(installer.unitPath())), text(tr("runs as %1").arg(*user)));
 
     bool start = enable;
     if (!start && Terminal::interactive()) {
-        const auto confirmed = Confirm("Enable and start the service now?", true).ask();
+        const auto confirmed = Confirm(text(tr("Enable and start the service now?")), true).ask();
         if (!confirmed) {
             return 1;
         }
@@ -374,11 +423,11 @@ int CommandLine::installService(const LaunchScript &script, const QString &name,
         if (const auto enabled = installer.enable(); !enabled) {
             return fail(enabled.error());
         }
-        Output::success(text("Enabled and started " + name + ".service"));
+        Output::success(text(tr("Enabled and started %1.service").arg(name)));
     } else {
-        Output::note(text("Start it with: sudo systemctl enable --now " + name));
+        Output::note(text(tr("Start it with: %1").arg("sudo systemctl enable --now " + name)));
     }
-    Output::muted(text("Status: systemctl status " + name + "   Logs: journalctl -u " + name + " -f"));
+    Output::muted(text(tr("Status: %1   Logs: %2").arg("systemctl status " + name, "journalctl -u " + name + " -f")));
     return 0;
 }
 
@@ -387,11 +436,11 @@ int CommandLine::writeScript(const LaunchScript &script, LaunchFormat format, bo
     bool replace = overwrite;
     if (!replace && QFile::exists(QDir::current().filePath(name))) {
         if (!Terminal::interactive()) {
-            return fail("Already existing, nothing written (use --overwrite): " + name);
+            return fail(tr("Already existing, nothing written (use --overwrite): %1").arg(name));
         }
-        const auto confirmed = Confirm(text("Replace " + name + "?")).ask();
+        const auto confirmed = Confirm(text(tr("Replace %1?").arg(name))).ask();
         if (!confirmed || !*confirmed) {
-            Output::note("Nothing written");
+            Output::note(text(tr("Nothing written")));
             return confirmed ? 0 : 1;
         }
         replace = true;
@@ -400,36 +449,43 @@ int CommandLine::writeScript(const LaunchScript &script, LaunchFormat format, bo
     if (!written) {
         return fail(written.error());
     }
-    Output::success(text("Wrote " + name));
+    Output::success(text(tr("Wrote %1").arg(name)));
     switch (format) {
-    case LaunchFormat::Shell:
-        Output::note("Start it with: ./start_server.sh");
-        break;
-    case LaunchFormat::Batch:
-        Output::note("Start it with a double click on start_server.bat");
-        break;
-    case LaunchFormat::PowerShell:
-        Output::note("Start it with: powershell -ExecutionPolicy Bypass -File start_server.ps1");
-        break;
-    case LaunchFormat::Service:
-        break;
+        case LaunchFormat::Shell:
+            Output::note(text(tr("Start it with: %1").arg("./start_server.sh")));
+            break;
+        case LaunchFormat::Batch:
+            Output::note(text(tr("Start it with a double click on %1").arg("start_server.bat")));
+            break;
+        case LaunchFormat::PowerShell:
+            Output::note(
+                text(tr("Start it with: %1").arg("powershell -ExecutionPolicy Bypass -File start_server.ps1")));
+            break;
+        case LaunchFormat::Service:
+            break;
     }
     return 0;
 }
 
 int CommandLine::runTrader(const QStringList &arguments) {
     QCommandLineParser parser;
-    const QCommandLineOption dryRunOption("dry-run", "Shows the preview without writing anything");
-    const QCommandLineOption verboseOption("verbose", "Lists every excluded entry instead of a summary");
-    const QCommandLineOption overwriteOption("overwrite", "Replaces existing market files of the same name");
-    const QCommandLineOption prefixOption("prefix", "Prefix for the market file names instead of the detected one", "name");
-    const QCommandLineOption excludeOption("exclude", "Excludes entries matching the pattern (* and ?), repeatable", "pattern");
-    const QCommandLineOption includeOption("include", "Keeps entries matching the pattern even if excluded, repeatable",
-                                           "pattern");
+    const QCommandLineOption dryRunOption("dry-run", tr("Shows the preview without writing anything"));
+    const QCommandLineOption verboseOption("verbose", tr("Lists every excluded entry instead of a summary"));
+    const QCommandLineOption overwriteOption("overwrite", tr("Replaces existing market files of the same name"));
+    const QCommandLineOption prefixOption("prefix", tr("Prefix for the market file names instead of the detected one"),
+                                          tr("name"));
+    const QCommandLineOption excludeOption("exclude", tr("Excludes entries matching the pattern (* and ?), repeatable"),
+                                           tr("pattern"));
+    const QCommandLineOption includeOption(
+        "include", tr("Keeps entries matching the pattern even if excluded, repeatable"),
+        tr("pattern"));
     HelpFormatter help(std::string(Name) + " trader", version(),
-                       "Generates Expansion market categories from the types of one source");
-    help.usage("[source] [options]   without source: choose or list the sources");
-    if (const auto stop = parse(parser, {dryRunOption, verboseOption, overwriteOption, prefixOption, excludeOption, includeOption},
+                       text(tr("Generates Expansion market categories from the types of one source")));
+    help.usage(text(tr("[source] [options]   without source: choose or list the sources")));
+    if (const auto stop = parse(parser, {
+                                    dryRunOption, verboseOption, overwriteOption, prefixOption, excludeOption,
+                                    includeOption
+                                },
                                 help, arguments)) {
         return *stop;
     }
@@ -445,7 +501,7 @@ int CommandLine::runTrader(const QStringList &arguments) {
         return fail(server.error());
     }
     if (!QDir(TraderPlan::marketPath(*server)).exists()) {
-        return fail("Expansion market not found in " + TraderPlan::marketPath(*server));
+        return fail(tr("Expansion market not found in %1").arg(TraderPlan::marketPath(*server)));
     }
 
     QString source = positional.value(1);
@@ -455,18 +511,18 @@ int CommandLine::runTrader(const QStringList &arguments) {
             return fail(sources.error());
         }
         if (!Terminal::interactive()) {
-            Output::section("Available sources", text(QString::number(sources->size())));
-            for (const QString &name : *sources) {
+            Output::section(text(tr("Available sources")), text(QString::number(sources->size())));
+            for (const QString &name: *sources) {
                 Terminal::write("  " + text(name) + "\n");
             }
-            Output::muted("Run: dzgen trader <source> --dry-run");
+            Output::muted(text(tr("Run: %1").arg(tr("dzgen trader <source> --dry-run"))));
             return 0;
         }
         std::vector<Choice> choices;
-        for (const QString &name : *sources) {
+        for (const QString &name: *sources) {
             choices.push_back({text(name), {}});
         }
-        const auto chosen = Select("Choose a source", std::move(choices)).run();
+        const auto chosen = Select(text(tr("Choose a source")), std::move(choices)).run();
         if (!chosen) {
             return 1;
         }
@@ -474,44 +530,45 @@ int CommandLine::runTrader(const QStringList &arguments) {
     }
 
     const std::optional<QString> prefix =
-        parser.isSet(prefixOption) ? std::optional<QString>(parser.value(prefixOption)) : std::nullopt;
-    std::optional<Spinner> spinner(std::in_place, "Reading types and market of " + text(source));
-    const auto plan = TraderPlan::create(*server, source, parser.values(excludeOption), parser.values(includeOption), prefix);
+            parser.isSet(prefixOption) ? std::optional<QString>(parser.value(prefixOption)) : std::nullopt;
+    std::optional<Spinner> spinner(std::in_place, text(tr("Reading types and market of %1").arg(source)));
+    const auto plan = TraderPlan::create(*server, source, parser.values(excludeOption), parser.values(includeOption),
+                                         prefix);
     if (!plan) {
         spinner.reset();
         return fail(plan.error());
     }
-    spinner->succeed("Read " + text(source));
+    spinner->succeed(text(tr("Read %1").arg(source)));
     spinner.reset();
 
     const ExpansionMarketWriter writer(server->profilesPath(), plan->prefix());
     printPlan(*plan, writer, parser.isSet(verboseOption));
 
     if (plan->categories().isEmpty()) {
-        Output::warn("Nothing to generate, every entry is excluded");
+        Output::warn(text(tr("Nothing to generate, every entry is excluded")));
         return 0;
     }
     if (parser.isSet(dryRunOption)) {
-        Output::note("Dry run, nothing written");
+        Output::note(text(tr("Dry run, nothing written")));
         return 0;
     }
 
     if (!parser.isSet(overwriteOption)) {
         QStringList existing;
-        for (const PlannedCategory &planned : plan->categories()) {
+        for (const PlannedCategory &planned: plan->categories()) {
             const QString file = writer.marketName(planned.category) + ".json";
             if (QFile::exists(QDir(TraderPlan::marketPath(*server)).filePath(file))) {
                 existing.append(file);
             }
         }
         if (!existing.isEmpty()) {
-            return fail("Already existing, nothing written (use --overwrite): " + existing.join(", "));
+            return fail(tr("Already existing, nothing written (use --overwrite): %1").arg(existing.join(", ")));
         }
     }
 
-    Output::section("Writing", text(QString::number(plan->categories().size()) + " files"));
+    Output::section(text(tr("Writing")), text(files(plan->categories().size())));
     QList<ItemCategory> categories;
-    for (const PlannedCategory &planned : plan->categories()) {
+    for (const PlannedCategory &planned: plan->categories()) {
         const auto written = writer.writeCategory(planned.category, planned.groups, true);
         if (!written) {
             return fail(written.error());
@@ -524,41 +581,53 @@ int CommandLine::runTrader(const QStringList &arguments) {
     if (!assignments) {
         return fail(assignments.error());
     }
-    for (const TraderAssignment &assignment : *assignments) {
-        Output::success(text("Trader " + assignment.trader), text(assignment.categories.join(", ")));
+    for (const TraderAssignment &assignment: *assignments) {
+        Output::success(text(tr("Trader %1").arg(assignment.trader)), text(assignment.categories.join(", ")));
     }
-    Output::note("Restart the server to load the new market files");
+    Output::note(text(tr("Restart the server to load the new market files")));
     return 0;
 }
 
 void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter &writer, bool verbose) {
     int groups = 0;
     int estimated = 0;
-    for (const PlannedCategory &planned : plan.categories()) {
-        const QString trader = planned.category.templateCategory.isEmpty() ? "no trader" : "traders like " + planned.category.templateCategory;
+    for (const PlannedCategory &planned: plan.categories()) {
+        const QString trader = planned.category.templateCategory.isEmpty()
+                                   ? tr("no trader")
+                                   : tr("traders like %1").arg(planned.category.templateCategory);
         Output::section(text(writer.marketName(planned.category) + ".json"),
                         text(items(planned.groups.size()) + " · " + trader));
-        const bool anyVariants = std::ranges::any_of(planned.groups, [](const PricedGroup &priced) { return !priced.group.variants.isEmpty(); });
-        const bool anyEstimated = std::ranges::any_of(planned.groups, [](const PricedGroup &priced) { return priced.estimated; });
-        std::vector<std::string> headers{"Item", "Max", "Min"};
+        const bool anyVariants = std::ranges::any_of(planned.groups, [](const PricedGroup &priced) {
+            return !priced.group.variants.isEmpty();
+        });
+        const bool anyEstimated = std::ranges::any_of(planned.groups, [](const PricedGroup &priced) {
+            return priced.estimated;
+        });
+        std::vector<std::string> headers{text(tr("Item")), "Max", "Min"};
         std::vector<Align> align{Align::Left, Align::Right, Align::Right};
         if (anyVariants) {
-            headers.emplace_back("Variants");
+            headers.emplace_back(text(tr("Variants")));
             align.push_back(Align::Right);
         }
         if (anyEstimated) {
-            headers.emplace_back("Price");
+            headers.emplace_back(text(tr("Price")));
             align.push_back(Align::Left);
         }
         Table table(headers, align);
-        for (const PricedGroup &priced : planned.groups) {
-            std::vector<std::string> row{text(priced.group.base.name), text(QString::number(priced.maxPrice)),
-                                         text(QString::number(priced.minPrice))};
+        for (const PricedGroup &priced: planned.groups) {
+            std::vector<std::string> row{
+                text(priced.group.base.name), text(QString::number(priced.maxPrice)),
+                text(QString::number(priced.minPrice))
+            };
             if (anyVariants) {
-                row.push_back(priced.group.variants.isEmpty() ? std::string() : "+" + text(QString::number(priced.group.variants.size())));
+                row.push_back(priced.group.variants.isEmpty()
+                                  ? std::string()
+                                  : "+" + text(QString::number(priced.group.variants.size())));
             }
             if (anyEstimated) {
-                row.push_back(priced.estimated ? Style::paint("●", Theme::accent) + " estimated" : std::string());
+                row.push_back(priced.estimated
+                                  ? Style::paint("●", Theme::accent) + " " + text(tr("estimated"))
+                                  : std::string());
             }
             table.addRow(std::move(row));
             estimated += priced.estimated ? 1 : 0;
@@ -568,19 +637,21 @@ void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter 
     }
 
     QMap<int, QStringList> excluded;
-    for (const ExcludedEntry &entry : plan.excluded()) {
+    for (const ExcludedEntry &entry: plan.excluded()) {
         excluded[static_cast<int>(entry.reason)].append(entry.entry.name);
     }
 
-    Output::section("Excluded", text(QString::number(plan.excluded().size())));
+    Output::section(text(tr("Excluded")), text(QString::number(plan.excluded().size())));
     if (excluded.isEmpty()) {
-        Output::muted("none");
+        Output::muted(text(tr("none")));
     }
-    std::vector<std::pair<std::string, std::string>> rows;
+    std::vector<std::pair<std::string, std::string> > rows;
     for (auto it = excluded.cbegin(); it != excluded.cend(); ++it) {
         QString value = QString::number(it.value().size());
         if (!verbose) {
-            value += " (" + it.value().mid(0, ExampleCount).join(", ") + (it.value().size() > ExampleCount ? ", ..." : "") + ")";
+            value += " (" + it.value().mid(0, ExampleCount).join(", ") + (it.value().size() > ExampleCount
+                                                                              ? ", ..."
+                                                                              : "") + ")";
         }
         rows.emplace_back(text(reasonText(static_cast<ExclusionReason>(it.key()))), text(value));
     }
@@ -592,12 +663,10 @@ void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter 
     }
 
     Terminal::write("\n");
-    Output::info(text("Prefix " + plan.prefix()),
-                 text(QString("%1 files · %2 items · %3 estimated prices · %4 excluded")
-                          .arg(plan.categories().size())
-                          .arg(groups)
-                          .arg(estimated)
-                          .arg(plan.excluded().size())));
+    Output::info(text(tr("Prefix %1").arg(plan.prefix())),
+                 text(tr("%1 · %2 · %3 estimated prices · %4 excluded")
+                     .arg(files(plan.categories().size()), items(groups), QString::number(estimated),
+                          QString::number(plan.excluded().size()))));
 }
 
 bool CommandLine::number(const QCommandLineParser &parser, const QCommandLineOption &option, int maximum,
@@ -608,27 +677,30 @@ bool CommandLine::number(const QCommandLineParser &parser, const QCommandLineOpt
     bool valid = false;
     const int value = parser.value(option).toInt(&valid);
     if (!valid || value < 1 || value > maximum) {
-        fail(QString("Invalid value \"%1\" for --%2, use 1 to %3").arg(parser.value(option), option.names().first()).arg(maximum));
+        fail(tr("Invalid value \"%1\" for --%2, use 1 to %3").arg(parser.value(option), option.names().first(),
+                                                                  QString::number(maximum)));
         return false;
     }
     target = value;
     return true;
 }
 
-std::optional<int> CommandLine::parse(QCommandLineParser &parser, const QList<QCommandLineOption> &options, HelpFormatter &help,
+std::optional<int> CommandLine::parse(QCommandLineParser &parser, const QList<QCommandLineOption> &options,
+                                      HelpFormatter &help,
                                       const QStringList &arguments) {
-    const QCommandLineOption helpOption({"h", "help"}, "Shows this help");
-    const QCommandLineOption colorOption("color", "Colors: auto, always or never", "mode", "auto");
+    const QCommandLineOption helpOption({"h", "help"}, tr("Shows this help"));
+    const QCommandLineOption colorOption("color", tr("Colors: auto, always or never"), tr("mode"), "auto");
+    const QCommandLineOption languageOption("lang", tr("Language: en or de, default from LANG"), tr("language"));
     parser.addOptions(options);
-    parser.addOptions({helpOption, colorOption});
+    parser.addOptions({helpOption, colorOption, languageOption});
 
     QList<QCommandLineOption> all = options;
-    all << helpOption << colorOption;
+    all << helpOption << colorOption << languageOption;
     addOptions(help, all);
 
     const bool parsed = parser.parse(arguments);
     if (parser.isSet(colorOption) && !Terminal::setColorMode(text(parser.value(colorOption)))) {
-        return fail(QString("Unknown color mode \"%1\", use auto, always or never").arg(parser.value(colorOption)));
+        return fail(tr("Unknown color mode \"%1\", use auto, always or never").arg(parser.value(colorOption)));
     }
     if (parser.isSet(helpOption)) {
         help.print();
@@ -641,9 +713,9 @@ std::optional<int> CommandLine::parse(QCommandLineParser &parser, const QList<QC
 }
 
 void CommandLine::addOptions(HelpFormatter &help, const QList<QCommandLineOption> &options) {
-    for (const QCommandLineOption &option : options) {
+    for (const QCommandLineOption &option: options) {
         QStringList flags;
-        for (const QString &name : option.names()) {
+        for (const QString &name: option.names()) {
             flags.append((name.size() == 1 ? "-" : "--") + name);
         }
         const QString indent = option.names().first().size() == 1 ? QString() : QString(4, ' ');
@@ -658,22 +730,22 @@ int CommandLine::fail(const QString &message) {
 
 QString CommandLine::reasonText(ExclusionReason reason) {
     switch (reason) {
-    case ExclusionReason::InMarket:
-        return "already in market";
-    case ExclusionReason::AdminItem:
-        return "admin item";
-    case ExclusionReason::Template:
-        return "template entry";
-    case ExclusionReason::WorldObject:
-        return "world object";
-    case ExclusionReason::EventItem:
-        return "event or quest item";
-    case ExclusionReason::ItemState:
-        return "item state";
-    case ExclusionReason::Crafted:
-        return "crafted";
-    case ExclusionReason::ExcludePattern:
-        return "--exclude";
+        case ExclusionReason::InMarket:
+            return tr("already in market");
+        case ExclusionReason::AdminItem:
+            return tr("admin item");
+        case ExclusionReason::Template:
+            return tr("template entry");
+        case ExclusionReason::WorldObject:
+            return tr("world object");
+        case ExclusionReason::EventItem:
+            return tr("event or quest item");
+        case ExclusionReason::ItemState:
+            return tr("item state");
+        case ExclusionReason::Crafted:
+            return tr("crafted");
+        case ExclusionReason::ExcludePattern:
+            return "--exclude";
     }
     return {};
 }

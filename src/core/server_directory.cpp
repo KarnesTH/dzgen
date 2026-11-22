@@ -4,21 +4,21 @@
 #include <QRegularExpression>
 
 namespace {
-const QString ConfigFileName = "serverDZ.cfg";
-const QString WhitelistFileName = "whitelist.txt";
-const QString MissionsFolderName = "mpmissions";
-const QString ProfilesFolderName = "profiles";
+    const QString ConfigFileName = "serverDZ.cfg";
+    const QString WhitelistFileName = "whitelist.txt";
+    const QString MissionsFolderName = "mpmissions";
+    const QString ProfilesFolderName = "profiles";
 }
 
 std::expected<ServerDirectory, QString> ServerDirectory::open(const QString &rootPath) {
     const QDir root(rootPath);
     if (!root.exists()) {
-        return std::unexpected(QString("Folder %1 does not exist").arg(rootPath));
+        return std::unexpected(tr("Folder %1 does not exist").arg(rootPath));
     }
 
     const QString configPath = root.filePath(ConfigFileName);
     if (!QFile::exists(configPath)) {
-        return std::unexpected(QString("%1 is not a DayZ server folder, %2 is missing").arg(rootPath, ConfigFileName));
+        return std::unexpected(tr("%1 is not a DayZ server folder, %2 is missing").arg(rootPath, ConfigFileName));
     }
 
     const auto missionTemplate = readMissionTemplate(configPath);
@@ -28,7 +28,7 @@ std::expected<ServerDirectory, QString> ServerDirectory::open(const QString &roo
 
     const QString missionPath = root.filePath(MissionsFolderName + "/" + *missionTemplate);
     if (!QDir(missionPath).exists()) {
-        return std::unexpected(QString("Mission folder %1 from %2 does not exist").arg(missionPath, ConfigFileName));
+        return std::unexpected(tr("Mission folder %1 from %2 does not exist").arg(missionPath, ConfigFileName));
     }
 
     return ServerDirectory(root, missionPath);
@@ -58,7 +58,7 @@ QStringList ServerDirectory::modIds() const {
     static const QRegularExpression digitsOnly("^[0-9]+$");
 
     QStringList ids;
-    for (const QString &name : m_root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+    for (const QString &name: m_root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         if (digitsOnly.match(name).hasMatch()) {
             ids.append(name);
         }
@@ -73,7 +73,7 @@ ServerDirectory::ServerDirectory(const QDir &root, const QString &missionPath)
 std::expected<QString, QString> ServerDirectory::readMissionTemplate(const QString &configPath) {
     QFile file(configPath);
     if (!file.open(QIODevice::ReadOnly)) {
-        return std::unexpected(QString("Cannot read %1: %2").arg(configPath, file.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(configPath, file.errorString()));
     }
 
     static const QRegularExpression templateLine(
@@ -82,7 +82,7 @@ std::expected<QString, QString> ServerDirectory::readMissionTemplate(const QStri
 
     const QRegularExpressionMatch match = templateLine.match(QString::fromUtf8(file.readAll()));
     if (!match.hasMatch()) {
-        return std::unexpected(QString("No mission template found in %1").arg(configPath));
+        return std::unexpected(tr("No mission template found in %1").arg(configPath));
     }
 
     return match.captured(1);

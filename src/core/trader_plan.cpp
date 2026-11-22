@@ -13,7 +13,7 @@ std::expected<QStringList, QString> TraderPlan::sources(const ServerDirectory &s
     }
 
     QStringList folders;
-    for (const TypesSource &source : core->typesSources()) {
+    for (const TypesSource &source: core->typesSources()) {
         if (!folders.contains(source.folder)) {
             folders.append(source.folder);
         }
@@ -32,7 +32,7 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
 
     QList<TypeEntry> entries;
     bool found = false;
-    for (const TypesSource &typesSource : core->typesSources()) {
+    for (const TypesSource &typesSource: core->typesSources()) {
         if (typesSource.folder != source) {
             continue;
         }
@@ -44,7 +44,7 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
         found = true;
     }
     if (!found) {
-        return std::unexpected(QString("No types source named %1").arg(source));
+        return std::unexpected(tr("No types source named %1").arg(source));
     }
 
     QString usedPrefix;
@@ -55,7 +55,7 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
     } else if (const auto detected = PrefixDetector::detect(entries)) {
         usedPrefix = *detected;
     } else {
-        return std::unexpected(QString("No common prefix found in %1, set one with --prefix").arg(source));
+        return std::unexpected(tr("No common prefix found in %1, set one with --prefix").arg(source));
     }
 
     const auto catalog = MarketCatalog::load(marketPath(server), usedPrefix);
@@ -67,7 +67,7 @@ std::expected<TraderPlan, QString> TraderPlan::create(const ServerDirectory &ser
 
     const PriceCalculator calculator(*catalog);
     QList<PlannedCategory> categories;
-    for (const ItemCategory &category : Categorizer::categorize(filtered.kept)) {
+    for (const ItemCategory &category: Categorizer::categorize(filtered.kept)) {
         categories.append({category, calculator.price(category, VariantGrouper::group(category.items))});
     }
 

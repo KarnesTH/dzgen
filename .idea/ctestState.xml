@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CidrCTestProjectState">
+    <ctestState>
+      <lineNumber testId="path:CMakeLists.txt test:test_categorizer" value="130" />
+      <lineNumber testId="path:CMakeLists.txt test:test_day_night_cycle" value="110" />
+      <lineNumber testId="path:CMakeLists.txt test:test_economy_core" value="122" />
+      <lineNumber testId="path:CMakeLists.txt test:test_expansion_market_writer" value="154" />
+      <lineNumber testId="path:CMakeLists.txt test:test_guid" value="106" />
+      <lineNumber testId="path:CMakeLists.txt test:test_installed_mod" value="162" />
+      <lineNumber testId="path:CMakeLists.txt test:test_item_filter" value="138" />
+      <lineNumber testId="path:CMakeLists.txt test:test_launch_parameters" value="166" />
+      <lineNumber testId="path:CMakeLists.txt test:test_launch_script" value="170" />
+      <lineNumber testId="path:CMakeLists.txt test:test_market_catalog" value="134" />
+      <lineNumber testId="path:CMakeLists.txt test:test_prefix_detector" value="142" />
+      <lineNumber testId="path:CMakeLists.txt test:test_price_calculator" value="150" />
+      <lineNumber testId="path:CMakeLists.txt test:test_server_directory" value="114" />
+      <lineNumber testId="path:CMakeLists.txt test:test_trader_plan" value="158" />
+      <lineNumber testId="path:CMakeLists.txt test:test_translations" value="175" />
+      <lineNumber testId="path:CMakeLists.txt test:test_types_file" value="126" />
+      <lineNumber testId="path:CMakeLists.txt test:test_variant_grouper" value="146" />
+      <lineNumber testId="path:CMakeLists.txt test:test_whitelist" value="118" />
+    </ctestState>
+  </component>
+</project>

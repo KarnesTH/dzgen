@@ -1,11 +1,14 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <QStringList>
 
 #include <expected>
 
 class ServiceInstaller {
+    Q_DECLARE_TR_FUNCTIONS(ServiceInstaller)
+
 public:
     explicit ServiceInstaller(QString unitName);
 

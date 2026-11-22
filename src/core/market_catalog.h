@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QSet>
 #include <QString>
@@ -7,6 +8,8 @@
 #include <optional>
 
 class MarketCatalog {
+    Q_DECLARE_TR_FUNCTIONS(MarketCatalog)
+
 public:
     /// Reads every .json file in the market folder, collects the lowercase ClassName and Variants of all items and
     /// stores the median MaxPriceThreshold of every file under the file name without extension. Files whose name

@@ -10,14 +10,14 @@ std::expected<EconomyCore, QString> EconomyCore::load(const QString &missionPath
 
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        return std::unexpected(QString("Cannot read %1: %2").arg(path, file.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(path, file.errorString()));
     }
 
     QList<TypesSource> sources{{"db", mission.filePath("db/types.xml")}};
     QXmlStreamReader xml(&file);
 
     if (!xml.readNextStartElement() || xml.name() != u"economycore") {
-        return std::unexpected(QString("%1 has no economycore root element").arg(path));
+        return std::unexpected(tr("%1 has no economycore root element").arg(path));
     }
 
     while (xml.readNextStartElement()) {
@@ -38,7 +38,7 @@ std::expected<EconomyCore, QString> EconomyCore::load(const QString &missionPath
     }
 
     if (xml.hasError()) {
-        return std::unexpected(QString("%1, line %2: %3").arg(path).arg(xml.lineNumber()).arg(xml.errorString()));
+        return std::unexpected(tr("%1, line %2: %3").arg(path).arg(xml.lineNumber()).arg(xml.errorString()));
     }
 
     return EconomyCore(sources);

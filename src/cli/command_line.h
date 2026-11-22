@@ -6,19 +6,25 @@
 #include "core/trader_plan.h"
 
 #include <QCommandLineOption>
+#include <QCoreApplication>
 #include <QCommandLineParser>
 #include <QList>
 #include <QStringList>
+#include <QTranslator>
 
 #include <optional>
 
 namespace kd::cli {
-class HelpFormatter;
+    class HelpFormatter;
 }
 
 class CommandLine {
+    Q_DECLARE_TR_FUNCTIONS(CommandLine)
+
 public:
-    /// Reads the command from the first positional argument and passes all arguments to the matching subcommand. Returns the process exit code.
+    /// Applies --lang to the kd texts and loads the German translation when they are German, the English one
+    /// otherwise, then reads the command from the first positional argument and passes all arguments to the matching
+    /// subcommand. Returns the process exit code.
     int run(const QStringList &arguments);
 
 private:
@@ -52,9 +58,10 @@ private:
     static void printPlan(const TraderPlan &plan, const ExpansionMarketWriter &writer, bool verbose);
 
     /// Reads a positive number from the option into `target`. Returns false and prints an error for invalid values.
-    static bool number(const QCommandLineParser &parser, const QCommandLineOption &option, int maximum, std::optional<int> &target);
+    static bool number(const QCommandLineParser &parser, const QCommandLineOption &option, int maximum,
+                       std::optional<int> &target);
 
-    /// Adds `options` plus --help and --color to the parser and parses the arguments. Applies --color, prints the help
+    /// Adds `options` plus --help, --color and --lang to the parser and parses the arguments. Applies --color, prints the help
     /// for --help and the error for invalid arguments. Returns the exit code to stop with, or std::nullopt to go on.
     static std::optional<int> parse(QCommandLineParser &parser, const QList<QCommandLineOption> &options,
                                     kd::cli::HelpFormatter &help, const QStringList &arguments);
@@ -68,4 +75,6 @@ private:
 
     /// Returns the English description of an exclusion reason.
     static QString reasonText(ExclusionReason reason);
+
+    QTranslator m_translator;
 };

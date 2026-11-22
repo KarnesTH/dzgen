@@ -6,14 +6,14 @@
 std::expected<TypesFile, QString> TypesFile::load(const QString &path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        return std::unexpected(QString("Cannot read %1: %2").arg(path, file.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(path, file.errorString()));
     }
 
     QList<TypeEntry> entries;
     QXmlStreamReader xml(&file);
 
     if (!xml.readNextStartElement() || xml.name() != u"types") {
-        return std::unexpected(QString("%1 has no types root element").arg(path));
+        return std::unexpected(tr("%1 has no types root element").arg(path));
     }
 
     while (xml.readNextStartElement()) {
@@ -53,7 +53,7 @@ std::expected<TypesFile, QString> TypesFile::load(const QString &path) {
     }
 
     if (xml.hasError()) {
-        return std::unexpected(QString("%1, line %2: %3").arg(path).arg(xml.lineNumber()).arg(xml.errorString()));
+        return std::unexpected(tr("%1, line %2: %3").arg(path).arg(xml.lineNumber()).arg(xml.errorString()));
     }
 
     return TypesFile(entries);

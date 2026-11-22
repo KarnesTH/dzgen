@@ -1,7 +1,7 @@
 #include "day_night_cycle.h"
 
-#include <QRegularExpression>
 #include <QFile>
+#include <QRegularExpression>
 #include <QSaveFile>
 
 namespace {
@@ -25,11 +25,12 @@ std::expected<DayNightCycle, QString> DayNightCycle::fromDurations(const QString
     const double nightTimeAcceleration = (PhaseMinutes / *nightMinutes) / timeAcceleration;
 
     if (timeAcceleration < MinAcceleration || timeAcceleration > MaxAcceleration) {
-        return std::unexpected(QString("Time acceleration must be between 0.1 and 64, got %1").arg(timeAcceleration));
+        return std::unexpected(tr("Time acceleration must be between 0.1 and 64, got %1").arg(timeAcceleration));
     }
 
     if (nightTimeAcceleration < MinAcceleration || nightTimeAcceleration > MaxAcceleration) {
-        return std::unexpected(QString("Night time acceleration must be between 0.1 and 64, got %1").arg(nightTimeAcceleration));
+        return std::unexpected(
+            tr("Night time acceleration must be between 0.1 and 64, got %1").arg(nightTimeAcceleration));
     }
 
     return DayNightCycle(timeAcceleration, nightTimeAcceleration);
@@ -46,7 +47,7 @@ double DayNightCycle::nightTimeAcceleration() const {
 std::expected<void, QString> DayNightCycle::writeTo(const QString &configPath) const {
     QFile file(configPath);
     if (!file.open(QIODevice::ReadOnly)) {
-        return std::unexpected(QString("Cannot read %1: %2").arg(configPath, file.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(configPath, file.errorString()));
     }
     QString content = QString::fromUtf8(file.readAll());
     file.close();
@@ -56,11 +57,11 @@ std::expected<void, QString> DayNightCycle::writeTo(const QString &configPath) c
 
     QSaveFile output(configPath);
     if (!output.open(QIODevice::WriteOnly)) {
-        return std::unexpected(QString("Cannot write %1: %2").arg(configPath, output.errorString()));
+        return std::unexpected(tr("Cannot write %1: %2").arg(configPath, output.errorString()));
     }
     output.write(content.toUtf8());
     if (!output.commit()) {
-        return std::unexpected(QString("Cannot save %1: %2").arg(configPath, output.errorString()));
+        return std::unexpected(tr("Cannot save %1: %2").arg(configPath, output.errorString()));
     }
 
     return {};
@@ -75,17 +76,17 @@ std::expected<double, QString> DayNightCycle::parseMinutes(const QString &input)
     static const QRegularExpression part(R"((\d+(?:\.\d+)?)\s*(h|min))");
 
     if (!format.match(input).hasMatch()) {
-        return std::unexpected(QString("Invalid duration \"%1\", expected e.g. 8h, 10min or 1h30min").arg(input));
+        return std::unexpected(tr("Invalid duration \"%1\", expected e.g. 8h, 10min or 1h30min").arg(input));
     }
 
     double minutes = 0.0;
-    for (const QRegularExpressionMatch &match : part.globalMatch(input)) {
+    for (const QRegularExpressionMatch &match: part.globalMatch(input)) {
         const double value = match.captured(1).toDouble();
         minutes += match.captured(2) == u"h" ? value * 60.0 : value;
     }
 
     if (minutes <= 0.0) {
-        return std::unexpected(QString("Duration must be greater than zero, got \"%1\"").arg(input));
+        return std::unexpected(tr("Duration must be greater than zero, got \"%1\"").arg(input));
     }
 
     return minutes;

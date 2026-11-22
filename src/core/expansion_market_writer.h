@@ -3,6 +3,7 @@
 #include "core/categorizer.h"
 #include "core/price_calculator.h"
 
+#include <QCoreApplication>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -14,6 +15,8 @@ struct TraderAssignment {
 };
 
 class ExpansionMarketWriter {
+    Q_DECLARE_TR_FUNCTIONS(ExpansionMarketWriter)
+
 public:
     /// Uses profiles/ExpansionMod/Market and profiles/ExpansionMod/Traders below the given profiles folder.
     ExpansionMarketWriter(const QString &profilesPath, const QString &prefix);

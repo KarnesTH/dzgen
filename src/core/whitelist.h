@@ -1,10 +1,13 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <QStringList>
 #include <expected>
 
 class Whitelist {
+    Q_DECLARE_TR_FUNCTIONS(Whitelist)
+
 public:
     /// Reads the whitelist file line by line and keeps all lines unchanged in memory, including comments.
     static std::expected<Whitelist, QString> load(const QString &path);

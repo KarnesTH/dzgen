@@ -11,19 +11,19 @@
 std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketPath, const QString &ignoredPrefix) {
     const QDir market(marketPath);
     if (!market.exists()) {
-        return std::unexpected(QString("Market folder %1 does not exist").arg(marketPath));
+        return std::unexpected(tr("Market folder %1 does not exist").arg(marketPath));
     }
 
     QSet<QString> classNames;
     QHash<QString, int> medianPrices;
-    for (const QString &fileName : market.entryList({"*.json"}, QDir::Files, QDir::Name)) {
+    for (const QString &fileName: market.entryList({"*.json"}, QDir::Files, QDir::Name)) {
         if (!ignoredPrefix.isEmpty() && fileName.startsWith(ignoredPrefix + "_", Qt::CaseInsensitive)) {
             continue;
         }
         const QString path = market.filePath(fileName);
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) {
-            return std::unexpected(QString("Cannot read %1: %2").arg(path, file.errorString()));
+            return std::unexpected(tr("Cannot read %1: %2").arg(path, file.errorString()));
         }
 
         QByteArray content = file.readAll();
@@ -34,14 +34,14 @@ std::expected<MarketCatalog, QString> MarketCatalog::load(const QString &marketP
         QJsonParseError error;
         const QJsonDocument document = QJsonDocument::fromJson(content, &error);
         if (error.error != QJsonParseError::NoError) {
-            return std::unexpected(QString("%1, offset %2: %3").arg(path).arg(error.offset).arg(error.errorString()));
+            return std::unexpected(tr("%1, offset %2: %3").arg(path).arg(error.offset).arg(error.errorString()));
         }
 
         QList<int> prices;
-        for (const QJsonValue &item : document.object().value("Items").toArray()) {
+        for (const QJsonValue &item: document.object().value("Items").toArray()) {
             const QJsonObject object = item.toObject();
             classNames.insert(object.value("ClassName").toString().toLower());
-            for (const QJsonValue &variant : object.value("Variants").toArray()) {
+            for (const QJsonValue &variant: object.value("Variants").toArray()) {
                 classNames.insert(variant.toString().toLower());
             }
             if (object.contains("MaxPriceThreshold")) {

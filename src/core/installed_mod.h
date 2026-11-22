@@ -1,11 +1,14 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QList>
 #include <QString>
 #include <QStringList>
 #include <expected>
 
 class InstalledMod {
+    Q_DECLARE_TR_FUNCTIONS(InstalledMod)
+
 public:
     /// Lists every mod folder in the root path: folders named only by ASCII digits (workshop ids) or starting with
     /// `@`, that contain an `addons` folder (any case). Reads name and type from mod.cpp and name and published id

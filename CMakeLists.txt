@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test LinguistTools)
 
 add_library(dzgen_core STATIC
         src/core/guid.h
@@ -98,6 +98,8 @@ add_executable(dzgen
 target_compile_definitions(dzgen PRIVATE DZGEN_VERSION="${PROJECT_VERSION}")
 target_link_libraries(dzgen PRIVATE dzgen_core Qt::Gui Qt::Widgets)
 
+qt_add_translations(TARGETS dzgen SOURCE_TARGETS dzgen dzgen_core TS_FILES translations/dzgen_de.ts translations/dzgen_en.ts)
+
 enable_testing()
 
 add_executable(test_guid tests/test_guid.cpp)
@@ -167,3 +169,8 @@ add_test(NAME test_launch_parameters COMMAND test_launch_parameters)
 add_executable(test_launch_script tests/test_launch_script.cpp)
 target_link_libraries(test_launch_script PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_launch_script COMMAND test_launch_script)
+
+add_executable(test_translations tests/test_translations.cpp)
+target_link_libraries(test_translations PRIVATE Qt::Core Qt::Test)
+target_compile_definitions(test_translations PRIVATE DZGEN_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
+add_test(NAME test_translations COMMAND test_translations)
