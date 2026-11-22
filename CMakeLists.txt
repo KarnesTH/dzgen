@@ -100,35 +100,23 @@ add_executable(dzgen
         src/gui/widgets/pattern_input.cpp
         src/cli/command_line.h
         src/cli/command_line.cpp
-        src/cli/kd/bar.cpp
-        src/cli/kd/bar.h
         src/cli/kd/choice_prompt.cpp
         src/cli/kd/choice_prompt.h
         src/cli/kd/confirm.cpp
         src/cli/kd/confirm.h
-        src/cli/kd/filter_select.cpp
-        src/cli/kd/filter_select.h
         src/cli/kd/help_formatter.cpp
         src/cli/kd/help_formatter.h
-        src/cli/kd/input.cpp
-        src/cli/kd/input.h
         src/cli/kd/logo.h
-        src/cli/kd/multi_progress.cpp
-        src/cli/kd/multi_progress.h
         src/cli/kd/multi_select.cpp
         src/cli/kd/multi_select.h
         src/cli/kd/output.cpp
         src/cli/kd/output.h
-        src/cli/kd/progress.cpp
-        src/cli/kd/progress.h
         src/cli/kd/prompt.cpp
         src/cli/kd/prompt.h
         src/cli/kd/select.cpp
         src/cli/kd/select.h
         src/cli/kd/spinner.cpp
         src/cli/kd/spinner.h
-        src/cli/kd/steps.cpp
-        src/cli/kd/steps.h
         src/cli/kd/style.cpp
         src/cli/kd/style.h
         src/cli/kd/table.cpp

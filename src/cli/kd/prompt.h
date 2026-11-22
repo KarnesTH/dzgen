@@ -39,7 +39,7 @@ protected:
     /// Muted hint line.
     static std::string hintLine(std::string_view hint);
 
-    /// Red `✖ message` line.
+    /// Red `✘ message` line.
     static std::string errorLine(std::string_view message);
 
     std::string question_;

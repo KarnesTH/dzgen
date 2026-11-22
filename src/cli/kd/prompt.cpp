@@ -39,7 +39,7 @@ void Prompt::draw(const std::vector<std::string>& lines) {
 
 void Prompt::succeed(std::string_view answer) {
     clear();
-    Terminal::write(Style::paint("✔", Theme::success) + " " + Style::paint(question_, Theme::text, true) + " " +
+    Terminal::write(Style::paint("✔", Theme::accent) + " " + Style::paint(question_, Theme::text, true) + " " +
                     Style::paint(answer, Theme::accent) + "\n");
     Terminal::showCursor();
 }
@@ -52,7 +52,7 @@ PromptError Prompt::abort() {
 }
 
 std::string Prompt::questionLine(std::string_view suffix) const {
-    std::string line = Style::paint("?", Theme::accent) + " " + Style::paint(question_, Theme::text, true);
+    std::string line = Style::paint("›", Theme::accent, true) + " " + Style::paint(question_, Theme::text, true);
     if (!suffix.empty()) {
         line += " " + Style::paint(suffix, Theme::muted);
     }
@@ -68,7 +68,7 @@ std::string Prompt::hintLine(std::string_view hint) {
 }
 
 std::string Prompt::errorLine(std::string_view message) {
-    return Style::paint("✖ " + std::string(message), Theme::error);
+    return Style::paint("✘ " + std::string(message), Theme::error);
 }
 
 void Prompt::clear() {

@@ -10,7 +10,8 @@ namespace kd::cli {
 
 namespace {
 
-constexpr std::size_t SectionWidth = 72;
+constexpr std::size_t SectionWidth = 64;
+constexpr std::size_t LabelWidth = 10;
 
 }
 
@@ -27,59 +28,81 @@ void Output::banner(std::span<const std::string_view> logo, std::string_view sub
 
 void Output::section(std::string_view title, std::string_view detail) {
     const std::size_t width = std::min(Terminal::width(), SectionWidth);
-    std::string head = Style::paint("━━", Theme::accent) + " " + Style::paint(title, Theme::text, true);
+    const std::size_t used = Text::width(title) + 4;
+    const std::size_t rest = width > used + 3 ? width - used : 3;
+    std::string line = Style::paint("━━ " + std::string(title) + " " + Text::repeat("━", rest), Theme::accent, true);
     if (!detail.empty()) {
-        head += " " + Style::paint("(" + std::string(detail) + ")", Theme::muted);
+        line += "  " + Style::paint(detail, Theme::muted);
     }
-    const std::size_t used = Text::width(head) + 1;
-    const std::size_t rest = width > used + 2 ? width - used : 2;
-    Terminal::write("\n" + head + " " + Style::paint(Text::repeat("━", rest), Theme::accent) + "\n");
+    Terminal::write("\n" + line + "\n\n");
 }
 
 void Output::success(std::string_view text, std::string_view detail) {
-    Terminal::write(status("✔", "[ok]", Theme::success, text, detail));
+    Terminal::write(status("✔", Theme::accent, text, detail));
 }
 
 void Output::error(std::string_view text, std::string_view detail) {
-    Terminal::writeError(status("✖", "[error]", Theme::error, text, detail));
+    Terminal::writeError("\n" + status("✘", Theme::error, text, detail));
 }
 
 void Output::warn(std::string_view text, std::string_view detail) {
-    Terminal::write(status("⚠", "[warn]", Theme::warning, text, detail));
+    std::string line = "    " + Style::paint(Text::pad("⚠", LabelWidth), Theme::warning) + Style::paint(text, Theme::text);
+    if (!detail.empty()) {
+        line += "  " + Style::paint(detail, Theme::muted);
+    }
+    Terminal::write(line + "\n");
 }
 
 void Output::info(std::string_view text, std::string_view detail) {
-    Terminal::write(status("ℹ", "[info]", Theme::accent, text, detail));
+    Terminal::write(status("ℹ", Theme::accent, text, detail));
 }
 
 void Output::note(std::string_view text, std::string_view detail) {
-    Terminal::write(status("●", "[note]", Theme::accent, text, detail));
+    std::string line = "  " + Style::paint(text, Theme::muted);
+    if (!detail.empty()) {
+        line += "  " + Style::paint(detail, Theme::muted);
+    }
+    Terminal::write(line + "\n");
 }
 
 void Output::muted(std::string_view text) {
-    Terminal::write(Style::paint("· " + std::string(text), Theme::muted) + "\n");
+    Terminal::write("  " + Style::paint(text, Theme::muted) + "\n");
+}
+
+void Output::item(std::string_view text, std::string_view detail) {
+    std::string line = "  " + Style::paint("•", Theme::accent) + " " + Style::paint(text, Theme::text);
+    if (!detail.empty()) {
+        line += "  " + Style::paint("(" + std::string(detail) + ")", Theme::muted);
+    }
+    Terminal::write(line + "\n");
+}
+
+void Output::detail(std::string_view label, std::string_view value) {
+    Terminal::write(detailLine(label, value, LabelWidth));
 }
 
 void Output::keyValue(std::span<const std::pair<std::string, std::string>> rows) {
-    std::size_t keyWidth = 0;
+    std::size_t width = LabelWidth;
     for (const auto& [key, value] : rows) {
-        keyWidth = std::max(keyWidth, Text::width(key));
+        width = std::max(width, Text::width(key) + 2);
     }
     std::string out;
     for (const auto& [key, value] : rows) {
-        out += Style::paint(Text::pad(key, keyWidth), Theme::muted) + "  " + Style::paint(value, Theme::text) + "\n";
+        out += detailLine(key, value, width);
     }
     Terminal::write(out);
 }
 
-std::string Output::status(std::string_view mark, std::string_view plain, const Rgb& color, std::string_view text,
-                           std::string_view detail) {
-    std::string line = Terminal::colors() ? Style::paint(mark, color) : std::string(plain);
-    line += " " + Style::paint(text, Theme::text);
+std::string Output::status(std::string_view mark, const Rgb& color, std::string_view text, std::string_view detail) {
+    std::string line = Style::paint(mark, color) + " " + Style::paint(text, Theme::text);
     if (!detail.empty()) {
-        line += " " + Style::paint(detail, Theme::muted);
+        line += "  " + Style::paint(detail, Theme::muted);
     }
     return line + "\n";
+}
+
+std::string Output::detailLine(std::string_view label, std::string_view value, std::size_t width) {
+    return "    " + Style::paint(Text::pad(label, width), Theme::muted) + Style::paint(value, Theme::text) + "\n";
 }
 
 }

@@ -11,36 +11,45 @@ namespace kd::cli {
 
 class Output {
 public:
-    /// Prints the logo lines in bold accent and the subtitle muted below.
+    /// Prints the logo lines in bold accent, the subtitle muted below and an empty line.
     static void banner(std::span<const std::string_view> logo, std::string_view subtitle = {});
 
-    /// Prints `━━ title (detail) ━━━…` across the terminal width (at most 72 columns).
+    /// Prints an empty line, `━━ title ━━━…` in bold accent filled to the terminal width (at most 64
+    /// columns) with the detail muted behind it, and another empty line.
     static void section(std::string_view title, std::string_view detail = {});
 
-    /// Prints `✔ text detail` with a green mark. Without colors: `[ok] text detail`.
+    /// Prints `✔ text  detail` with an accent mark and the detail muted.
     static void success(std::string_view text, std::string_view detail = {});
 
-    /// Prints `✖ text detail` with a red mark to stderr. Without colors: `[error] text detail`.
+    /// Prints an empty line and `✘ text  detail` with a red mark to stderr.
     static void error(std::string_view text, std::string_view detail = {});
 
-    /// Prints `⚠ text detail` with a yellow mark. Without colors: `[warn] text detail`.
+    /// Prints an indented line with a yellow `⚠` in the label column, then the text and the detail muted.
     static void warn(std::string_view text, std::string_view detail = {});
 
-    /// Prints `ℹ text detail` with an accent mark. Without colors: `[info] text detail`.
+    /// Prints `ℹ text  detail` with an accent mark and the detail muted.
     static void info(std::string_view text, std::string_view detail = {});
 
-    /// Prints `● text detail` with an accent dot. Without colors: `[note] text detail`.
+    /// Prints the text and the detail muted, indented by two.
     static void note(std::string_view text, std::string_view detail = {});
 
-    /// Prints `· text` muted.
+    /// Prints the text muted, indented by two.
     static void muted(std::string_view text);
 
-    /// Prints one `key value` line per row with the keys muted and padded to the longest key.
+    /// Prints `• text  (detail)` with an accent bullet and the detail muted, indented by two.
+    static void item(std::string_view text, std::string_view detail = {});
+
+    /// Prints a line indented by four with the label muted and padded to the label column.
+    static void detail(std::string_view label, std::string_view value);
+
+    /// Prints one detail line per row with the labels padded to the longest label plus two, at least to the
+    /// label column.
     static void keyValue(std::span<const std::pair<std::string, std::string>> rows);
 
 private:
-    static std::string status(std::string_view mark, std::string_view plain, const Rgb& color,
-                              std::string_view text, std::string_view detail);
+    static std::string status(std::string_view mark, const Rgb& color, std::string_view text, std::string_view detail);
+
+    static std::string detailLine(std::string_view label, std::string_view value, std::size_t width);
 };
 
 }
