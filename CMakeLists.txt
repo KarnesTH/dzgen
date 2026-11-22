@@ -38,6 +38,14 @@ add_library(dzgen_core STATIC
         src/core/expansion_market_writer.cpp
         src/core/trader_plan.h
         src/core/trader_plan.cpp
+        src/core/installed_mod.h
+        src/core/installed_mod.cpp
+        src/core/launch_parameters.h
+        src/core/launch_parameters.cpp
+        src/core/launch_script.h
+        src/core/launch_script.cpp
+        src/core/service_installer.h
+        src/core/service_installer.cpp
 )
 target_include_directories(dzgen_core PUBLIC src)
 target_link_libraries(dzgen_core PUBLIC Qt::Core)
@@ -147,3 +155,15 @@ add_test(NAME test_expansion_market_writer COMMAND test_expansion_market_writer)
 add_executable(test_trader_plan tests/test_trader_plan.cpp)
 target_link_libraries(test_trader_plan PRIVATE dzgen_core Qt::Test)
 add_test(NAME test_trader_plan COMMAND test_trader_plan)
+
+add_executable(test_installed_mod tests/test_installed_mod.cpp)
+target_link_libraries(test_installed_mod PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_installed_mod COMMAND test_installed_mod)
+
+add_executable(test_launch_parameters tests/test_launch_parameters.cpp)
+target_link_libraries(test_launch_parameters PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_launch_parameters COMMAND test_launch_parameters)
+
+add_executable(test_launch_script tests/test_launch_script.cpp)
+target_link_libraries(test_launch_script PRIVATE dzgen_core Qt::Test)
+add_test(NAME test_launch_script COMMAND test_launch_script)

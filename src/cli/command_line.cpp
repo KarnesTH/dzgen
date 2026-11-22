@@ -1,7 +1,9 @@
 #include "command_line.h"
 
+#include "cli/kd/confirm.h"
 #include "cli/kd/help_formatter.h"
 #include "cli/kd/logo.h"
+#include "cli/kd/multi_select.h"
 #include "cli/kd/output.h"
 #include "cli/kd/select.h"
 #include "cli/kd/spinner.h"
@@ -10,7 +12,9 @@
 #include "cli/kd/terminal.h"
 #include "core/day_night_cycle.h"
 #include "core/guid.h"
+#include "core/installed_mod.h"
 #include "core/server_directory.h"
+#include "core/service_installer.h"
 #include "core/whitelist.h"
 
 #include <QCoreApplication>
@@ -18,6 +22,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMap>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <utility>
@@ -65,7 +70,8 @@ int CommandLine::run(const QStringList &arguments) {
         help.usage("<command> [options]")
             .command("guid", "Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt")
             .command("dnc", "Calculates the time accelerations for a day and night duration")
-            .command("trader", "Generates Expansion market categories from the types of one source");
+            .command("trader", "Generates Expansion market categories from the types of one source")
+            .command("launch", "Builds the DayZ server launch line from the installed mods");
         addOptions(help, {helpOption, versionOption, colorOption});
         Output::banner(Logo::lines, "DayZ server generator");
         help.print();
@@ -81,6 +87,9 @@ int CommandLine::run(const QStringList &arguments) {
     }
     if (command == "trader") {
         return runTrader(arguments);
+    }
+    if (command == "launch") {
+        return runLaunch(arguments);
     }
     return fail(QString("Unknown command \"%1\", use --help").arg(command));
 }
@@ -176,6 +185,235 @@ int CommandLine::runDayNightCycle(const QStringList &arguments) {
     }
 
     Output::success("Saved to serverDZ.cfg", text(server->configPath()));
+    return 0;
+}
+
+int CommandLine::runLaunch(const QStringList &arguments) {
+    QCommandLineParser parser;
+    const QCommandLineOption portOption("port", "Game port, default 2302", "port");
+    const QCommandLineOption cpuCountOption("cpu-count", "Adds -cpuCount with the number of cores", "count");
+    const QCommandLineOption limitFpsOption("limit-fps", "Adds -limitFPS with the server frame limit (max 200)", "fps");
+    const QCommandLineOption platformOption("platform", "Executable for windows or linux instead of the current system",
+                                            "system");
+    const QCommandLineOption firstOption("first", "Loads mods matching the pattern right after the frameworks, repeatable",
+                                         "pattern");
+    const QCommandLineOption serverModOption("server-mod", "Loads mods matching the pattern with -serverMod, repeatable",
+                                             "pattern");
+    const QCommandLineOption clientModOption("client-mod", "Loads mods matching the pattern with -mod, repeatable", "pattern");
+    const QCommandLineOption excludeOption("exclude", "Leaves out mods matching the pattern (* and ?), repeatable", "pattern");
+    const QCommandLineOption includeOption("include", "Keeps mods matching the pattern even if excluded, repeatable",
+                                           "pattern");
+    const QCommandLineOption saveOption("save", "Saves the line as service or sh (Linux), bat or ps1 (Windows)", "format");
+    const QCommandLineOption nameOption("name", "Name of the systemd service, default dayz-server", "unit");
+    const QCommandLineOption overwriteOption("overwrite", "Replaces an existing service or start script");
+    const QCommandLineOption enableOption("enable", "Enables and starts the service without asking");
+    HelpFormatter help(std::string(Name) + " launch", version(), "Builds the DayZ server launch line from the installed mods");
+    help.usage("[options]   patterns match folder, mod name or workshop ID");
+    if (const auto stop = parse(parser, {portOption, cpuCountOption, limitFpsOption, platformOption, firstOption, serverModOption,
+                                         clientModOption, excludeOption, includeOption, saveOption, nameOption, overwriteOption,
+                                         enableOption},
+                                help, arguments)) {
+        return *stop;
+    }
+    if (parser.positionalArguments().size() > 1) {
+        help.print();
+        return 1;
+    }
+
+    LaunchOptions options;
+    options.platform = LaunchParameters::currentPlatform();
+    if (parser.isSet(platformOption)) {
+        const QString platform = parser.value(platformOption).toLower();
+        if (platform != "windows" && platform != "linux") {
+            return fail(QString("Unknown platform \"%1\", use windows or linux").arg(parser.value(platformOption)));
+        }
+        options.platform = platform == "windows" ? Platform::Windows : Platform::Linux;
+    }
+    std::optional<int> port;
+    if (!number(parser, portOption, 65535, port) || !number(parser, cpuCountOption, 512, options.cpuCount) ||
+        !number(parser, limitFpsOption, 200, options.limitFps)) {
+        return 1;
+    }
+    options.port = port.value_or(LaunchParameters::DefaultPort);
+    const QList<LaunchFormat> formats = LaunchScript::formats(options.platform);
+    std::optional<LaunchFormat> save;
+    if (parser.isSet(saveOption)) {
+        const QMap<QString, LaunchFormat> names{{"service", LaunchFormat::Service}, {"sh", LaunchFormat::Shell},
+                                                {"bat", LaunchFormat::Batch}, {"ps1", LaunchFormat::PowerShell}};
+        const QString value = parser.value(saveOption).toLower();
+        if (!names.contains(value) || !formats.contains(names.value(value))) {
+            return fail(QString("Unknown format \"%1\" for this platform, use %2")
+                            .arg(parser.value(saveOption), options.platform == Platform::Windows ? "bat or ps1" : "service or sh"));
+        }
+        save = names.value(value);
+    }
+    const QString unitName = parser.isSet(nameOption) ? parser.value(nameOption) : QString(LaunchScript::DefaultUnitName);
+    static const QRegularExpression unitPattern("^[A-Za-z0-9_.@-]+$");
+    if (!unitPattern.match(unitName).hasMatch()) {
+        return fail(QString("Invalid service name \"%1\", use letters, digits and _ . @ -").arg(unitName));
+    }
+    options.first = parser.values(firstOption);
+    options.serverMods = parser.values(serverModOption);
+    options.clientMods = parser.values(clientModOption);
+
+    const auto server = ServerDirectory::open(QDir::currentPath());
+    if (!server) {
+        return fail(server.error());
+    }
+    const auto installed = InstalledMod::scan(server->rootPath());
+    if (!installed) {
+        return fail(installed.error());
+    }
+    QList<InstalledMod> mods = LaunchParameters::order(
+        LaunchParameters::filter(*installed, parser.values(excludeOption), parser.values(includeOption)), options.first);
+
+    if (Terminal::interactive() && !mods.isEmpty()) {
+        std::vector<Choice> choices;
+        std::vector<std::size_t> all;
+        for (const InstalledMod &mod : mods) {
+            all.push_back(choices.size());
+            choices.push_back({text(mod.name()), text(mod.folder())});
+        }
+        const auto chosen = MultiSelect("Choose the mods to load", std::move(choices)).selected(all).run();
+        if (!chosen) {
+            return 1;
+        }
+        QList<InstalledMod> kept;
+        for (const std::size_t index : *chosen) {
+            kept.append(mods.at(static_cast<qsizetype>(index)));
+        }
+        mods = kept;
+    }
+
+    const QStringList launchArguments = LaunchParameters::arguments(*server, mods, options);
+    const QString line = LaunchParameters::commandLine(launchArguments, options.platform);
+    const LaunchScript script(*server, launchArguments);
+    const auto saveAs = [&](LaunchFormat format) {
+        return format == LaunchFormat::Service ? installService(script, unitName, parser.isSet(overwriteOption), parser.isSet(enableOption))
+                                               : writeScript(script, format, parser.isSet(overwriteOption));
+    };
+    if (!Terminal::interactive()) {
+        Terminal::write(text(line) + "\n");
+        return save ? saveAs(*save) : 0;
+    }
+
+    Output::section("Mods", text(QString::number(mods.size())));
+    if (mods.isEmpty()) {
+        Output::muted("No mods, the server starts vanilla");
+    } else {
+        Table table({"Pos", "Name", "Folder", "Type"}, {Align::Right});
+        int position = 0;
+        for (const InstalledMod &mod : mods) {
+            table.addRow({std::to_string(++position), text(mod.name()), text(mod.folder()),
+                          LaunchParameters::isServerMod(mod, options) ? "serverMod" : "mod"});
+        }
+        table.print();
+    }
+    Output::section("Launch line", options.platform == Platform::Windows ? "Windows" : "Linux");
+    Terminal::write(text(line) + "\n");
+
+    if (!save) {
+        std::vector<Choice> choices;
+        for (const LaunchFormat format : formats) {
+            const QString target = format == LaunchFormat::Service ? ServiceInstaller(unitName).unitPath() : "in the server folder";
+            choices.push_back({format == LaunchFormat::Service ? "systemd service" : text(LaunchScript::fileName(format)), text(target)});
+        }
+        choices.push_back({"Only show the line", {}});
+        Terminal::write("\n");
+        const auto chosen = Select("Save the launch line as", std::move(choices)).run();
+        if (!chosen) {
+            return 1;
+        }
+        if (*chosen >= static_cast<std::size_t>(formats.size())) {
+            return 0;
+        }
+        save = formats.at(static_cast<qsizetype>(*chosen));
+    }
+    return saveAs(*save);
+}
+
+int CommandLine::installService(const LaunchScript &script, const QString &name, bool overwrite, bool enable) {
+    const auto user = ServiceInstaller::serviceUser();
+    if (!user) {
+        return fail(user.error());
+    }
+    const QString executable = script.executablePath(LaunchFormat::Service);
+    if (!QFile::exists(executable)) {
+        Output::warn("DayZServer not found", text(executable));
+    }
+
+    const ServiceInstaller installer(name);
+    if (installer.exists() && !overwrite) {
+        if (!Terminal::interactive()) {
+            return fail("Already existing, nothing installed (use --overwrite): " + installer.unitPath());
+        }
+        const auto replace = Confirm(text("Replace " + installer.unitPath() + "?")).ask();
+        if (!replace || !*replace) {
+            Output::note("Nothing installed");
+            return replace ? 0 : 1;
+        }
+    }
+
+    if (ServiceInstaller::usesSudo()) {
+        Output::info("sudo asks for your password to install the service");
+    }
+    if (const auto installed = installer.install(script.content(LaunchFormat::Service, *user)); !installed) {
+        return fail(installed.error());
+    }
+    Output::success(text("Installed " + installer.unitPath()), text("runs as " + *user));
+
+    bool start = enable;
+    if (!start && Terminal::interactive()) {
+        const auto confirmed = Confirm("Enable and start the service now?", true).ask();
+        if (!confirmed) {
+            return 1;
+        }
+        start = *confirmed;
+    }
+    if (start) {
+        if (const auto enabled = installer.enable(); !enabled) {
+            return fail(enabled.error());
+        }
+        Output::success(text("Enabled and started " + name + ".service"));
+    } else {
+        Output::note(text("Start it with: sudo systemctl enable --now " + name));
+    }
+    Output::muted(text("Status: systemctl status " + name + "   Logs: journalctl -u " + name + " -f"));
+    return 0;
+}
+
+int CommandLine::writeScript(const LaunchScript &script, LaunchFormat format, bool overwrite) {
+    const QString name = LaunchScript::fileName(format);
+    bool replace = overwrite;
+    if (!replace && QFile::exists(QDir::current().filePath(name))) {
+        if (!Terminal::interactive()) {
+            return fail("Already existing, nothing written (use --overwrite): " + name);
+        }
+        const auto confirmed = Confirm(text("Replace " + name + "?")).ask();
+        if (!confirmed || !*confirmed) {
+            Output::note("Nothing written");
+            return confirmed ? 0 : 1;
+        }
+        replace = true;
+    }
+    const auto written = script.write(format, replace);
+    if (!written) {
+        return fail(written.error());
+    }
+    Output::success(text("Wrote " + name));
+    switch (format) {
+    case LaunchFormat::Shell:
+        Output::note("Start it with: ./start_server.sh");
+        break;
+    case LaunchFormat::Batch:
+        Output::note("Start it with a double click on start_server.bat");
+        break;
+    case LaunchFormat::PowerShell:
+        Output::note("Start it with: powershell -ExecutionPolicy Bypass -File start_server.ps1");
+        break;
+    case LaunchFormat::Service:
+        break;
+    }
     return 0;
 }
 
@@ -360,6 +598,21 @@ void CommandLine::printPlan(const TraderPlan &plan, const ExpansionMarketWriter 
                           .arg(groups)
                           .arg(estimated)
                           .arg(plan.excluded().size())));
+}
+
+bool CommandLine::number(const QCommandLineParser &parser, const QCommandLineOption &option, int maximum,
+                         std::optional<int> &target) {
+    if (!parser.isSet(option)) {
+        return true;
+    }
+    bool valid = false;
+    const int value = parser.value(option).toInt(&valid);
+    if (!valid || value < 1 || value > maximum) {
+        fail(QString("Invalid value \"%1\" for --%2, use 1 to %3").arg(parser.value(option), option.names().first()).arg(maximum));
+        return false;
+    }
+    target = value;
+    return true;
 }
 
 std::optional<int> CommandLine::parse(QCommandLineParser &parser, const QList<QCommandLineOption> &options, HelpFormatter &help,
