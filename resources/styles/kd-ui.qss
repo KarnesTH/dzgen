@@ -1237,6 +1237,13 @@ QPushButton[role="search"]:focus {
     border-color: #b210f2;
 }
 
+QPushButton[variant="primary"]:disabled,
+QToolButton[variant="primary"]:disabled {
+    background-color: #14111c;
+    color: #5e596e;
+    border-color: #251f33;
+}
+
 QFrame[role="settings"] {
     background-color: #14111c;
     border: 1px solid #251f33;
@@ -1412,6 +1419,10 @@ QStatusBar QLabel {
     background: transparent;
     color: #5e596e;
     padding: 0 6px;
+}
+
+QStatusBar QWidget#statusRow QLabel {
+    padding: 0;
 }
 
 QLabel[role="step"] {

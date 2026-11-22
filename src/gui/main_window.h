@@ -5,6 +5,7 @@
 #include "gui/pages/server_picker_page.h"
 
 #include <QButtonGroup>
+#include <QColor>
 #include <QLabel>
 #include <QMainWindow>
 #include <QStackedWidget>
@@ -32,6 +33,9 @@ private:
     /// first page.
     void setServer(const ServerDirectory &server);
 
+    /// Shows the icon in the color followed by the text as rich text in the status label, the icon as inline PNG.
+    void setStatus(const QString &icon, const QColor &color, const QString &text);
+
     /// Disables the sidebar and shows the server picker.
     void showPicker();
 
@@ -43,6 +47,7 @@ private:
     QButtonGroup *m_buttons;
     QList<std::function<void(const ServerDirectory &)> > m_serverCallbacks;
     QLabel *m_path;
-    QLabel *m_status;
+    QLabel *m_statusIcon;
+    QLabel *m_statusText;
     QLabel *m_details;
 };

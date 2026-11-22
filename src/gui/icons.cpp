@@ -1,6 +1,7 @@
 #include "icons.h"
 
 #include <QFile>
+#include <QLabel>
 #include <QPainter>
 #include <QPixmap>
 #include <QSvgRenderer>
@@ -24,4 +25,12 @@ QIcon Icons::get(const QString &name, const QColor &color) {
         icon.addPixmap(pixmap);
     }
     return icon;
+}
+
+QColor Icons::themeColor(const QString &role, const QString &variant) {
+    QLabel probe;
+    probe.setProperty("role", role);
+    probe.setProperty("variant", variant);
+    probe.ensurePolished();
+    return probe.palette().color(QPalette::WindowText);
 }

@@ -3,6 +3,7 @@
 #include "core/installed_mod.h"
 #include "core/trader_plan.h"
 #include "gui/icons.h"
+#include "gui/pages/day_night_page.h"
 #include "gui/pages/guid_page.h"
 #include "gui/pages/overview_page.h"
 
@@ -65,10 +66,20 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     centralLayout->addWidget(m_stack, 1);
     setCentralWidget(central);
 
-    m_status = new QLabel;
+    m_statusIcon = new QLabel;
+    m_statusText = new QLabel;
     m_details = new QLabel;
-    statusBar()->addWidget(m_status);
-    statusBar()->addWidget(m_details);
+    auto *statusRow = new QWidget;
+    statusRow->setObjectName("statusRow");
+    statusRow->setAttribute(Qt::WA_TranslucentBackground);
+    auto *statusLayout = new QHBoxLayout(statusRow);
+    statusLayout->setContentsMargins(0, 0, 0, 0);
+    statusLayout->setSpacing(0);
+    statusLayout->addWidget(m_statusIcon);
+    statusLayout->addWidget(m_statusText);
+    statusLayout->addSpacing(12);
+    statusLayout->addWidget(m_details);
+    statusBar()->addWidget(statusRow);
     statusBar()->addPermanentWidget(new QLabel("v" + QCoreApplication::applicationVersion()));
 
     auto *overview = new OverviewPage;
@@ -77,6 +88,15 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     connect(overview, &OverviewPage::pageRequested, this, &MainWindow::showPage);
     auto *guid = new GuidPage;
     addPage("id", tr("GUID && Whitelist"), guid, [guid](const ServerDirectory &server) { guid->setServer(server); });
+    auto *dayNight = new DayNightPage;
+    addPage("moon", tr("Day/Night cycle"), dayNight, [dayNight](const ServerDirectory &server) {
+        dayNight->setServer(server);
+    });
+    connect(dayNight, &DayNightPage::configChanged, this, [this, overview] {
+        if (m_server) {
+            overview->setServer(*m_server);
+        }
+    });
 
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);
@@ -128,8 +148,7 @@ void MainWindow::setServer(const ServerDirectory &server) {
                                  ? "Trader"
                                  : "TraderPlus");
     }
-    m_status->setText(QString::fromUtf8("● ") + tr("Server found"));
-    m_status->setProperty("variant", "success");
+    setStatus("point", Icons::themeColor("field-hint", "success"), tr("Server found"));
     m_details->setText(details.join("   "));
 
     for (const auto &callback: m_serverCallbacks) {
@@ -142,6 +161,11 @@ void MainWindow::setServer(const ServerDirectory &server) {
     }
 }
 
+void MainWindow::setStatus(const QString &icon, const QColor &color, const QString &text) {
+    m_statusIcon->setPixmap(Icons::get(icon, color).pixmap(24, 24));
+    m_statusText->setText(text);
+}
+
 void MainWindow::showPicker() {
     for (QAbstractButton *button: m_buttons->buttons()) {
         button->setEnabled(m_server.has_value());
@@ -150,7 +174,7 @@ void MainWindow::showPicker() {
     m_stack->setCurrentWidget(m_picker);
     if (!m_server) {
         m_path->setText(tr("No server selected"));
-        m_status->setText(tr("No server selected"));
+        setStatus("point", Icons::themeColor("field-hint"), tr("No server selected"));
         m_details->clear();
     }
 }
