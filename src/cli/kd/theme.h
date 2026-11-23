@@ -19,6 +19,7 @@ struct Theme {
     static constexpr Rgb success{0x6f, 0xd6, 0xa1};
     static constexpr Rgb warning{0xf0, 0xb1, 0x50};
     static constexpr Rgb error{0xff, 0x7a, 0x8a};
+    static constexpr Rgb info{0x3d, 0xae, 0xe9};
 };
 
 }

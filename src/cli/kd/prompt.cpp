@@ -39,7 +39,7 @@ void Prompt::draw(const std::vector<std::string>& lines) {
 
 void Prompt::succeed(std::string_view answer) {
     clear();
-    Terminal::write(Style::paint("✔", Theme::accent) + " " + Style::paint(question_, Theme::text, true) + " " +
+    Terminal::write(Style::mark(Mark::Success) + " " + Style::paint(question_, Theme::text, true) + " " +
                     Style::paint(answer, Theme::accent) + "\n");
     Terminal::showCursor();
 }
@@ -68,7 +68,7 @@ std::string Prompt::hintLine(std::string_view hint) {
 }
 
 std::string Prompt::errorLine(std::string_view message) {
-    return Style::paint("✘ " + std::string(message), Theme::error);
+    return Style::mark(Mark::Error) + " " + Style::paint(message, Theme::error);
 }
 
 void Prompt::clear() {

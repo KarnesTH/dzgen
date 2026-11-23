@@ -63,11 +63,7 @@ void Spinner::finish(bool ok, std::string_view text) {
     stop();
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count();
     std::string line = terminal_ ? "\r\033[2K" : "";
-    if (Terminal::colors()) {
-        line += ok ? Style::paint("✔", Theme::accent) : Style::paint("✘", Theme::error);
-    } else {
-        line += ok ? "✔" : "✘";
-    }
+    line += Style::mark(ok ? Mark::Success : Mark::Error);
     line += " " + Style::paint(text.empty() ? std::string_view(text_) : text, Theme::text) + " " +
             Style::paint("(" + Text::decimal(seconds) + " s)", Theme::muted) + "\n";
     Terminal::write(line);

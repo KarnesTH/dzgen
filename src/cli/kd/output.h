@@ -5,7 +5,7 @@
 #include <string_view>
 #include <utility>
 
-#include "theme.h"
+#include "style.h"
 
 namespace kd::cli {
 
@@ -18,17 +18,20 @@ public:
     /// columns) with the detail muted behind it, and another empty line.
     static void section(std::string_view title, std::string_view detail = {});
 
-    /// Prints `✔ text  detail` with an accent mark and the detail muted.
+    /// Prints the success mark, the text and the detail muted.
     static void success(std::string_view text, std::string_view detail = {});
 
-    /// Prints an empty line and `✘ text  detail` with a red mark to stderr.
+    /// Prints an empty line and the error mark, the text and the detail muted to stderr.
     static void error(std::string_view text, std::string_view detail = {});
 
-    /// Prints an indented line with a yellow `⚠` in the label column, then the text and the detail muted.
+    /// Prints the warning mark, the text and the detail muted.
     static void warn(std::string_view text, std::string_view detail = {});
 
-    /// Prints `ℹ text  detail` with an accent mark and the detail muted.
+    /// Prints the info mark, the text and the detail muted.
     static void info(std::string_view text, std::string_view detail = {});
+
+    /// Prints the text in info indented by two and an empty line.
+    static void value(std::string_view text);
 
     /// Prints the text and the detail muted, indented by two.
     static void note(std::string_view text, std::string_view detail = {});
@@ -47,7 +50,7 @@ public:
     static void keyValue(std::span<const std::pair<std::string, std::string>> rows);
 
 private:
-    static std::string status(std::string_view mark, const Rgb& color, std::string_view text, std::string_view detail);
+    static std::string status(Mark mark, std::string_view text, std::string_view detail);
 
     static std::string detailLine(std::string_view label, std::string_view value, std::size_t width);
 };

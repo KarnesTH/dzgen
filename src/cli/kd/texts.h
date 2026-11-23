@@ -39,6 +39,9 @@ struct Texts {
     /// Returns the German texts when LC_ALL, LC_MESSAGES or LANG starts with `de` (on Windows: the
     /// user interface language is German), otherwise the English texts.
     static const Texts& get();
+
+    /// Uses the German or English texts for every following get() instead of the detected locale.
+    static void setGerman(bool german);
 };
 
 }

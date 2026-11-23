@@ -38,23 +38,23 @@ void Output::section(std::string_view title, std::string_view detail) {
 }
 
 void Output::success(std::string_view text, std::string_view detail) {
-    Terminal::write(status("✔", Theme::accent, text, detail));
+    Terminal::write(status(Mark::Success, text, detail));
 }
 
 void Output::error(std::string_view text, std::string_view detail) {
-    Terminal::writeError("\n" + status("✘", Theme::error, text, detail));
+    Terminal::writeError("\n" + status(Mark::Error, text, detail));
 }
 
 void Output::warn(std::string_view text, std::string_view detail) {
-    std::string line = "    " + Style::paint(Text::pad("⚠", LabelWidth), Theme::warning) + Style::paint(text, Theme::text);
-    if (!detail.empty()) {
-        line += "  " + Style::paint(detail, Theme::muted);
-    }
-    Terminal::write(line + "\n");
+    Terminal::write(status(Mark::Warning, text, detail));
 }
 
 void Output::info(std::string_view text, std::string_view detail) {
-    Terminal::write(status("ℹ", Theme::accent, text, detail));
+    Terminal::write(status(Mark::Info, text, detail));
+}
+
+void Output::value(std::string_view text) {
+    Terminal::write("  " + Style::paint(text, Theme::info) + "\n\n");
 }
 
 void Output::note(std::string_view text, std::string_view detail) {
@@ -93,8 +93,8 @@ void Output::keyValue(std::span<const std::pair<std::string, std::string>> rows)
     Terminal::write(out);
 }
 
-std::string Output::status(std::string_view mark, const Rgb& color, std::string_view text, std::string_view detail) {
-    std::string line = Style::paint(mark, color) + " " + Style::paint(text, Theme::text);
+std::string Output::status(Mark mark, std::string_view text, std::string_view detail) {
+    std::string line = Style::mark(mark) + " " + Style::paint(text, Theme::text);
     if (!detail.empty()) {
         line += "  " + Style::paint(detail, Theme::muted);
     }

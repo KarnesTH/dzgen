@@ -148,7 +148,12 @@ int CommandLine::runGuid(const QStringList &arguments) {
     if (!guid) {
         return fail(guid.error());
     }
-    Terminal::write(text(*guid) + "\n");
+    if (Terminal::interactive()) {
+        Output::section("GUID");
+        Output::value(text(*guid));
+    } else {
+        Terminal::write(text(*guid) + "\n");
+    }
 
     const auto server = ServerDirectory::open(QDir::currentPath());
     if (!server) {
@@ -361,7 +366,7 @@ int CommandLine::runLaunch(const QStringList &arguments) {
         table.print();
     }
     Output::section(text(tr("Launch line")), options.platform == Platform::Windows ? "Windows" : "Linux");
-    Terminal::write(text(line) + "\n");
+    Output::value(text(line));
 
     if (!save) {
         std::vector<Choice> choices;
@@ -374,7 +379,6 @@ int CommandLine::runLaunch(const QStringList &arguments) {
             });
         }
         choices.push_back({text(tr("Only show the line")), {}});
-        Terminal::write("\n");
         const auto chosen = Select(text(tr("Save the launch line as")), std::move(choices)).run();
         if (!chosen) {
             return 1;

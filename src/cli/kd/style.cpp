@@ -29,4 +29,22 @@ std::string Style::inverse(std::string_view text) {
     return "\033[7m" + std::string(text) + "\033[0m";
 }
 
+std::string Style::mark(Mark mark) {
+    if (!Terminal::colors()) {
+        switch (mark) {
+        case Mark::Success: return "✓";
+        case Mark::Error: return "✗";
+        case Mark::Warning: return "!";
+        case Mark::Info: return "i";
+        }
+    }
+    switch (mark) {
+    case Mark::Success: return paint("▌", Theme::accent);
+    case Mark::Error: return paint("▌", Theme::error);
+    case Mark::Warning: return paint("▌", Theme::warning);
+    case Mark::Info: return paint("▌", Theme::info);
+    }
+    return {};
+}
+
 }

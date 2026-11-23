@@ -24,10 +24,10 @@ protected:
     /// Replaces the previously drawn lines with `lines`. Every line is cut to the terminal width.
     void draw(const std::vector<std::string>& lines);
 
-    /// Removes the drawn lines and prints `✔ question answer`, then shows the cursor.
+    /// Removes the drawn lines and prints the success mark, the question and the answer, then shows the cursor.
     void succeed(std::string_view answer);
 
-    /// Removes the drawn lines, prints `⚠ Abgebrochen`, shows the cursor and returns `Aborted`.
+    /// Removes the drawn lines, prints the warning `Abgebrochen`, shows the cursor and returns `Aborted`.
     PromptError abort();
 
     /// `? question` with the question bold and an optional muted suffix.
@@ -39,7 +39,7 @@ protected:
     /// Muted hint line.
     static std::string hintLine(std::string_view hint);
 
-    /// Red `✘ message` line.
+    /// Error mark and the message in red.
     static std::string errorLine(std::string_view message);
 
     std::string question_;

@@ -23,10 +23,10 @@ public:
     /// Replaces the text of the running line.
     void setText(std::string text);
 
-    /// Ends with `✔ text (seconds)`. An empty text keeps the spinner text.
+    /// Ends with the success mark and `text (seconds)`. An empty text keeps the spinner text.
     void succeed(std::string_view text = {});
 
-    /// Ends with `✘ text (seconds)`. An empty text keeps the spinner text.
+    /// Ends with the error mark and `text (seconds)`. An empty text keeps the spinner text.
     void fail(std::string_view text = {});
 
 private:

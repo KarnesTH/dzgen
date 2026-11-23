@@ -91,11 +91,19 @@ bool germanLocale() {
 #endif
 }
 
+const Texts* active = nullptr;
+
 }
 
 const Texts& Texts::get() {
-    static const Texts& texts = germanLocale() ? German : English;
-    return texts;
+    if (active == nullptr) {
+        active = germanLocale() ? &German : &English;
+    }
+    return *active;
+}
+
+void Texts::setGerman(bool german) {
+    active = german ? &German : &English;
 }
 
 }
