@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/economy_scaler.h"
 #include "core/expansion_market_writer.h"
 #include "core/launch_parameters.h"
 #include "core/launch_script.h"
@@ -55,6 +56,13 @@ private:
     /// one types source and prints it as a preview; without --dry-run writes it into the trade system of the server in
     /// the current folder. Without a source the sources are offered as a selection on a terminal and listed otherwise.
     int runTrader(const QStringList &arguments);
+
+    /// Scales the loot of the server in the current folder and its trader prices by the factor. Without a factor it is
+    /// selected on a terminal and the current one is printed otherwise. The preview is confirmed on a terminal.
+    int runEconomy(const QStringList &arguments);
+
+    /// Prints a table with the changed entries of every types source and the first changed items and prices.
+    static void printEconomy(const EconomyScaler &scaler);
 
     /// Prints the plan and writes the Expansion market files, then adds the categories to the matching traders.
     static int writeExpansion(const ServerDirectory &server, const TraderPlan &plan, bool dryRun, bool overwrite,

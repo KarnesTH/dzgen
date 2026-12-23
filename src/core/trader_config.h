@@ -48,6 +48,9 @@ public:
 
     QList<TraderModTrader> traders() const;
 
+    /// Returns the path of TraderConfig.txt followed by the paths of all linked files.
+    QStringList filePaths() const;
+
     /// Builds a catalog of all class names and the buy prices above 0 of every category, skipping categories whose
     /// name starts with the ignored prefix and a space. The prices of a category are stored under its own name and
     /// under every template category whose default Trader mod names match it.

@@ -4,6 +4,7 @@ set(TESTS
         test_categorizer
         test_day_night_cycle
         test_economy_core
+        test_economy_scaler
         test_expansion_market_writer
         test_guid
         test_installed_mod

@@ -53,6 +53,10 @@ namespace {
         return count == 1 ? CommandLine::tr("1 item") : CommandLine::tr("%1 items").arg(count);
     }
 
+    QString factorText(double factor) {
+        return QString::number(factor) + "x";
+    }
+
     std::string version() {
         return "v" + text(QCoreApplication::applicationVersion());
     }
@@ -97,6 +101,7 @@ int CommandLine::run(const QStringList &arguments) {
                              tr("Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt")))
                 .command("dnc", text(tr("Calculates the time accelerations for a day and night duration")))
                 .command("trader", text(tr("Generates trader categories from the types of one source")))
+                .command("eco", text(tr("Multiplies the loot of the whole server and adjusts the trader prices")))
                 .command("launch", text(tr("Builds the DayZ server launch line from the installed mods")));
         addOptions(help, {helpOption, versionOption, colorOption, languageHelpOption});
         Output::banner(Logo::lines, text(tr("DayZ server generator")));
@@ -113,6 +118,9 @@ int CommandLine::run(const QStringList &arguments) {
     }
     if (command == "trader") {
         return runTrader(arguments);
+    }
+    if (command == "eco") {
+        return runEconomy(arguments);
     }
     if (command == "launch") {
         return runLaunch(arguments);
@@ -604,6 +612,140 @@ int CommandLine::runTrader(const QStringList &arguments) {
             return writeTraderPlus(*server, *plan, traderValue, dryRun, overwrite, verbose);
     }
     return 1;
+}
+
+int CommandLine::runEconomy(const QStringList &arguments) {
+    QCommandLineParser parser;
+    const QCommandLineOption dryRunOption("dry-run", tr("Shows the preview without writing anything"));
+    HelpFormatter help(std::string(Name) + " eco", version(),
+                       text(tr("Multiplies the loot of the whole server and adjusts the trader prices")));
+    help.usage(text(tr("[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values")));
+    if (const auto stop = parse(parser, {dryRunOption}, help, arguments)) {
+        return *stop;
+    }
+    const QStringList positional = parser.positionalArguments();
+    if (positional.size() > 2) {
+        help.print();
+        return 1;
+    }
+
+    const auto server = ServerDirectory::open(QDir::currentPath());
+    if (!server) {
+        return fail(server.error());
+    }
+    const auto current = EconomyScaler::currentFactor(*server);
+    if (!current) {
+        return fail(current.error());
+    }
+
+    QString input = positional.value(1);
+    if (input.isEmpty()) {
+        if (!Terminal::interactive()) {
+            Terminal::write(text(factorText(*current)) + "\n");
+            return 0;
+        }
+        const QStringList factors{"0.5x", "1x", "2x", "3x", "5x", "10x"};
+        std::vector<Choice> choices;
+        for (const QString &factor: factors) {
+            choices.push_back({
+                text(factor),
+                factor == factorText(*current) ? text(tr("current")) : factor == "1x" ? text(tr("original")) : ""
+            });
+        }
+        const auto chosen = Select(text(tr("Choose the loot factor")), std::move(choices)).run();
+        if (!chosen) {
+            return 1;
+        }
+        input = factors.at(static_cast<qsizetype>(*chosen));
+    }
+    const auto factor = EconomyScaler::parseFactor(input);
+    if (!factor) {
+        return fail(factor.error());
+    }
+
+    const auto scaler = EconomyScaler::create(*server, *factor);
+    if (!scaler) {
+        return fail(scaler.error());
+    }
+    const bool changed = std::ranges::any_of(scaler->files(), [](const ScaledFile &file) {
+        return !file.changes.isEmpty();
+    });
+    if (!changed && *factor == *current) {
+        Output::info(text(tr("The economy is already at %1").arg(factorText(*factor))));
+        return 0;
+    }
+
+    printEconomy(*scaler);
+    if (parser.isSet(dryRunOption)) {
+        Output::note(text(tr("Dry run, nothing written")));
+        return 0;
+    }
+    if (Terminal::interactive()) {
+        const auto confirmed = Confirm(text(tr("Write %1 now?").arg(factorText(*factor)))).ask();
+        if (!confirmed || !*confirmed) {
+            Output::note(text(tr("Nothing written")));
+            return confirmed ? 0 : 1;
+        }
+    }
+    if (const auto written = scaler->write(); !written) {
+        return fail(written.error());
+    }
+    Output::success(text(tr("Economy set to %1").arg(factorText(*factor))));
+    if (*factor == 1.0) {
+        Output::note(text(tr("Original values restored, %1 deleted").arg(EconomyScaler::BackupFileName)));
+    } else {
+        Output::note(text(tr("Original values are in %1, dzgen eco 1x restores them").arg(
+            EconomyScaler::BackupFileName)));
+    }
+    Output::note(text(tr("Restart the server to load the new values")));
+    return 0;
+}
+
+void CommandLine::printEconomy(const EconomyScaler &scaler) {
+    QList<ScaledItem> loot;
+    QList<ScaledItem> prices;
+    qsizetype pricesTotal = 0;
+    Output::section(text(tr("Economy")),
+                    text(factorText(scaler.previousFactor()) + " → " + factorText(scaler.factor())));
+    Table sources({text(tr("Source")), text(tr("Types")), text(tr("Changed"))},
+                  {Align::Left, Align::Right, Align::Right});
+    for (const ScaledFile &file: scaler.files()) {
+        (file.prices ? prices : loot).append(file.changes);
+        if (file.prices) {
+            pricesTotal += file.total;
+            continue;
+        }
+        const QFileInfo info(file.path);
+        sources.addRow({
+            text(info.dir().dirName() + "/" + info.fileName()), text(QString::number(file.total)),
+            text(QString::number(file.changes.size()))
+        });
+    }
+    sources.addRow(
+        {text(tr("Trader prices")), text(QString::number(pricesTotal)), text(QString::number(prices.size()))});
+    sources.print();
+
+    const auto printExamples = [](const QString &title, const QString &first, const QString &second,
+                                  const QList<ScaledItem> &changes) {
+        if (changes.isEmpty()) {
+            return;
+        }
+        Output::section(text(title), text(tr("Examples")));
+        Table table({text(tr("Item")), text(first), text(second)}, {Align::Left, Align::Right, Align::Right});
+        for (const ScaledItem &item: changes.first(std::min<qsizetype>(ExampleCount, changes.size()))) {
+            std::vector<std::string> row{text(item.name)};
+            for (qsizetype index = 0; index < 2; ++index) {
+                row.push_back(index < item.before.size()
+                                  ? text(QString("%1 → %2").arg(item.before.at(index)).arg(item.after.at(index)))
+                                  : std::string());
+            }
+            table.addRow(std::move(row));
+        }
+        table.print();
+    };
+    printExamples(tr("Loot"), "Nominal", "Min", loot);
+    printExamples(tr("Prices"), tr("Buy"), tr("Sell"), prices);
+    Terminal::write("\n");
 }
 
 int CommandLine::writeExpansion(const ServerDirectory &server, const TraderPlan &plan, bool dryRun, bool overwrite,

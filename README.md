@@ -35,6 +35,7 @@ DayZ server directory, the one with `serverDZ.cfg`.
 | `dzgen guid <steamid>`    | BattlEye GUID of a SteamID64; `--add` and `--remove` change `whitelist.txt`         |
 | `dzgen dnc <day> <night>` | Time accelerations for a day and night duration; `--write` saves to `serverDZ.cfg`  |
 | `dzgen trader [source]`   | Trader categories with prices from the types of a source; `--dry-run` only previews |
+| `dzgen eco [factor]`      | Loot factor for the whole server, trader prices follow; `1x` restores the originals |
 | `dzgen launch`            | Launch line from the installed mods; `--save service\|sh\|bat\|ps1` writes it       |
 | `dzgen <command> --help`  | All options of a command                                                            |
 
@@ -42,11 +43,13 @@ DayZ server directory, the one with `serverDZ.cfg`.
 dzgen guid 76561190000000001 --add --comment "Player"
 dzgen dnc 2h 30min --write
 dzgen trader ce_mortys_weapons --dry-run
+dzgen eco 5x
 dzgen launch --save service
 ```
 
 - Trade systems: Expansion Market, Trader and TraderPlus, detected in `profiles/`
 - Prices follow the economy: the more often an item spawns, the cheaper it is
+- `dzgen eco` keeps all original values in one file, `dzgen_eco.bak` in the server directory; `1x` deletes it
 - Languages: English and German, `--lang en|de`
 
 ## Development

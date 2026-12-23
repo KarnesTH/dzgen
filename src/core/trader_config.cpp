@@ -55,6 +55,14 @@ QList<TraderModTrader> TraderConfig::traders() const {
     return m_traders;
 }
 
+QStringList TraderConfig::filePaths() const {
+    QStringList paths;
+    for (const File &file: m_files) {
+        paths.append(file.path);
+    }
+    return paths;
+}
+
 MarketCatalog TraderConfig::catalog(const QString &ignoredPrefix) const {
     QSet<QString> classNames;
     QHash<QString, QList<int> > prices;

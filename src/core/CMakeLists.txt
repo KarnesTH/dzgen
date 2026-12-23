@@ -2,6 +2,7 @@ add_library(dzgen_core STATIC
         categorizer.cpp
         day_night_cycle.cpp
         economy_core.cpp
+        economy_scaler.cpp
         expansion_market_writer.cpp
         guid.cpp
         installed_mod.cpp
