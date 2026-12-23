@@ -64,8 +64,7 @@
         </message>
         <message>
             <source>Generates the GUID of a SteamID64, adds it to or removes it from whitelist.txt</source>
-            <translation>Erzeugt die GUID einer SteamID64, trägt sie in whitelist.txt ein oder entfernt sie
-            </translation>
+            <translation>Erzeugt die GUID einer SteamID64, trägt sie in whitelist.txt ein oder entfernt sie</translation>
         </message>
         <message>
             <source>Calculates the time accelerations for a day and night duration</source>
@@ -136,8 +135,8 @@
             <translation>Schreibt die Werte in serverDZ.cfg des Servers im aktuellen Ordner</translation>
         </message>
         <message>
-            <source>&lt;day&gt; &lt;night&gt; [options] e.g. 2h 30min</source>
-            <translation>&lt;Tag&gt; &lt;Nacht&gt; [Optionen] z. B. 2h 30min</translation>
+            <source>&lt;day&gt; &lt;night&gt; [options]   e.g. 2h 30min</source>
+            <translation>&lt;Tag&gt; &lt;Nacht&gt; [Optionen]   z. B. 2h 30min</translation>
         </message>
         <message>
             <source>Saved to serverDZ.cfg</source>
@@ -224,8 +223,8 @@
             <translation>Aktiviert und startet den Dienst ohne Nachfrage</translation>
         </message>
         <message>
-            <source>[options] patterns match folder, mod name or workshop ID</source>
-            <translation>[Optionen] Muster passen auf Ordner, Modname oder Workshop-ID</translation>
+            <source>[options]   patterns match folder, mod name or workshop ID</source>
+            <translation>[Optionen]   Muster passen auf Ordner, Modname oder Workshop-ID</translation>
         </message>
         <message>
             <source>Unknown platform &quot;%1&quot;, use windows or linux</source>
@@ -328,8 +327,8 @@
             <translation>Starten mit: %1</translation>
         </message>
         <message>
-            <source>Status: %1 Logs: %2</source>
-            <translation>Status: %1 Logs: %2</translation>
+            <source>Status: %1   Logs: %2</source>
+            <translation>Status: %1   Logs: %2</translation>
         </message>
         <message>
             <source>Already existing, nothing written (use --overwrite): %1</source>
@@ -368,8 +367,8 @@
             <translation>Behält passende Einträge, auch wenn sie ausgeschlossen sind, mehrfach möglich</translation>
         </message>
         <message>
-            <source>[source] [options] without source: choose or list the sources</source>
-            <translation>[Quelle] [Optionen] ohne Quelle: Quellen wählen oder auflisten</translation>
+            <source>[source] [options]   without source: choose or list the sources</source>
+            <translation>[Quelle] [Optionen]   ohne Quelle: Quellen wählen oder auflisten</translation>
         </message>
         <message>
             <source>Available sources</source>
@@ -392,8 +391,8 @@
             <translation>%1 gelesen</translation>
         </message>
         <message>
-            <source>[factor] [options] e.g. 5x or 0.5x, 1x restores the original values</source>
-            <translation>[Faktor] [Optionen] z. B. 5x oder 0.5x, 1x stellt die Originalwerte wieder her</translation>
+            <source>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</source>
+            <translation>[Faktor] [Optionen]   z. B. 5x oder 0.5x, 1x stellt die Originalwerte wieder her</translation>
         </message>
         <message>
             <source>current</source>
@@ -751,8 +750,7 @@
         </message>
         <message>
             <source>serverDZ.cfg was updated, the new cycle applies after a server restart.</source>
-            <translation>Die serverDZ.cfg wurde aktualisiert, der neue Zyklus gilt nach einem Serverneustart.
-            </translation>
+            <translation>Die serverDZ.cfg wurde aktualisiert, der neue Zyklus gilt nach einem Serverneustart.</translation>
         </message>
         <message>
             <source>e.g. 2h 30min or 90min</source>
@@ -763,11 +761,8 @@
             <translation>Ein voller Zyklus dauert %1</translation>
         </message>
         <message>
-            <source>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.
-            </source>
-            <translation>Berechnet die Zeitbeschleunigungen der serverDZ.cfg daraus, wie lange ein Tag und eine Nacht
-                dauern sollen.
-            </translation>
+            <source>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.</source>
+            <translation>Berechnet die Zeitbeschleunigungen der serverDZ.cfg daraus, wie lange ein Tag und eine Nacht dauern sollen.</translation>
         </message>
     </context>
     <context>
@@ -1383,8 +1378,7 @@
         <name>ServiceInstaller</name>
         <message>
             <source>The server must not run as root, start dzgen as the user that owns the server</source>
-            <translation>Der Server darf nicht als root laufen, starte dzgen als der Benutzer, dem der Server gehört
-            </translation>
+            <translation>Der Server darf nicht als root laufen, starte dzgen als der Benutzer, dem der Server gehört</translation>
         </message>
         <message>
             <source>Cannot create a temporary file: %1</source>

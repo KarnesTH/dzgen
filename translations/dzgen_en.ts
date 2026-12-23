@@ -135,8 +135,8 @@
             <translation>Writes the values to serverDZ.cfg of the server in the current folder</translation>
         </message>
         <message>
-            <source>&lt;day&gt; &lt;night&gt; [options] e.g. 2h 30min</source>
-            <translation>&lt;day&gt; &lt;night&gt; [options] e.g. 2h 30min</translation>
+            <source>&lt;day&gt; &lt;night&gt; [options]   e.g. 2h 30min</source>
+            <translation>&lt;day&gt; &lt;night&gt; [options]   e.g. 2h 30min</translation>
         </message>
         <message>
             <source>Saved to serverDZ.cfg</source>
@@ -223,8 +223,8 @@
             <translation>Enables and starts the service without asking</translation>
         </message>
         <message>
-            <source>[options] patterns match folder, mod name or workshop ID</source>
-            <translation>[options] patterns match folder, mod name or workshop ID</translation>
+            <source>[options]   patterns match folder, mod name or workshop ID</source>
+            <translation>[options]   patterns match folder, mod name or workshop ID</translation>
         </message>
         <message>
             <source>Unknown platform &quot;%1&quot;, use windows or linux</source>
@@ -327,8 +327,8 @@
             <translation>Start it with: %1</translation>
         </message>
         <message>
-            <source>Status: %1 Logs: %2</source>
-            <translation>Status: %1 Logs: %2</translation>
+            <source>Status: %1   Logs: %2</source>
+            <translation>Status: %1   Logs: %2</translation>
         </message>
         <message>
             <source>Already existing, nothing written (use --overwrite): %1</source>
@@ -367,8 +367,8 @@
             <translation>Keeps entries matching the pattern even if excluded, repeatable</translation>
         </message>
         <message>
-            <source>[source] [options] without source: choose or list the sources</source>
-            <translation>[source] [options] without source: choose or list the sources</translation>
+            <source>[source] [options]   without source: choose or list the sources</source>
+            <translation>[source] [options]   without source: choose or list the sources</translation>
         </message>
         <message>
             <source>Available sources</source>
@@ -391,8 +391,8 @@
             <translation>Read %1</translation>
         </message>
         <message>
-            <source>[factor] [options] e.g. 5x or 0.5x, 1x restores the original values</source>
-            <translation>[factor] [options] e.g. 5x or 0.5x, 1x restores the original values</translation>
+            <source>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</source>
+            <translation>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</translation>
         </message>
         <message>
             <source>current</source>
@@ -761,11 +761,8 @@
             <translation>One full cycle lasts %1</translation>
         </message>
         <message>
-            <source>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.
-            </source>
-            <translation>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should
-                last.
-            </translation>
+            <source>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.</source>
+            <translation>Calculates the time accelerations of serverDZ.cfg from how long a day and a night should last.</translation>
         </message>
     </context>
     <context>
