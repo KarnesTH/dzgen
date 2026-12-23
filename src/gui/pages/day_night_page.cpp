@@ -81,6 +81,7 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_table->verticalHeader()->hide();
+    m_table->setShowGrid(false);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionMode(QAbstractItemView::NoSelection);
     const QStringList keys{"serverTimeAcceleration", "serverNightTimeAcceleration"};

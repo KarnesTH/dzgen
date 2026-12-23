@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <span>
 #include <string>
 #include <string_view>
@@ -11,8 +12,9 @@ namespace kd::cli {
 
 class Output {
 public:
-    /// Prints the logo lines in bold accent, the subtitle muted below and an empty line.
-    static void banner(std::span<const std::string_view> logo, std::string_view subtitle = {});
+    /// Prints every logo line bold as `{head, separator, tail}` in text, muted and accent, the
+    /// subtitle muted below and an empty line.
+    static void banner(std::span<const std::array<std::string_view, 3>> logo, std::string_view subtitle = {});
 
     /// Prints an empty line, `━━ title ━━━…` in bold accent filled to the terminal width (at most 64
     /// columns) with the detail muted behind it, and another empty line.

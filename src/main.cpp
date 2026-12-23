@@ -27,10 +27,13 @@ int main(int argc, char *argv[]) {
         QApplication::installTranslator(&translator);
     }
 
-    QFile style(":/styles/kd-ui.qss");
-    if (style.open(QIODevice::ReadOnly)) {
-        app.setStyleSheet(QString::fromUtf8(style.readAll()));
+    QString styles;
+    for (const QString &path: {":/styles/kd-ui.qss", ":/styles/dzgen.qss"}) {
+        if (QFile style(path); style.open(QIODevice::ReadOnly)) {
+            styles += QString::fromUtf8(style.readAll());
+        }
     }
+    app.setStyleSheet(styles);
 
     MainWindow window;
     window.show();

@@ -15,10 +15,16 @@ constexpr std::size_t LabelWidth = 10;
 
 }
 
-void Output::banner(std::span<const std::string_view> logo, std::string_view subtitle) {
+void Output::banner(std::span<const std::array<std::string_view, 3>> logo, std::string_view subtitle) {
+    constexpr std::array<Rgb, 3> colors{Theme::text, Theme::muted, Theme::accent};
     std::string out;
-    for (const auto line : logo) {
-        out += Style::paint(line, Theme::accent, true) + "\n";
+    for (const auto& parts : logo) {
+        for (std::size_t i = 0; i < parts.size(); ++i) {
+            if (!parts[i].empty()) {
+                out += Style::paint(parts[i], colors[i], true);
+            }
+        }
+        out += "\n";
     }
     if (!subtitle.empty()) {
         out += Style::paint(subtitle, Theme::muted) + "\n";

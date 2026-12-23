@@ -1,0 +1,155 @@
+QLabel[role="eyebrow"] {
+    color: #a09ab0;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+QPushButton[variant="primary"]:disabled,
+QToolButton[variant="primary"]:disabled {
+    background-color: #14111c;
+    color: #a09ab0;
+    border-color: #251f33;
+}
+
+QFrame[role="divider"] {
+    background-color: #251f33;
+    border: none;
+}
+
+QFrame[role="card-footer"] {
+    background: transparent;
+    border: none;
+    border-top: 1px solid #251f33;
+}
+
+QStatusBar QWidget#statusRow QLabel {
+    padding: 0;
+}
+
+QLabel[role="strong"] {
+    color: #f0ecf5;
+    font-weight: 600;
+}
+
+QLabel[role="count"] {
+    color: #a09ab0;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 12px;
+}
+
+QLabel[role="muted"][variant="warning"],
+QLabel[role="field-hint"][variant="warning"] {
+    color: #f0b150;
+}
+
+QLabel[role="badge"][scale="sm"] {
+    padding: 1px 6px;
+    font-size: 11px;
+}
+
+QLineEdit[role="mono"] {
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 13px;
+}
+
+QLineEdit[scale="sm"],
+QComboBox[scale="sm"] {
+    min-height: 28px;
+    border-radius: 15px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+QListWidget[flush="true"],
+QTableWidget[flush="true"] {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+QListWidget[flush="true"] {
+    padding: 8px;
+}
+
+QListWidget[flush="true"]::item {
+    padding: 0 12px;
+}
+
+QTableWidget[flush="true"]::item {
+    padding: 0;
+    border-bottom: 1px solid #251f33;
+}
+
+QLabel[role="faint"] {
+    color: #a09ab0;
+    font-size: 12px;
+}
+
+QFrame[role="code-block"] {
+    background-color: #0c0a11;
+    border: 1px solid #251f33;
+    border-radius: 20px;
+}
+
+QFrame[role="code-block"] QLabel[role="code-header"] {
+    background: transparent;
+    color: #a09ab0;
+    font-family: "Geist Mono", "Noto Sans Mono", monospace;
+    font-size: 11px;
+}
+
+QFrame[role="code-block"] QTextEdit[role="code"] {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+QTableView::indicator {
+    width: 18px;
+    height: 18px;
+    background-color: #0c0a11;
+    border: 1px solid #a09ab0;
+    border-radius: 6px;
+}
+
+QTableView::indicator:hover {
+    border-color: #a09ab0;
+}
+
+QTableView::indicator:checked {
+    background-color: #b210f2;
+    border-color: #b210f2;
+}
+
+QCheckBox::indicator:checked,
+QTableView::indicator:checked {
+    image: url(:/styles/check.svg);
+}
+
+Toggle {
+    color: #c5bfd4;
+    qproperty-trackColor: #1c1827;
+    qproperty-trackCheckedColor: #b210f2;
+    qproperty-borderColor: #69627a;
+    qproperty-borderCheckedColor: #b210f2;
+    qproperty-knobColor: #a09ab0;
+    qproperty-knobCheckedColor: #ffffff;
+    qproperty-focusColor: #c84cff;
+    qproperty-disabledColor: #14111c;
+}
+
+Toggle[variant="success"] {
+    qproperty-trackCheckedColor: #6fd6a1;
+    qproperty-borderCheckedColor: #6fd6a1;
+    qproperty-knobCheckedColor: #0c0a11;
+}
+
+QTableWidget[hover="none"]::item:hover {
+    background-color: transparent;
+    color: #c5bfd4;
+}
+
+QHeaderView::section {
+    background-color: transparent;
+}

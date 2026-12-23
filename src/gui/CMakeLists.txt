@@ -1,0 +1,23 @@
+target_sources(dzgen PRIVATE
+        app_settings.cpp
+        dialogs/service_dialog.cpp
+        icons.cpp
+        main_window.cpp
+        pages/day_night_page.cpp
+        pages/guid_page.cpp
+        pages/launch_page.cpp
+        pages/overview_page.cpp
+        pages/server_picker_page.cpp
+        pages/settings_page.cpp
+        pages/trader_page.cpp
+        widgets/alert.cpp
+        widgets/card.cpp
+        widgets/code_block.cpp
+        widgets/divider.cpp
+        widgets/field.cpp
+        widgets/info_box.cpp
+        widgets/page_header.cpp
+        widgets/pattern_input.cpp
+        widgets/reorder_table.cpp
+        widgets/toggle.cpp
+)

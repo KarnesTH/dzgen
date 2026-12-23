@@ -12,12 +12,13 @@ class Toggle : public QAbstractButton {
     Q_PROPERTY(QColor borderCheckedColor MEMBER m_borderCheckedColor DESIGNABLE true)
     Q_PROPERTY(QColor knobColor MEMBER m_knobColor DESIGNABLE true)
     Q_PROPERTY(QColor knobCheckedColor MEMBER m_knobCheckedColor DESIGNABLE true)
+    Q_PROPERTY(QColor focusColor MEMBER m_focusColor DESIGNABLE true)
     Q_PROPERTY(QColor disabledColor MEMBER m_disabledColor DESIGNABLE true)
 
 public:
-    static constexpr int TrackWidth = 36;
-    static constexpr int TrackHeight = 20;
-    static constexpr int KnobMargin = 3;
+    static constexpr int TrackWidth = 40;
+    static constexpr int TrackHeight = 24;
+    static constexpr int KnobMargin = 4;
     static constexpr int TextSpacing = 10;
 
     /// Creates a checkable switch; the optional text is drawn right of the track and toggles it as well. All colors
@@ -30,7 +31,7 @@ public:
     QSize minimumSizeHint() const override;
 
 protected:
-    /// Draws the rounded track, the round knob at the animated position and the text in the palette text color.
+    /// Draws the rounded track with the focus color as border on keyboard focus, the round knob at the animated position and the text in the palette text color.
     void paintEvent(QPaintEvent *event) override;
 
     /// Moves the knob to the new state without animation, used when the state is set from code.
@@ -46,6 +47,7 @@ private:
     QColor m_borderCheckedColor;
     QColor m_knobColor;
     QColor m_knobCheckedColor;
+    QColor m_focusColor;
     QColor m_disabledColor;
     QVariantAnimation m_animation;
     double m_position = 0.0;

@@ -33,8 +33,10 @@ void Toggle::paintEvent(QPaintEvent *) {
     const bool enabled = isEnabled();
     const bool checked = isChecked();
 
-    const QRectF track(0.5, (height() - TrackHeight) / 2.0 + 0.5, TrackWidth - 1, TrackHeight - 1);
-    painter.setPen(enabled && checked ? m_borderCheckedColor : m_borderColor);
+    const QRectF track(1, (height() - TrackHeight) / 2.0 + 1, TrackWidth - 2, TrackHeight - 2);
+    painter.setPen(hasFocus()
+                       ? QPen(m_focusColor, 2)
+                       : QPen(enabled && checked ? m_borderCheckedColor : m_borderColor));
     painter.setBrush(!enabled ? m_disabledColor : checked ? m_trackCheckedColor : m_trackColor);
     painter.drawRoundedRect(track, track.height() / 2, track.height() / 2);
 
