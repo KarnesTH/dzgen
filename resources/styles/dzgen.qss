@@ -137,6 +137,13 @@ QHeaderView QCheckBox::indicator {
     border-radius: 6px;
 }
 
+QPushButton[square="true"] {
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    padding: 0;
+}
+
 QFrame[role="toast"] QPushButton {
     min-width: 0;
     min-height: 0;

@@ -1626,6 +1626,18 @@
             <source>Restart required</source>
             <translation>Restart required</translation>
         </message>
+        <message>
+            <source>Choose folder</source>
+            <translation>Choose folder</translation>
+        </message>
+        <message>
+            <source>Choose default server folder</source>
+            <translation>Choose default server folder</translation>
+        </message>
+        <message>
+            <source>No DayZ server folder</source>
+            <translation>No DayZ server folder</translation>
+        </message>
     </context>
     <context>
         <name>Toast</name>

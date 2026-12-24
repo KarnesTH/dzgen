@@ -1,13 +1,17 @@
 #include "settings_page.h"
 
+#include "core/server_directory.h"
+#include "gui/icons.h"
 #include "gui/widgets/card.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
 #include "gui/widgets/toast.h"
 
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QPushButton>
 #include <QVBoxLayout>
 
 SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
@@ -34,7 +38,7 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
 
     m_defaultServer = new QLineEdit(m_settings.defaultServer());
     m_defaultServer->setProperty("role", "mono");
-    addRow(grid, tr("Default server folder"), tr("Opened on start"), m_defaultServer);
+    addRow(grid, tr("Default server folder"), tr("Opened on start"), folderField());
 
     m_overwrite = new Toggle;
     m_overwrite->setChecked(m_settings.overwriteByDefault());
@@ -57,6 +61,39 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
     });
     connect(m_overwrite, &Toggle::toggled, this, [this](bool checked) { m_settings.setOverwriteByDefault(checked); });
     connect(m_backups, &Toggle::toggled, this, [this](bool checked) { m_settings.setBackups(checked); });
+}
+
+QWidget *SettingsPage::folderField() {
+    auto *field = new QWidget;
+    field->setAttribute(Qt::WA_TranslucentBackground);
+    auto *layout = new QHBoxLayout(field);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(8);
+    auto *choose = new QPushButton;
+    choose->setProperty("square", true);
+    choose->setToolTip(tr("Choose folder"));
+    choose->setAccessibleName(tr("Choose default server folder"));
+    choose->ensurePolished();
+    choose->setIcon(Icons::get("folder", choose->palette().color(QPalette::ButtonText)));
+    layout->addWidget(m_defaultServer, 1);
+    layout->addWidget(choose);
+    connect(choose, &QPushButton::clicked, this, &SettingsPage::chooseDefaultServer);
+    return field;
+}
+
+void SettingsPage::chooseDefaultServer() {
+    const QString path = QFileDialog::getExistingDirectory(this, tr("Choose default server folder"),
+                                                           m_defaultServer->text());
+    if (path.isEmpty()) {
+        return;
+    }
+    if (const auto server = ServerDirectory::open(path); !server) {
+        Toast::notify(this, "error", tr("No DayZ server folder"), server.error());
+        return;
+    }
+    Toast::dismiss(this);
+    m_defaultServer->setText(path);
+    m_settings.setDefaultServer(path);
 }
 
 void SettingsPage::addRow(QGridLayout *grid, const QString &label, const QString &description, QWidget *control) {
