@@ -1,6 +1,7 @@
 #include "server_picker_page.h"
 
 #include "gui/icons.h"
+#include "gui/widgets/toast.h"
 
 #include <QDir>
 #include <QFileDialog>
@@ -40,9 +41,6 @@ ServerPickerPage::ServerPickerPage(AppSettings &settings, QWidget *parent) : QWi
     intro->addSpacing(8);
     intro->addWidget(choose, 0, Qt::AlignHCenter);
 
-    m_error = new Alert("error");
-    m_error->hide();
-
     m_recentBox = new QWidget;
     m_recentBox->setAttribute(Qt::WA_TranslucentBackground);
     auto *recentLayout = new QVBoxLayout(m_recentBox);
@@ -57,7 +55,6 @@ ServerPickerPage::ServerPickerPage(AppSettings &settings, QWidget *parent) : QWi
     recentLayout->addWidget(m_recent);
 
     layout->addLayout(intro);
-    layout->addWidget(m_error);
     layout->addWidget(m_recentBox);
     outer->addStretch(1);
     outer->addWidget(column, 0, Qt::AlignHCenter);
@@ -128,11 +125,9 @@ void ServerPickerPage::refresh() {
 void ServerPickerPage::open(const QString &path) {
     const auto server = ServerDirectory::open(path);
     if (!server) {
-        m_error->setMessage(tr("No DayZ server folder."), server.error());
-        m_error->show();
+        Toast::notify(this, "error", tr("No DayZ server folder"), server.error());
         return;
     }
-    m_error->hide();
     m_settings.addRecentServer(path);
     refresh();
     emit serverOpened(*server);

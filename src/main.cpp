@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QFile>
+#include <QLocale>
 #include <QTranslator>
 
 int main(int argc, char *argv[]) {
@@ -26,6 +27,8 @@ int main(int argc, char *argv[]) {
     if (translator.load(german ? "dzgen_de" : "dzgen_en", ":/i18n")) {
         QApplication::installTranslator(&translator);
     }
+
+    QLocale::setDefault(german ? QLocale::German : QLocale::English);
 
     QString styles;
     for (const QString &path: {":/styles/kd-ui.qss", ":/styles/dzgen.qss"}) {

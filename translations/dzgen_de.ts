@@ -391,6 +391,14 @@
             <translation>%1 gelesen</translation>
         </message>
         <message>
+            <source>Leaves out types sources matching the pattern (* and ?), repeatable</source>
+            <translation>Lässt Types-Quellen weg, auf die das Muster passt (* und ?), wiederholbar</translation>
+        </message>
+        <message>
+            <source>Only these types sources, or keeps them even if excluded, repeatable</source>
+            <translation>Nur diese Types-Quellen, oder behält sie trotz Ausschluss, wiederholbar</translation>
+        </message>
+        <message>
             <source>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</source>
             <translation>[Faktor] [Optionen]   z. B. 5x oder 0.5x, 1x stellt die Originalwerte wieder her</translation>
         </message>
@@ -405,10 +413,6 @@
         <message>
             <source>Choose the loot factor</source>
             <translation>Loot-Faktor wählen</translation>
-        </message>
-        <message>
-            <source>The economy is already at %1</source>
-            <translation>Die Economy steht schon auf %1</translation>
         </message>
         <message>
             <source>Write %1 now?</source>
@@ -619,6 +623,18 @@
             <translation>Lese Types und %1 von %2</translation>
         </message>
         <message>
+            <source>Already at %1</source>
+            <translation>Steht schon auf %1</translation>
+        </message>
+        <message>
+            <source>%1 set to %2</source>
+            <translation>%1 auf %2 gesetzt</translation>
+        </message>
+        <message>
+            <source>Factor</source>
+            <translation>Faktor</translation>
+        </message>
+        <message>
             <source>No &lt;Trader&gt; found in %1</source>
             <translation>Kein &lt;Trader&gt; in %1 gefunden</translation>
         </message>
@@ -741,12 +757,12 @@
             <translation>Nacht %1</translation>
         </message>
         <message>
-            <source>Saved.</source>
-            <translation>Gespeichert.</translation>
+            <source>Saved</source>
+            <translation>Gespeichert</translation>
         </message>
         <message>
-            <source>Not saved.</source>
-            <translation>Nicht gespeichert.</translation>
+            <source>Not saved</source>
+            <translation>Nicht gespeichert</translation>
         </message>
         <message>
             <source>serverDZ.cfg was updated, the new cycle applies after a server restart.</source>
@@ -781,10 +797,153 @@
         </message>
     </context>
     <context>
+        <name>EconomyPage</name>
+        <message>
+            <source>Economy</source>
+            <translation>Economy</translation>
+        </message>
+        <message>
+            <source>Multiplies the loot of the whole server. The trader prices follow automatically.</source>
+            <translation>Multipliziert den Loot des ganzen Servers. Die Trader-Preise gehen automatisch mit.</translation>
+        </message>
+        <message>
+            <source>Loot factor</source>
+            <translation>Loot-Faktor</translation>
+        </message>
+        <message>
+            <source>e.g. 1.5x</source>
+            <translation>z. B. 1.5x</translation>
+        </message>
+        <message>
+            <source>Own factor</source>
+            <translation>Eigener Faktor</translation>
+        </message>
+        <message>
+            <source>Factor</source>
+            <translation>Faktor</translation>
+        </message>
+        <message>
+            <source>Adjust selection</source>
+            <translation>Auswahl anpassen</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Quelle</translation>
+        </message>
+        <message>
+            <source>Prefix</source>
+            <translation>Präfix</translation>
+        </message>
+        <message>
+            <source>Types</source>
+            <translation>Types</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>Alle Quellen</translation>
+        </message>
+        <message>
+            <source>Economy not read</source>
+            <translation>Economy nicht gelesen</translation>
+        </message>
+        <message>
+            <source>Active: %1</source>
+            <translation>Aktiv: %1</translation>
+        </message>
+        <message>
+            <source>Complete economy</source>
+            <translation>Komplette Economy</translation>
+        </message>
+        <message>
+            <source>%1 of %2 sources</source>
+            <translation>%1 von %2 Quellen</translation>
+        </message>
+        <message>
+            <source>Applies to: %1</source>
+            <translation>Gilt für: %1</translation>
+        </message>
+        <message>
+            <source>%1 types and their prices</source>
+            <translation>%1 Types und ihre Preise</translation>
+        </message>
+        <message>
+            <source>Set economy</source>
+            <translation>Economy setzen</translation>
+        </message>
+        <message>
+            <source>Apply %1 again</source>
+            <translation>%1 erneut anwenden</translation>
+        </message>
+        <message>
+            <source>%1 is active</source>
+            <translation>%1 ist aktiv</translation>
+        </message>
+        <message>
+            <source>Restore original</source>
+            <translation>Original wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Set economy to %1</source>
+            <translation>Economy auf %1 setzen</translation>
+        </message>
+        <message>
+            <source>Set 1 source to %1</source>
+            <translation>1 Quelle auf %1 setzen</translation>
+        </message>
+        <message>
+            <source>Set %1 sources to %2</source>
+            <translation>%1 Quellen auf %2 setzen</translation>
+        </message>
+        <message>
+            <source>Allowed are %1 to %2</source>
+            <translation>Erlaubt sind %1 bis %2</translation>
+        </message>
+        <message>
+            <source>Not written</source>
+            <translation>Nicht geschrieben</translation>
+        </message>
+        <message>
+            <source>Original values restored</source>
+            <translation>Originalwerte wiederhergestellt</translation>
+        </message>
+        <message>
+            <source>%1 is deleted. Restart the server to load them.</source>
+            <translation>%1 ist gelöscht. Server neu starten, damit er sie lädt.</translation>
+        </message>
+        <message>
+            <source>Economy set to %1</source>
+            <translation>Economy auf %1 gesetzt</translation>
+        </message>
+        <message>
+            <source>1 source set to %1</source>
+            <translation>1 Quelle auf %1 gesetzt</translation>
+        </message>
+        <message>
+            <source>%1 sources set to %2</source>
+            <translation>%1 Quellen auf %2 gesetzt</translation>
+        </message>
+        <message>
+            <source>The original values are in %1. Restart the server to load the new ones.</source>
+            <translation>Originalwerte liegen in %1. Server neu starten, damit er die neuen lädt.</translation>
+        </message>
+    </context>
+    <context>
         <name>EconomyScaler</name>
         <message>
             <source>Invalid factor &quot;%1&quot;, use %2x to %3x</source>
             <translation>Ungültiger Faktor &quot;%1&quot;, erlaubt sind %2x bis %3x</translation>
+        </message>
+        <message>
+            <source>No source matches &quot;%1&quot;, available: %2</source>
+            <translation>Keine Quelle passt auf &quot;%1&quot;, vorhanden: %2</translation>
+        </message>
+        <message>
+            <source>Every source is excluded</source>
+            <translation>Alle Quellen sind ausgeschlossen</translation>
+        </message>
+        <message>
+            <source>%1 to %2</source>
+            <translation>%1 bis %2</translation>
         </message>
         <message>
             <source>Cannot delete %1</source>
@@ -1042,8 +1201,20 @@
             <translation>Linux, erkannt an DayZServer</translation>
         </message>
         <message>
-            <source>No mods read.</source>
-            <translation>Keine Mods gelesen.</translation>
+            <source>No mods read</source>
+            <translation>Keine Mods gelesen</translation>
+        </message>
+        <message>
+            <source>Not saved</source>
+            <translation>Nicht gespeichert</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>%1 gespeichert</translation>
+        </message>
+        <message>
+            <source>Service installed</source>
+            <translation>Dienst installiert</translation>
         </message>
         <message>
             <source>Load %1</source>
@@ -1060,18 +1231,6 @@
         <message>
             <source>1 to 200</source>
             <translation>1 bis 200</translation>
-        </message>
-        <message>
-            <source>Not saved.</source>
-            <translation>Nicht gespeichert.</translation>
-        </message>
-        <message>
-            <source>%1 saved.</source>
-            <translation>%1 gespeichert.</translation>
-        </message>
-        <message>
-            <source>Service installed.</source>
-            <translation>Dienst installiert.</translation>
         </message>
         <message>
             <source>%1 is enabled and running.</source>
@@ -1126,6 +1285,10 @@
         <message>
             <source>Day/Night cycle</source>
             <translation>Tag/Nacht-Zyklus</translation>
+        </message>
+        <message>
+            <source>Economy</source>
+            <translation>Economy</translation>
         </message>
         <message>
             <source>Expand</source>
@@ -1311,8 +1474,8 @@
             <translation>DayZ-Serverordner wählen</translation>
         </message>
         <message>
-            <source>No DayZ server folder.</source>
-            <translation>Kein DayZ-Serverordner.</translation>
+            <source>No DayZ server folder</source>
+            <translation>Kein DayZ-Serverordner</translation>
         </message>
         <message>
             <source>Choose the folder of your DayZ server, the one with serverDZ.cfg.</source>
@@ -1346,12 +1509,12 @@
             <translation>Danach aktivieren und starten</translation>
         </message>
         <message>
-            <source>Password required.</source>
-            <translation>Passwort nötig.</translation>
-        </message>
-        <message>
             <source>To install, the system asks for your password.</source>
             <translation>Zum Installieren fragt das System nach deinem Passwort.</translation>
+        </message>
+        <message>
+            <source>Password required</source>
+            <translation>Passwort nötig</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1370,8 +1533,8 @@
             <translation>%1 existiert und wird ersetzt</translation>
         </message>
         <message>
-            <source>Not installed.</source>
-            <translation>Nicht installiert.</translation>
+            <source>Not installed</source>
+            <translation>Nicht installiert</translation>
         </message>
     </context>
     <context>
@@ -1420,10 +1583,6 @@
             <translation>Gelten für alle Server, Änderungen werden sofort gespeichert.</translation>
         </message>
         <message>
-            <source>Restart required.</source>
-            <translation>Neustart nötig.</translation>
-        </message>
-        <message>
             <source>The language changes on the next start.</source>
             <translation>Die Sprache wechselt beim nächsten Start.</translation>
         </message>
@@ -1462,6 +1621,17 @@
         <message>
             <source>.bak before every write</source>
             <translation>.bak vor jedem Schreiben</translation>
+        </message>
+        <message>
+            <source>Restart required</source>
+            <translation>Neustart nötig</translation>
+        </message>
+    </context>
+    <context>
+        <name>Toast</name>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
         </message>
     </context>
     <context>
@@ -1586,16 +1756,36 @@
             <translation>%1 ausgeschlossen</translation>
         </message>
         <message>
-            <source>No preview.</source>
-            <translation>Keine Vorschau.</translation>
+            <source>No preview</source>
+            <translation>Keine Vorschau</translation>
         </message>
         <message>
-            <source>1 category written.</source>
-            <translation>1 Kategorie geschrieben.</translation>
+            <source>Nothing to write</source>
+            <translation>Nichts zu schreiben</translation>
         </message>
         <message>
-            <source>%1 categories written.</source>
-            <translation>%1 Kategorien geschrieben.</translation>
+            <source>Already exists</source>
+            <translation>Schon vorhanden</translation>
+        </message>
+        <message>
+            <source>Trader missing</source>
+            <translation>Trader fehlt</translation>
+        </message>
+        <message>
+            <source>No comparison prices</source>
+            <translation>Keine Vergleichspreise</translation>
+        </message>
+        <message>
+            <source>Not written</source>
+            <translation>Nicht geschrieben</translation>
+        </message>
+        <message>
+            <source>1 category written</source>
+            <translation>1 Kategorie geschrieben</translation>
+        </message>
+        <message>
+            <source>%1 categories written</source>
+            <translation>%1 Kategorien geschrieben</translation>
         </message>
         <message>
             <source>Restart the server.</source>
@@ -1606,16 +1796,8 @@
             <translation>Die vorherigen Dateien liegen als .bak daneben. Starte den Server neu.</translation>
         </message>
         <message>
-            <source>Nothing to write.</source>
-            <translation>Nichts zu schreiben.</translation>
-        </message>
-        <message>
             <source>Every entry of this source is excluded.</source>
             <translation>Jeder Eintrag dieser Quelle ist ausgeschlossen.</translation>
-        </message>
-        <message>
-            <source>Already exists.</source>
-            <translation>Bereits vorhanden.</translation>
         </message>
         <message>
             <source>1 category already exists.</source>
@@ -1630,20 +1812,12 @@
             <translation>Schalte „Vorhandene Kategorien ersetzen“ ein.</translation>
         </message>
         <message>
-            <source>Trader missing.</source>
-            <translation>Trader fehlt.</translation>
-        </message>
-        <message>
             <source>Choose a trader for 1 category.</source>
             <translation>Wähle einen Trader für 1 Kategorie.</translation>
         </message>
         <message>
             <source>Choose a trader for %1 categories.</source>
             <translation>Wähle einen Trader für %1 Kategorien.</translation>
-        </message>
-        <message>
-            <source>No comparison prices.</source>
-            <translation>Keine Vergleichspreise.</translation>
         </message>
         <message>
             <source>%1 has no categories yet, all prices are based on the default price.</source>
@@ -1660,10 +1834,6 @@
         <message>
             <source>Write %1 categories</source>
             <translation>%1 Kategorien schreiben</translation>
-        </message>
-        <message>
-            <source>Not written.</source>
-            <translation>Nicht geschrieben.</translation>
         </message>
     </context>
     <context>

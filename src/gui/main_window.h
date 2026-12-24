@@ -29,7 +29,7 @@ private:
     int addPage(const QString &icon, const QString &label, QWidget *page,
                 const std::function<void(const ServerDirectory &)> &onServer, bool footer = false);
 
-    /// Shows the page with the sidebar index and checks its button.
+    /// Shows the page with the sidebar index and checks its button. Closes the last toast.
     void showPage(int index);
 
     /// Stores the server, updates toolbar and status bar, passes it to every page and shows the app with the first

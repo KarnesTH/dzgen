@@ -15,7 +15,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <optional>
 
 std::expected<double, QString> EconomyScaler::parseFactor(const QString &input) {
     static const QRegularExpression format(R"(^(\d+(?:[.,]\d+)?)x?$)", QRegularExpression::CaseInsensitiveOption);
@@ -29,11 +28,77 @@ std::expected<double, QString> EconomyScaler::parseFactor(const QString &input) 
     return factor;
 }
 
-std::expected<double, QString> EconomyScaler::currentFactor(const ServerDirectory &server) {
-    return loadBackup(server).transform([](const Backup &backup) { return backup.factor; });
+std::expected<QHash<QString, double>, QString> EconomyScaler::currentFactors(const ServerDirectory &server) {
+    const auto backup = loadBackup(server);
+    if (!backup) {
+        return std::unexpected(backup.error());
+    }
+    const auto folders = TraderPlan::sources(server);
+    if (!folders) {
+        return std::unexpected(folders.error());
+    }
+    QHash<QString, double> factors;
+    for (const QString &folder: *folders) {
+        factors.insert(folder, backup->factorOf(folder));
+    }
+    return factors;
 }
 
-std::expected<EconomyScaler, QString> EconomyScaler::create(const ServerDirectory &server, double factor) {
+std::expected<QStringList, QString> EconomyScaler::selectSources(const ServerDirectory &server,
+                                                                 const QStringList &excludePatterns,
+                                                                 const QStringList &includePatterns) {
+    const auto folders = TraderPlan::sources(server);
+    if (!folders) {
+        return std::unexpected(folders.error());
+    }
+    const auto matching = [&folders](const QStringList &patterns) -> std::expected<QStringList, QString> {
+        QStringList matches;
+        for (const QString &pattern: patterns) {
+            const QStringList found = folders->filter(
+                QRegularExpression::fromWildcard(pattern, Qt::CaseInsensitive));
+            if (found.isEmpty()) {
+                return std::unexpected(tr("No source matches \"%1\", available: %2").arg(pattern, folders->join(", ")));
+            }
+            matches.append(found);
+        }
+        return matches;
+    };
+    const auto excluded = matching(excludePatterns);
+    if (!excluded) {
+        return std::unexpected(excluded.error());
+    }
+    const auto included = matching(includePatterns);
+    if (!included) {
+        return std::unexpected(included.error());
+    }
+
+    const bool onlyIncluded = excludePatterns.isEmpty() && !includePatterns.isEmpty();
+    QStringList selected;
+    for (const QString &folder: *folders) {
+        if (included->contains(folder) || (!onlyIncluded && !excluded->contains(folder))) {
+            selected.append(folder);
+        }
+    }
+    if (selected.isEmpty()) {
+        return std::unexpected(tr("Every source is excluded"));
+    }
+    return selected;
+}
+
+QString EconomyScaler::factorText(double factor) {
+    return QString::number(factor) + 'x';
+}
+
+QString EconomyScaler::rangeText(const QHash<QString, double> &factors) {
+    if (factors.isEmpty()) {
+        return factorText(1.0);
+    }
+    const auto [lowest, highest] = std::ranges::minmax(factors.values());
+    return lowest == highest ? factorText(lowest) : tr("%1 to %2").arg(factorText(lowest), factorText(highest));
+}
+
+std::expected<EconomyScaler, QString> EconomyScaler::create(const ServerDirectory &server,
+                                                            const QHash<QString, double> &factors) {
     const auto old = loadBackup(server);
     if (!old) {
         return std::unexpected(old.error());
@@ -43,18 +108,21 @@ std::expected<EconomyScaler, QString> EconomyScaler::create(const ServerDirector
         return std::unexpected(core.error());
     }
 
-    QList<std::pair<QString, Format> > sources;
-    for (const TypesSource &source: core->typesSources()) {
-        const std::pair entry{QDir::cleanPath(source.path), Format::Types};
-        if (!sources.contains(entry)) {
-            sources.append(entry);
+    QList<Source> sources;
+    const auto add = [&sources](const QString &path, Format format, const QString &folder = {}) {
+        const QString clean = QDir::cleanPath(path);
+        if (!std::ranges::contains(sources, clean, &Source::path)) {
+            sources.append({clean, format, folder});
         }
+    };
+    for (const TypesSource &source: core->typesSources()) {
+        add(source.path, Format::Types, source.folder);
     }
     for (const TradeTarget target: TraderPlan::targets(server)) {
         if (target == TradeTarget::Expansion) {
             const QDir market(TraderPlan::marketPath(server));
             for (const QString &name: market.entryList({"*.json"}, QDir::Files, QDir::Name)) {
-                sources.append({market.filePath(name), Format::Expansion});
+                add(market.filePath(name), Format::Expansion);
             }
         } else if (target == TradeTarget::Trader) {
             const auto config = TraderConfig::load(TraderPlan::traderPath(server));
@@ -62,35 +130,40 @@ std::expected<EconomyScaler, QString> EconomyScaler::create(const ServerDirector
                 return std::unexpected(config.error());
             }
             for (const QString &path: config->filePaths()) {
-                sources.append({path, Format::Trader});
+                add(path, Format::Trader);
             }
         } else if (const QString path = QDir(TraderPlan::traderPlusPath(server)).filePath(
             TraderPlusConfig::PriceFileName); QFile::exists(path)) {
-            sources.append({path, Format::TraderPlus});
+            add(path, Format::TraderPlus);
         }
     }
 
     const QDir root(server.rootPath());
     for (const QString &key: old->files.keys()) {
         const QString path = root.filePath(key);
-        const Format format = key.endsWith(".xml")
-                                  ? Format::Types
-                                  : key.endsWith(".txt")
-                                        ? Format::Trader
-                                        : key.endsWith(TraderPlusConfig::PriceFileName)
-                                              ? Format::TraderPlus
-                                              : Format::Expansion;
-        if (!key.startsWith("..") && QFile::exists(path) && !sources.contains(std::pair{path, format})) {
-            sources.append({path, format});
+        if (key.startsWith("..") || !QFile::exists(path)) {
+            continue;
+        }
+        if (key.endsWith(".xml")) {
+            add(path, Format::Types, key.section('/', 2, -2));
+        } else if (key.endsWith(".txt")) {
+            add(path, Format::Trader);
+        } else {
+            add(path, key.endsWith(TraderPlusConfig::PriceFileName) ? Format::TraderPlus : Format::Expansion);
         }
     }
-    std::ranges::stable_partition(sources, [](const auto &source) { return source.second == Format::Types; });
+    std::ranges::stable_partition(sources, [](const Source &source) { return source.format == Format::Types; });
 
     EconomyScaler scaler(server);
-    scaler.m_backup.factor = factor;
-    scaler.m_backup.previous = old->factor;
-    for (const auto &[path, format]: sources) {
-        if (const auto scaled = scaler.scale(path, format, *old); !scaled) {
+    for (const Source &source: std::as_const(sources)) {
+        if (source.format == Format::Types) {
+            const double previous = old->factorOf(source.folder);
+            scaler.m_backup.previous.insert(source.folder, previous);
+            scaler.m_backup.factors.insert(source.folder, factors.value(source.folder, previous));
+        }
+    }
+    for (const Source &source: std::as_const(sources)) {
+        if (const auto scaled = scaler.scale(source, *old); !scaled) {
             return std::unexpected(scaled.error());
         }
     }
@@ -110,7 +183,16 @@ std::expected<void, QString> EconomyScaler::write() const {
         }
         files.insert(file.key(), entries);
     }
-    const QJsonObject backup{{"factor", m_backup.factor}, {"previous", m_backup.previous}, {"files", files}};
+    const auto toJson = [](const QHash<QString, double> &factors) {
+        QJsonObject object;
+        for (auto factor = factors.cbegin(); factor != factors.cend(); ++factor) {
+            object.insert(factor.key(), factor.value());
+        }
+        return object;
+    };
+    const QJsonObject backup{
+        {"factors", toJson(m_backup.factors)}, {"previous", toJson(m_backup.previous)}, {"files", files}
+    };
     const QString backupPath = QDir(m_server.rootPath()).filePath(BackupFileName);
     if (const auto saved = save(backupPath, QJsonDocument(backup).toJson(QJsonDocument::Compact)); !saved) {
         return saved;
@@ -125,18 +207,23 @@ std::expected<void, QString> EconomyScaler::write() const {
         }
     }
 
-    if (m_backup.factor == 1.0 && !QFile::remove(backupPath)) {
+    const bool restored = std::ranges::all_of(m_backup.factors, [](double factor) { return factor == 1.0; });
+    if (restored && !QFile::remove(backupPath)) {
         return std::unexpected(tr("Cannot delete %1").arg(backupPath));
     }
     return {};
 }
 
-double EconomyScaler::factor() const {
-    return m_backup.factor;
+QHash<QString, double> EconomyScaler::factors() const {
+    return m_backup.factors;
 }
 
-double EconomyScaler::previousFactor() const {
+QHash<QString, double> EconomyScaler::previousFactors() const {
     return m_backup.previous;
+}
+
+bool EconomyScaler::hasChanges() const {
+    return std::ranges::any_of(m_files, [](const ScaledFile &file) { return !file.changes.isEmpty(); });
 }
 
 QList<ScaledFile> EconomyScaler::files() const {
@@ -156,9 +243,20 @@ std::expected<EconomyScaler::Backup, QString> EconomyScaler::loadBackup(const Se
         return std::unexpected(tr("Cannot read %1: %2").arg(file.fileName(), file.errorString()));
     }
     const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
-    backup.factor = root.value("factor").toDouble();
-    backup.previous = root.value("previous").toDouble();
-    if (backup.factor <= 0.0 || backup.previous <= 0.0) {
+    const auto readFactors = [&root](const QString &key) {
+        QHash<QString, double> factors;
+        const QJsonObject object = root.value(key).toObject();
+        for (auto factor = object.constBegin(); factor != object.constEnd(); ++factor) {
+            factors.insert(factor.key(), factor.value().toDouble());
+        }
+        return factors;
+    };
+    backup.factors = readFactors("factors");
+    backup.previous = readFactors("previous");
+    backup.fallback = root.value("factor").toDouble(1.0);
+    const auto invalid = [](double factor) { return factor <= 0.0; };
+    if ((!root.contains("factors") && !root.contains("factor")) || invalid(backup.fallback) ||
+        std::ranges::any_of(backup.factors, invalid) || std::ranges::any_of(backup.previous, invalid)) {
         return std::unexpected(tr("%1 is damaged, the original values cannot be read").arg(file.fileName()));
     }
     const QJsonObject files = root.value("files").toObject();
@@ -224,51 +322,56 @@ QList<EconomyScaler::Entry> EconomyScaler::parse(const QString &content, Format 
     return entries;
 }
 
-std::expected<void, QString> EconomyScaler::scale(const QString &path, Format format, const Backup &old) {
-    QFile input(path);
+std::expected<void, QString> EconomyScaler::scale(const Source &source, const Backup &old) {
+    QFile input(source.path);
     if (!input.open(QIODevice::ReadOnly)) {
-        return std::unexpected(tr("Cannot read %1: %2").arg(path, input.errorString()));
+        return std::unexpected(tr("Cannot read %1: %2").arg(source.path, input.errorString()));
     }
     const QByteArray bytes = input.readAll();
 
-    const bool prices = format != Format::Types;
+    const bool prices = source.format != Format::Types;
     const auto scaled = prices ? scaledPrice : scaledAmount;
-    const QString key = QDir(m_server.rootPath()).relativeFilePath(path);
+    const QString key = QDir(m_server.rootPath()).relativeFilePath(source.path);
     const Originals known = old.files.value(key);
     Originals &originals = m_backup.files[key];
-    ScaledFile file{path, prices, 0, {}, {}};
+    ScaledFile file{source.path, source.folder, prices, 0, {}, {}};
+    QList<double> lastFactors{old.fallback, old.factorOf(source.folder), old.previous.value(source.folder, 1.0)};
+    if (prices || !old.factors.contains(source.folder)) {
+        lastFactors = old.factors.values() + old.previous.values() + QList{old.fallback, 1.0};
+    }
     QHash<QString, int> occurrences;
     QList<std::pair<Value, int> > replacements;
 
-    for (const Entry &entry: parse(QString::fromLatin1(bytes), format)) {
+    for (const Entry &entry: parse(QString::fromLatin1(bytes), source.format)) {
         const QString name = entry.name.toLower();
         if (!prices && std::ranges::any_of(entry.values, [](const Value &value) { return value.number > 0; })) {
-            m_spawning.insert(name);
+            m_origins.insert(name, source.folder);
         }
         const int occurrence = ++occurrences[name];
         const QString id = occurrence == 1 ? name : QString("%1#%2").arg(name).arg(occurrence);
-        if (prices && !known.contains(id) && !m_spawning.contains(name) && std::ranges::none_of(
-                entry.variants, [this](const QString &variant) { return m_spawning.contains(variant.toLower()); })) {
+        const QString folder = prices ? originOf(entry) : source.folder;
+        if (folder.isEmpty() && !known.contains(id)) {
             continue;
         }
+        const double oldFactor = folder.isEmpty() ? 1.0 : old.factorOf(folder);
+        const double newFactor = folder.isEmpty() ? 1.0 : m_backup.factors.value(folder, 1.0);
         ++file.total;
 
         const QList<int> stored = known.value(id);
         ScaledItem item{entry.name, {}, {}};
         for (qsizetype index = 0; index < entry.values.size(); ++index) {
             const Value &value = entry.values.at(index);
-            const std::optional<int> candidate = index < stored.size()
-                                                     ? std::optional(stored.at(index))
-                                                     : std::nullopt;
-            int original = value.number;
-            if (candidate && (value.number == *candidate || value.number == scaled(*candidate, old.factor) ||
-                              value.number == scaled(*candidate, old.previous))) {
-                original = *candidate;
-            } else if (prices) {
-                original = scaledPrice(value.number, 1.0 / old.factor);
+            int original = prices ? scaledPrice(value.number, 1.0 / oldFactor) : value.number;
+            if (index < stored.size()) {
+                const int candidate = stored.at(index);
+                if (value.number == candidate || std::ranges::any_of(lastFactors, [&](double factor) {
+                    return value.number == scaled(candidate, factor);
+                })) {
+                    original = candidate;
+                }
             }
             originals[id].append(original);
-            const int target = scaled(original, m_backup.factor);
+            const int target = scaled(original, newFactor);
             item.before.append(value.number);
             item.after.append(target);
             if (target != value.number) {
@@ -287,6 +390,15 @@ std::expected<void, QString> EconomyScaler::scale(const QString &path, Format fo
     }
     file.content += bytes.sliced(position);
     m_files.append(file);
+    return {};
+}
+
+QString EconomyScaler::originOf(const Entry &entry) const {
+    for (const QString &name: QStringList(entry.name) + entry.variants) {
+        if (const QString folder = m_origins.value(name.toLower()); !folder.isEmpty()) {
+            return folder;
+        }
+    }
     return {};
 }
 

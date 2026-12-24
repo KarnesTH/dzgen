@@ -53,10 +53,6 @@ namespace {
         return count == 1 ? CommandLine::tr("1 item") : CommandLine::tr("%1 items").arg(count);
     }
 
-    QString factorText(double factor) {
-        return QString::number(factor) + "x";
-    }
-
     std::string version() {
         return "v" + text(QCoreApplication::applicationVersion());
     }
@@ -617,10 +613,14 @@ int CommandLine::runTrader(const QStringList &arguments) {
 int CommandLine::runEconomy(const QStringList &arguments) {
     QCommandLineParser parser;
     const QCommandLineOption dryRunOption("dry-run", tr("Shows the preview without writing anything"));
+    const QCommandLineOption excludeOption(
+        "exclude", tr("Leaves out types sources matching the pattern (* and ?), repeatable"), tr("pattern"));
+    const QCommandLineOption includeOption(
+        "include", tr("Only these types sources, or keeps them even if excluded, repeatable"), tr("pattern"));
     HelpFormatter help(std::string(Name) + " eco", version(),
                        text(tr("Multiplies the loot of the whole server and adjusts the trader prices")));
     help.usage(text(tr("[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values")));
-    if (const auto stop = parse(parser, {dryRunOption}, help, arguments)) {
+    if (const auto stop = parse(parser, {excludeOption, includeOption, dryRunOption}, help, arguments)) {
         return *stop;
     }
     const QStringList positional = parser.positionalArguments();
@@ -633,15 +633,21 @@ int CommandLine::runEconomy(const QStringList &arguments) {
     if (!server) {
         return fail(server.error());
     }
-    const auto current = EconomyScaler::currentFactor(*server);
+    const auto sources = EconomyScaler::selectSources(*server, parser.values(excludeOption),
+                                                      parser.values(includeOption));
+    if (!sources) {
+        return fail(sources.error());
+    }
+    const auto current = EconomyScaler::currentFactors(*server);
     if (!current) {
         return fail(current.error());
     }
+    const QString currentText = EconomyScaler::rangeText(*current);
 
     QString input = positional.value(1);
     if (input.isEmpty()) {
         if (!Terminal::interactive()) {
-            Terminal::write(text(factorText(*current)) + "\n");
+            Terminal::write(text(currentText) + "\n");
             return 0;
         }
         const QStringList factors{"0.5x", "1x", "2x", "3x", "5x", "10x"};
@@ -649,7 +655,7 @@ int CommandLine::runEconomy(const QStringList &arguments) {
         for (const QString &factor: factors) {
             choices.push_back({
                 text(factor),
-                factor == factorText(*current) ? text(tr("current")) : factor == "1x" ? text(tr("original")) : ""
+                factor == currentText ? text(tr("current")) : factor == "1x" ? text(tr("original")) : ""
             });
         }
         const auto chosen = Select(text(tr("Choose the loot factor")), std::move(choices)).run();
@@ -663,15 +669,17 @@ int CommandLine::runEconomy(const QStringList &arguments) {
         return fail(factor.error());
     }
 
-    const auto scaler = EconomyScaler::create(*server, *factor);
+    const QString factorText = EconomyScaler::factorText(*factor);
+    QHash<QString, double> factors;
+    for (const QString &source: *sources) {
+        factors.insert(source, *factor);
+    }
+    const auto scaler = EconomyScaler::create(*server, factors);
     if (!scaler) {
         return fail(scaler.error());
     }
-    const bool changed = std::ranges::any_of(scaler->files(), [](const ScaledFile &file) {
-        return !file.changes.isEmpty();
-    });
-    if (!changed && *factor == *current) {
-        Output::info(text(tr("The economy is already at %1").arg(factorText(*factor))));
+    if (!scaler->hasChanges() && scaler->factors() == scaler->previousFactors()) {
+        Output::info(text(tr("Already at %1").arg(factorText)));
         return 0;
     }
 
@@ -681,7 +689,7 @@ int CommandLine::runEconomy(const QStringList &arguments) {
         return 0;
     }
     if (Terminal::interactive()) {
-        const auto confirmed = Confirm(text(tr("Write %1 now?").arg(factorText(*factor)))).ask();
+        const auto confirmed = Confirm(text(tr("Write %1 now?").arg(factorText))).ask();
         if (!confirmed || !*confirmed) {
             Output::note(text(tr("Nothing written")));
             return confirmed ? 0 : 1;
@@ -690,8 +698,10 @@ int CommandLine::runEconomy(const QStringList &arguments) {
     if (const auto written = scaler->write(); !written) {
         return fail(written.error());
     }
-    Output::success(text(tr("Economy set to %1").arg(factorText(*factor))));
-    if (*factor == 1.0) {
+    Output::success(text(sources->size() == current->size()
+                             ? tr("Economy set to %1").arg(factorText)
+                             : tr("%1 set to %2").arg(sources->join(", "), factorText)));
+    if (!QFile::exists(QDir(server->rootPath()).filePath(EconomyScaler::BackupFileName))) {
         Output::note(text(tr("Original values restored, %1 deleted").arg(EconomyScaler::BackupFileName)));
     } else {
         Output::note(text(tr("Original values are in %1, dzgen eco 1x restores them").arg(
@@ -705,10 +715,13 @@ void CommandLine::printEconomy(const EconomyScaler &scaler) {
     QList<ScaledItem> loot;
     QList<ScaledItem> prices;
     qsizetype pricesTotal = 0;
+    const QHash<QString, double> before = scaler.previousFactors();
+    const QHash<QString, double> after = scaler.factors();
+    const auto change = [](const QString &from, const QString &to) { return from == to ? to : from + " → " + to; };
     Output::section(text(tr("Economy")),
-                    text(factorText(scaler.previousFactor()) + " → " + factorText(scaler.factor())));
-    Table sources({text(tr("Source")), text(tr("Types")), text(tr("Changed"))},
-                  {Align::Left, Align::Right, Align::Right});
+                    text(change(EconomyScaler::rangeText(before), EconomyScaler::rangeText(after))));
+    Table sources({text(tr("Source")), text(tr("Factor")), text(tr("Types")), text(tr("Changed"))},
+                  {Align::Left, Align::Right, Align::Right, Align::Right});
     for (const ScaledFile &file: scaler.files()) {
         (file.prices ? prices : loot).append(file.changes);
         if (file.prices) {
@@ -717,12 +730,16 @@ void CommandLine::printEconomy(const EconomyScaler &scaler) {
         }
         const QFileInfo info(file.path);
         sources.addRow({
-            text(info.dir().dirName() + "/" + info.fileName()), text(QString::number(file.total)),
+            text(info.dir().dirName() + "/" + info.fileName()),
+            text(change(EconomyScaler::factorText(before.value(file.source)),
+                        EconomyScaler::factorText(after.value(file.source)))),
+            text(QString::number(file.total)),
             text(QString::number(file.changes.size()))
         });
     }
-    sources.addRow(
-        {text(tr("Trader prices")), text(QString::number(pricesTotal)), text(QString::number(prices.size()))});
+    sources.addRow({
+        text(tr("Trader prices")), {}, text(QString::number(pricesTotal)), text(QString::number(prices.size()))
+    });
     sources.print();
 
     const auto printExamples = [](const QString &title, const QString &first, const QString &second,

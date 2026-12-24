@@ -3,10 +3,8 @@
 #include "core/day_night_cycle.h"
 #include "core/economy_core.h"
 #include "core/installed_mod.h"
-#include "core/prefix_detector.h"
 #include "core/service_installer.h"
 #include "core/trader_plan.h"
-#include "core/types_file.h"
 #include "core/whitelist.h"
 #include "gui/icons.h"
 #include "gui/widgets/card.h"
@@ -126,24 +124,12 @@ void OverviewPage::setServer(const ServerDirectory &server) {
 
     m_sources->setRowCount(0);
     if (const auto core = EconomyCore::load(server.missionPath())) {
-        QList<std::pair<QString, QList<TypeEntry> > > sources;
-        for (const TypesSource &source: core->typesSources()) {
-            const auto types = TypesFile::load(source.path);
-            const QList<TypeEntry> entries = types ? types->entries() : QList<TypeEntry>();
-            auto existing = std::ranges::find(sources, source.folder, &std::pair<QString, QList<TypeEntry> >::first);
-            if (existing == sources.end()) {
-                sources.append({source.folder, entries});
-            } else {
-                existing->second.append(entries);
-            }
-        }
-        for (const auto &[folder, entries]: sources) {
+        for (const SourceSummary &source: core->summaries()) {
             const int row = m_sources->rowCount();
             m_sources->insertRow(row);
-            m_sources->setItem(row, 0, new QTableWidgetItem(folder));
-            const auto prefix = folder == u"db" ? std::optional<QString>("Vanilla") : PrefixDetector::detect(entries);
-            m_sources->setItem(row, 1, new QTableWidgetItem(prefix.value_or(QString())));
-            auto *count = new QTableWidgetItem(QString::number(entries.size()));
+            m_sources->setItem(row, 0, new QTableWidgetItem(source.folder));
+            m_sources->setItem(row, 1, new QTableWidgetItem(source.prefix));
+            auto *count = new QTableWidgetItem(QString::number(source.types));
             count->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
             m_sources->setItem(row, 2, count);
         }

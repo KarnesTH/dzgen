@@ -4,9 +4,9 @@
 #include "core/trader_config.h"
 #include "core/trader_plan.h"
 #include "core/trader_plus_config.h"
-#include "gui/widgets/alert.h"
 #include "gui/widgets/card.h"
 #include "gui/widgets/field.h"
+#include "gui/widgets/join.h"
 #include "gui/widgets/pattern_input.h"
 #include "gui/widgets/toggle.h"
 
@@ -16,6 +16,7 @@
 #include <QList>
 #include <QListWidget>
 #include <QPushButton>
+#include <QShowEvent>
 #include <QStringList>
 #include <QTableWidget>
 #include <QWidget>
@@ -30,6 +31,10 @@ public:
 
     /// Enables the trade systems found on the server, selects the first one and lists the types sources.
     void setServer(const ServerDirectory &server);
+
+protected:
+    /// Shows again what blocks writing.
+    void showEvent(QShowEvent *event) override;
 
 private:
     /// Highlights the button of the trade system, shows the trader choices only for Trader and TraderPlus and
@@ -52,8 +57,11 @@ private:
     /// Returns the manual, the detected or the fallback trader of the category.
     std::optional<qsizetype> traderOf(int row) const;
 
-    /// Shows what blocks writing in the alert, updates the footer counts and enables writing.
+    /// Updates the footer counts, enables writing and shows what blocks it.
     void updateState();
+
+    /// Shows what blocks writing as toast while the page is visible, or closes the toast.
+    void showState(int existing, int unassigned);
 
     /// Writes all categories with the writer of the target and shows the result.
     void write();
@@ -80,8 +88,7 @@ private:
     bool m_backups = true;
     int m_current = -1;
 
-    Alert *m_state;
-    QList<QPushButton *> m_targetButtons;
+    Join *m_targets;
     QComboBox *m_source;
     QComboBox *m_fallback;
     Field *m_fallbackField;

@@ -4,7 +4,6 @@
 #include "core/launch_parameters.h"
 #include "core/launch_script.h"
 #include "core/server_directory.h"
-#include "gui/widgets/alert.h"
 #include "gui/widgets/card.h"
 #include "gui/widgets/code_block.h"
 #include "gui/widgets/field.h"
@@ -57,7 +56,6 @@ private:
     QList<InstalledMod> m_mods;
     QList<bool> m_enabled;
 
-    Alert *m_result;
     ReorderTable *m_table;
     QLineEdit *m_port;
     QLineEdit *m_cpu;

@@ -7,6 +7,7 @@
 #include "gui/icons.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
+#include "gui/widgets/toast.h"
 
 #include <QApplication>
 #include <QDesktopServices>
@@ -17,19 +18,12 @@
 #include <QHeaderView>
 #include <QIntValidator>
 #include <QLineEdit>
-#include <QStyle>
 #include <QUrl>
 #include <QVBoxLayout>
 
 #include <algorithm>
 
 namespace {
-    void repolish(QWidget *widget, const char *name, const QVariant &value) {
-        widget->setProperty(name, value);
-        widget->style()->unpolish(widget);
-        widget->style()->polish(widget);
-    }
-
     /// Wraps a label with role mono in a transparent cell widget with the horizontal item padding of the table.
     QWidget *monoCell(const QString &text, Qt::Alignment alignment, const QString &toolTip = {}) {
         auto *cell = new QWidget;
@@ -52,10 +46,6 @@ TraderPage::TraderPage(QWidget *parent) : QWidget(parent) {
     layout->addWidget(new PageHeader(tr("Trader"),
                                      tr("Generates trader categories with prices from the types of one source.")));
 
-    m_state = new Alert("warning");
-    m_state->hide();
-    layout->addWidget(m_state);
-
     auto *sourceCard = new Card(tr("Source"));
     auto *grid = new QGridLayout;
     grid->setHorizontalSpacing(16);
@@ -64,31 +54,11 @@ TraderPage::TraderPage(QWidget *parent) : QWidget(parent) {
         grid->setColumnStretch(column, 1);
     }
 
-    auto *targets = new QWidget;
-    targets->setAttribute(Qt::WA_TranslucentBackground);
-    auto *targetLayout = new QHBoxLayout(targets);
-    targetLayout->setContentsMargins(0, 0, 0, 0);
-    targetLayout->setSpacing(0);
-    const QList<std::pair<TradeTarget, QString> > targetNames{
-        {TradeTarget::Expansion, "Expansion"}, {TradeTarget::Trader, "Trader"}, {TradeTarget::TraderPlus, "TraderPlus"}
-    };
-    for (const auto &[target, name]: targetNames) {
-        auto *button = new QPushButton(name);
-        button->setProperty("scale", "sm");
-        button->setProperty("join", m_targetButtons.isEmpty()
-                                        ? "first"
-                                        : m_targetButtons.size() == 1
-                                              ? "middle"
-                                              : "last");
-        button->setEnabled(false);
-        targetLayout->addWidget(button, 1);
-        m_targetButtons.append(button);
-        connect(button, &QPushButton::clicked, this, [this, target] { selectTarget(target); });
-    }
+    m_targets = new Join({"Expansion", "Trader", "TraderPlus"}, "sm");
     m_source = new QComboBox;
     m_fallback = new QComboBox;
     m_fallbackField = new Field(tr("Trader without match"), m_fallback);
-    grid->addWidget(new Field(tr("Trade system"), targets), 0, 0, Qt::AlignTop);
+    grid->addWidget(new Field(tr("Trade system"), m_targets), 0, 0, Qt::AlignTop);
     grid->addWidget(new Field(tr("Types source"), m_source), 0, 1, Qt::AlignTop);
     grid->addWidget(m_fallbackField, 0, 2, Qt::AlignTop);
 
@@ -190,6 +160,9 @@ TraderPage::TraderPage(QWidget *parent) : QWidget(parent) {
 
     m_estimated = Icons::get("info-circle", Icons::themeColor("field-hint", "warning"));
 
+    connect(m_targets, &Join::clicked, this, [this](qsizetype index) {
+        selectTarget(static_cast<TradeTarget>(index));
+    });
     connect(m_source, &QComboBox::activated, this, &TraderPage::rebuild);
     connect(m_exclude, &PatternInput::changed, this, &TraderPage::rebuild);
     connect(m_include, &PatternInput::changed, this, &TraderPage::rebuild);
@@ -229,17 +202,22 @@ void TraderPage::setServer(const ServerDirectory &server) {
         m_source->addItems(*sources);
     }
     const QList<TradeTarget> found = TraderPlan::targets(server);
-    for (qsizetype index = 0; index < m_targetButtons.size(); ++index) {
-        m_targetButtons.at(index)->setEnabled(found.contains(static_cast<TradeTarget>(index)));
+    for (const TradeTarget target: {TradeTarget::Expansion, TradeTarget::Trader, TradeTarget::TraderPlus}) {
+        m_targets->setSegmentEnabled(static_cast<qsizetype>(target), found.contains(target));
     }
     selectTarget(found.isEmpty() ? TradeTarget::Expansion : found.first());
 }
 
+void TraderPage::showEvent(QShowEvent *event) {
+    QWidget::showEvent(event);
+    if (m_server) {
+        updateState();
+    }
+}
+
 void TraderPage::selectTarget(TradeTarget target) {
     m_target = target;
-    for (qsizetype index = 0; index < m_targetButtons.size(); ++index) {
-        repolish(m_targetButtons.at(index), "variant", static_cast<TradeTarget>(index) == target ? "primary" : "");
-    }
+    m_targets->setCurrent(static_cast<qsizetype>(target));
     m_fallbackField->setVisible(target != TradeTarget::Expansion);
     m_trader->setVisible(target != TradeTarget::Expansion);
     rebuild();
@@ -481,41 +459,6 @@ void TraderPage::updateState() {
     m_estimatedInfo->setVisible(estimated > 0);
     m_excludedInfo->setText(tr("%1 excluded").arg(m_excluded));
 
-    m_state->show();
-    if (!m_error.isEmpty()) {
-        m_state->setVariant("error");
-        m_state->setMessage(tr("No preview."), m_error);
-    } else if (m_written) {
-        m_state->setVariant("success");
-        m_state->setMessage(count == 1 ? tr("1 category written.") : tr("%1 categories written.").arg(count),
-                            m_target == TradeTarget::Expansion || !m_backups
-                                ? tr("Restart the server.")
-                                : tr("The previous files are next to them as .bak. Restart the server."));
-    } else if (m_categories.isEmpty()) {
-        m_state->setVariant("warning");
-        m_state->setMessage(tr("Nothing to write."), tr("Every entry of this source is excluded."));
-    } else if (existing > 0) {
-        m_state->setVariant("error");
-        m_state->setMessage(tr("Already exists."),
-                            (existing == 1
-                                 ? tr("1 category already exists.")
-                                 : tr("%1 categories already exist.").arg(existing)) + ' '
-                            + tr("Turn on \"Replace existing categories\"."));
-    } else if (unassigned > 0) {
-        m_state->setVariant("warning");
-        m_state->setMessage(tr("Trader missing."),
-                            unassigned == 1
-                                ? tr("Choose a trader for 1 category.")
-                                : tr("Choose a trader for %1 categories.").arg(unassigned));
-    } else if (m_traderPlusConfig && m_traderPlusConfig->categoryCount() == 0) {
-        m_state->setVariant("warning");
-        m_state->setMessage(tr("No comparison prices."),
-                            tr("%1 has no categories yet, all prices are based on the default price.")
-                            .arg(TraderPlusConfig::PriceFileName));
-    } else {
-        m_state->hide();
-    }
-
     m_openFolder->setVisible(m_written);
     m_write->setText(m_written
                          ? tr("Written")
@@ -523,6 +466,37 @@ void TraderPage::updateState() {
                                ? tr("Write 1 category")
                                : tr("Write %1 categories").arg(count));
     m_write->setEnabled(!m_written && m_error.isEmpty() && count > 0 && existing == 0 && unassigned == 0);
+    showState(existing, unassigned);
+}
+
+void TraderPage::showState(int existing, int unassigned) {
+    if (!isVisible()) {
+        return;
+    }
+    if (!m_error.isEmpty()) {
+        Toast::notify(this, "error", tr("No preview"), m_error);
+    } else if (m_written) {
+        return;
+    } else if (m_categories.isEmpty()) {
+        Toast::notify(this, "warning", tr("Nothing to write"), tr("Every entry of this source is excluded."));
+    } else if (existing > 0) {
+        Toast::notify(this, "error", tr("Already exists"),
+                      (existing == 1
+                           ? tr("1 category already exists.")
+                           : tr("%1 categories already exist.").arg(existing)) + ' '
+                      + tr("Turn on \"Replace existing categories\"."));
+    } else if (unassigned > 0) {
+        Toast::notify(this, "warning", tr("Trader missing"),
+                      unassigned == 1
+                          ? tr("Choose a trader for 1 category.")
+                          : tr("Choose a trader for %1 categories.").arg(unassigned));
+    } else if (m_traderPlusConfig && m_traderPlusConfig->categoryCount() == 0) {
+        Toast::notify(this, "warning", tr("No comparison prices"),
+                      tr("%1 has no categories yet, all prices are based on the default price.")
+                      .arg(TraderPlusConfig::PriceFileName));
+    } else {
+        Toast::dismiss(this);
+    }
 }
 
 void TraderPage::write() {
@@ -576,14 +550,17 @@ void TraderPage::write() {
     QApplication::restoreOverrideCursor();
 
     if (!error.isEmpty()) {
-        m_state->setVariant("error");
-        m_state->setMessage(tr("Not written."), error);
-        m_state->show();
+        Toast::notify(this, "error", tr("Not written"), error);
         return;
     }
     m_written = true;
     m_existing.fill(true);
     updateState();
+    const auto count = m_categories.size();
+    Toast::notify(this, "success", count == 1 ? tr("1 category written") : tr("%1 categories written").arg(count),
+                  m_target == TradeTarget::Expansion || !m_backups
+                      ? tr("Restart the server.")
+                      : tr("The previous files are next to them as .bak. Restart the server."));
 }
 
 QString TraderPage::targetPath() const {

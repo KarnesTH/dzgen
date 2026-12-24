@@ -22,6 +22,7 @@ qt_add_resources(dzgen "dzgen_styles" PREFIX "/" BASE resources FILES
         resources/styles/kd-ui.qss
         resources/styles/dzgen.qss
         resources/styles/check.svg
+        resources/styles/minus.svg
 )
 qt_add_translations(TARGETS dzgen SOURCE_TARGETS dzgen dzgen_core TS_FILES
         translations/dzgen_de.ts

@@ -1,8 +1,13 @@
 #include "economy_core.h"
 
+#include "core/prefix_detector.h"
+#include "core/types_file.h"
+
 #include <QDir>
 #include <QFile>
 #include <QXmlStreamReader>
+
+#include <algorithm>
 
 std::expected<EconomyCore, QString> EconomyCore::load(const QString &missionPath) {
     const QDir mission(missionPath);
@@ -46,6 +51,26 @@ std::expected<EconomyCore, QString> EconomyCore::load(const QString &missionPath
 
 QList<TypesSource> EconomyCore::typesSources() const {
     return m_typesSources;
+}
+
+QList<SourceSummary> EconomyCore::summaries() const {
+    QList<std::pair<QString, QList<TypeEntry> > > folders;
+    for (const TypesSource &source: m_typesSources) {
+        const auto types = TypesFile::load(source.path);
+        const QList<TypeEntry> entries = types ? types->entries() : QList<TypeEntry>();
+        const auto existing = std::ranges::find(folders, source.folder, &std::pair<QString, QList<TypeEntry> >::first);
+        if (existing == folders.end()) {
+            folders.append({source.folder, entries});
+        } else {
+            existing->second.append(entries);
+        }
+    }
+    QList<SourceSummary> summaries;
+    for (const auto &[folder, entries]: folders) {
+        const QString prefix = folder == u"db" ? "Vanilla" : PrefixDetector::detect(entries).value_or(QString());
+        summaries.append({folder, prefix, entries.size()});
+    }
+    return summaries;
 }
 
 EconomyCore::EconomyCore(const QList<TypesSource> &typesSources)

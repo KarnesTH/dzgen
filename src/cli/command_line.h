@@ -57,11 +57,12 @@ private:
     /// the current folder. Without a source the sources are offered as a selection on a terminal and listed otherwise.
     int runTrader(const QStringList &arguments);
 
-    /// Scales the loot of the server in the current folder and its trader prices by the factor. Without a factor it is
-    /// selected on a terminal and the current one is printed otherwise. The preview is confirmed on a terminal.
+    /// Scales the loot of the server in the current folder and its trader prices by the factor, for all types sources or
+    /// the ones selected by the exclude and include patterns. Without a factor it is selected on a terminal and the
+    /// current one is printed otherwise. The preview is confirmed on a terminal.
     int runEconomy(const QStringList &arguments);
 
-    /// Prints a table with the changed entries of every types source and the first changed items and prices.
+    /// Prints a table with the factor and the changed entries of every types source and the first changed items and prices.
     static void printEconomy(const EconomyScaler &scaler);
 
     /// Prints the plan and writes the Expansion market files, then adds the categories to the matching traders.

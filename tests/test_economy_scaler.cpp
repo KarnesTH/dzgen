@@ -54,6 +54,14 @@ namespace {
 
         void readsAbortedRun() const;
 
+        void scalesSelectedSources() const;
+
+        void readsOlderBackup() const;
+
+        void selectsSources_data() const;
+
+        void selectsSources() const;
+
         void rejectsDamagedBackup() const;
 
     private:
@@ -61,7 +69,7 @@ namespace {
 
         QByteArray read(const QString &path) const;
 
-        void scale(double factor) const;
+        void scale(double factor, const QStringList &sources = {"db", "ce_test"}) const;
 
         QStringList backups() const;
 
@@ -172,11 +180,66 @@ void TestEconomyScaler::readsAbortedRun() const {
     QCOMPARE(read(Market), MarketFile);
 }
 
+void TestEconomyScaler::scalesSelectedSources() const {
+    scale(4, {"ce_test"});
+    QCOMPARE(read(Vanilla), VanillaTypes);
+    QVERIFY(read(Mod).contains("<nominal>4</nominal>"));
+    QVERIFY(read(Market).contains("\"akm\", \"MaxPriceThreshold\": 1000,"));
+    QVERIFY(read(Market).contains("\"base\", \"MaxPriceThreshold\": 2,"));
+    scale(9, {"db"});
+    QVERIFY(read(Vanilla).contains("<nominal>90</nominal>"));
+    QVERIFY(read(Mod).contains("<nominal>4</nominal>"));
+    QVERIFY(read(Market).contains("\"akm\", \"MaxPriceThreshold\": 335,"));
+
+    const auto server = ServerDirectory::open(m_dir->path());
+    QVERIFY(server);
+    const auto factors = EconomyScaler::currentFactors(*server);
+    QVERIFY(factors);
+    QCOMPARE(EconomyScaler::rangeText(*factors), QString("4x to 9x"));
+    scale(1, {"db"});
+    QCOMPARE(backups(), QStringList{EconomyScaler::BackupFileName});
+    scale(1);
+    QCOMPARE(read(Mod), ModTypes);
+    QCOMPARE(read(Market), MarketFile);
+    QCOMPARE(read(Trader), TraderFile);
+    QCOMPARE(backups(), QStringList());
+}
+
+void TestEconomyScaler::readsOlderBackup() const {
+    write(Mod, R"(<types><type name="TTC_KAC"><nominal>5</nominal><min>5</min></type></types>)");
+    write(EconomyScaler::BackupFileName, QString(R"({"factor":5,"previous":1,"files":{"%1":{"ttc_kac":[1,1]}}})")
+          .arg(Mod).toUtf8());
+    scale(1);
+    QCOMPARE(read(Mod), ModTypes);
+    QCOMPARE(backups(), QStringList());
+}
+
+void TestEconomyScaler::selectsSources_data() const {
+    QTest::addColumn<QStringList>("exclude");
+    QTest::addColumn<QStringList>("include");
+    QTest::addColumn<QStringList>("expected");
+    QTest::newRow("all") << QStringList() << QStringList() << QStringList{"db", "ce_test"};
+    QTest::newRow("exclude") << QStringList{"db"} << QStringList() << QStringList{"ce_test"};
+    QTest::newRow("include") << QStringList() << QStringList{"CE_*"} << QStringList{"ce_test"};
+    QTest::newRow("both") << QStringList{"*"} << QStringList{"db"} << QStringList{"db"};
+    QTest::newRow("nothing left") << QStringList{"*"} << QStringList() << QStringList();
+    QTest::newRow("unknown") << QStringList{"ce_other"} << QStringList() << QStringList();
+}
+
+void TestEconomyScaler::selectsSources() const {
+    QFETCH(const QStringList, exclude);
+    QFETCH(const QStringList, include);
+    QFETCH(const QStringList, expected);
+    const auto server = ServerDirectory::open(m_dir->path());
+    QVERIFY(server);
+    QCOMPARE(EconomyScaler::selectSources(*server, exclude, include).value_or(QStringList()), expected);
+}
+
 void TestEconomyScaler::rejectsDamagedBackup() const {
     write(EconomyScaler::BackupFileName, "{");
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server);
-    QVERIFY(!EconomyScaler::create(*server, 2));
+    QVERIFY(!EconomyScaler::create(*server, {{"db", 2}}));
     QCOMPARE(read(Vanilla), VanillaTypes);
 }
 
@@ -193,10 +256,14 @@ QByteArray TestEconomyScaler::read(const QString &path) const {
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
-void TestEconomyScaler::scale(double factor) const {
+void TestEconomyScaler::scale(double factor, const QStringList &sources) const {
     const auto server = ServerDirectory::open(m_dir->path());
     QVERIFY(server);
-    const auto scaler = EconomyScaler::create(*server, factor);
+    QHash<QString, double> factors;
+    for (const QString &source: sources) {
+        factors.insert(source, factor);
+    }
+    const auto scaler = EconomyScaler::create(*server, factors);
     QVERIFY2(scaler, qPrintable(scaler ? QString() : scaler.error()));
     const auto written = scaler->write();
     QVERIFY2(written, qPrintable(written ? QString() : written.error()));

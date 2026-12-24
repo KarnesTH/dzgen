@@ -44,11 +44,13 @@ dzgen guid 76561190000000001 --add --comment "Player"
 dzgen dnc 2h 30min --write
 dzgen trader ce_mortys_weapons --dry-run
 dzgen eco 5x
+dzgen eco 3x --include "ce_mmg*"
 dzgen launch --save service
 ```
 
 - Trade systems: Expansion Market, Trader and TraderPlus, detected in `profiles/`
 - Prices follow the economy: the more often an item spawns, the cheaper it is
+- `dzgen eco` applies to all types sources, `--exclude` and `--include` narrow it down; each source keeps its own factor
 - `dzgen eco` keeps all original values in one file, `dzgen_eco.bak` in the server directory; `1x` deletes it
 - Languages: English and German, `--lang en|de`
 

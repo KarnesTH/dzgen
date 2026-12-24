@@ -4,11 +4,13 @@
 #include "core/trader_plan.h"
 #include "gui/icons.h"
 #include "gui/pages/day_night_page.h"
+#include "gui/pages/economy_page.h"
 #include "gui/pages/guid_page.h"
 #include "gui/pages/launch_page.h"
 #include "gui/pages/overview_page.h"
 #include "gui/pages/settings_page.h"
 #include "gui/pages/trader_page.h"
+#include "gui/widgets/toast.h"
 
 #include <QCoreApplication>
 #include <QHBoxLayout>
@@ -112,6 +114,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     addPage("shopping-cart", tr("Trader"), trader, [trader](const ServerDirectory &server) {
         trader->setServer(server);
     });
+    auto *economy = new EconomyPage;
+    addPage("packages", tr("Economy"), economy, [economy](const ServerDirectory &server) {
+        economy->setServer(server);
+    });
     auto *launch = new LaunchPage;
     addPage("rocket", tr("Launch parameters"), launch, [launch](const ServerDirectory &server) {
         launch->setServer(server);
@@ -125,6 +131,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     };
     connect(dayNight, &DayNightPage::configChanged, this, reloadOverview);
     connect(launch, &LaunchPage::launchChanged, this, reloadOverview);
+    connect(economy, &EconomyPage::economyChanged, this, [this, trader] {
+        if (m_server) {
+            trader->setServer(*m_server);
+        }
+    });
 
     connect(change, &QPushButton::clicked, this, &MainWindow::showPicker);
     connect(m_picker, &ServerPickerPage::serverOpened, this, &MainWindow::setServer);
@@ -160,6 +171,7 @@ int MainWindow::addPage(const QString &icon, const QString &label, QWidget *page
 
 void MainWindow::showPage(int index) {
     if (auto *button = m_buttons->button(index)) {
+        Toast::dismiss(this);
         button->setChecked(true);
         m_pages->setCurrentIndex(index);
     }
@@ -192,6 +204,7 @@ void MainWindow::setServer(const ServerDirectory &server) {
 }
 
 void MainWindow::showPicker() {
+    Toast::dismiss(this);
     m_picker->refresh();
     m_toolbar->hide();
     statusBar()->hide();

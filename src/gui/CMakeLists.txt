@@ -4,6 +4,7 @@ target_sources(dzgen PRIVATE
         icons.cpp
         main_window.cpp
         pages/day_night_page.cpp
+        pages/economy_page.cpp
         pages/guid_page.cpp
         pages/launch_page.cpp
         pages/overview_page.cpp
@@ -16,8 +17,10 @@ target_sources(dzgen PRIVATE
         widgets/divider.cpp
         widgets/field.cpp
         widgets/info_box.cpp
+        widgets/join.cpp
         widgets/page_header.cpp
         widgets/pattern_input.cpp
         widgets/reorder_table.cpp
+        widgets/toast.cpp
         widgets/toggle.cpp
 )

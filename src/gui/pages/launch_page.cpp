@@ -5,6 +5,7 @@
 #include "gui/dialogs/service_dialog.h"
 #include "gui/icons.h"
 #include "gui/widgets/page_header.h"
+#include "gui/widgets/toast.h"
 
 #include <QDir>
 #include <QGridLayout>
@@ -76,10 +77,6 @@ LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
     reloadButton->setIcon(Icons::get("refresh", reloadButton->palette().color(QPalette::ButtonText)));
     header->addAction(reloadButton);
     layout->addWidget(header);
-
-    m_result = new Alert("success");
-    m_result->hide();
-    layout->addWidget(m_result);
 
     auto *modsCard = new Card(tr("Mods"));
     auto *all = new QPushButton(tr("All"));
@@ -182,7 +179,6 @@ LaunchPage::LaunchPage(QWidget *parent) : QWidget(parent) {
 
 void LaunchPage::setServer(const ServerDirectory &server) {
     m_server = server;
-    m_result->hide();
     const bool windows = server.windowsServer();
     m_options.platform = windows ? Platform::Windows : Platform::Linux;
     m_commandCard->setFooterText(windows
@@ -203,9 +199,7 @@ void LaunchPage::reload() {
     m_mods = LaunchParameters::order(mods ? *mods : QList<InstalledMod>(), {});
     m_enabled = QList<bool>(m_mods.size(), true);
     if (!mods) {
-        m_result->setVariant("error");
-        m_result->setMessage(tr("No mods read."), mods.error());
-        m_result->show();
+        Toast::notify(this, "error", tr("No mods read"), mods.error());
     }
     fillMods();
     updateCommand();
@@ -303,14 +297,11 @@ void LaunchPage::saveScript(LaunchFormat format) {
     AppSettings().backup(path);
     const auto written = script.write(format, true);
     if (!written) {
-        m_result->setVariant("error");
-        m_result->setMessage(tr("Not saved."), written.error());
+        Toast::notify(this, "error", tr("Not saved"), written.error());
     } else {
-        m_result->setVariant("success");
-        m_result->setMessage(tr("%1 saved.").arg(LaunchScript::fileName(format)), *written);
+        Toast::notify(this, "success", tr("%1 saved").arg(LaunchScript::fileName(format)), *written);
         emit launchChanged();
     }
-    m_result->show();
 }
 
 void LaunchPage::installService() {
@@ -323,10 +314,9 @@ void LaunchPage::installService() {
         return;
     }
     const QString unit = LaunchScript::fileName(LaunchFormat::Service, dialog.unitName());
-    m_result->setVariant("success");
-    m_result->setMessage(tr("Service installed."), dialog.started()
-                                                       ? tr("%1 is enabled and running.").arg(unit)
-                                                       : tr("Start it with systemctl start %1.").arg(unit));
-    m_result->show();
+    Toast::notify(this, "success", tr("Service installed"),
+                  dialog.started()
+                      ? tr("%1 is enabled and running.").arg(unit)
+                      : tr("Start it with systemctl start %1.").arg(unit));
     emit launchChanged();
 }

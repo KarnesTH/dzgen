@@ -5,7 +5,6 @@
 #include <QCoreApplication>
 #include <QHash>
 #include <QList>
-#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -19,6 +18,7 @@ struct ScaledItem {
 
 struct ScaledFile {
     QString path;
+    QString source;
     bool prices = false;
     qsizetype total = 0;
     QList<ScaledItem> changes;
@@ -36,22 +36,41 @@ public:
     /// Reads a factor like 5x, 5 or 0.5x (also with a decimal comma) between MinimumFactor and MaximumFactor.
     static std::expected<double, QString> parseFactor(const QString &input);
 
-    /// Returns the factor stored in the backup file, or 1 without a backup file.
-    static std::expected<double, QString> currentFactor(const ServerDirectory &server);
+    /// Returns the factor of every types source by folder name, 1 for sources without an entry in the backup file.
+    static std::expected<QHash<QString, double>, QString> currentFactors(const ServerDirectory &server);
 
-    /// Scales nominal and min of every types source by the factor and divides the prices of all items that spawn by its
-    /// square root, in every trade system of the server. The original values come from the backup file; a types value
-    /// changed since the last run is its own original, a changed or new price counts as priced for the last factor.
-    /// Files that are only in the backup file, e.g. of another mission, are scaled as well.
-    static std::expected<EconomyScaler, QString> create(const ServerDirectory &server, double factor);
+    /// Selects source folders with wildcard patterns (* and ?): all sources without the excluded ones plus the included
+    /// ones. Include patterns alone select only their matches.
+    static std::expected<QStringList, QString> selectSources(const ServerDirectory &server,
+                                                             const QStringList &excludePatterns,
+                                                             const QStringList &includePatterns);
 
-    /// Writes the originals to the backup file first, then every changed file. Factor 1 deletes the backup file at the
-    /// end.
+    /// Formats the factor like 5x or 0.5x.
+    static QString factorText(double factor);
+
+    /// Formats the lowest and highest factor like "1x to 5x", or one factor if all are equal.
+    static QString rangeText(const QHash<QString, double> &factors);
+
+    /// Scales nominal and min of every types source by its factor and divides the prices of all items that spawn by the
+    /// square root of the factor of their source, in every trade system of the server. Sources without an entry in
+    /// `factors` keep their current factor. The original values come from the backup file; a types value changed since
+    /// the last run is its own original, a changed or new price counts as priced for the last factor. Files that are
+    /// only in the backup file, e.g. of another mission, are scaled as well.
+    static std::expected<EconomyScaler, QString> create(const ServerDirectory &server,
+                                                        const QHash<QString, double> &factors);
+
+    /// Writes the originals to the backup file first, then every changed file. Deletes the backup file at the end if
+    /// every factor is 1.
     std::expected<void, QString> write() const;
 
-    double factor() const;
+    /// Returns the new factor of every source by folder name.
+    QHash<QString, double> factors() const;
 
-    double previousFactor() const;
+    /// Returns the factor of every source before the change.
+    QHash<QString, double> previousFactors() const;
+
+    /// Returns true if at least one value has to be written.
+    bool hasChanges() const;
 
     /// Returns all read files, types sources first.
     QList<ScaledFile> files() const;
@@ -73,15 +92,25 @@ private:
 
     using Originals = QHash<QString, QList<int> >;
 
+    struct Source {
+        QString path;
+        Format format = Format::Types;
+        QString folder;
+    };
+
     struct Backup {
-        double factor = 1.0;
-        double previous = 1.0;
+        double fallback = 1.0;
+        QHash<QString, double> factors;
+        QHash<QString, double> previous;
         QHash<QString, Originals> files;
+
+        double factorOf(const QString &folder) const { return factors.value(folder, fallback); }
     };
 
     explicit EconomyScaler(const ServerDirectory &server);
 
-    /// Reads the backup file, or returns an empty backup with factor 1 when it does not exist.
+    /// Reads the backup file, or returns an empty backup when it does not exist. A single factor from an older backup
+    /// file becomes the fallback for all sources.
     static std::expected<Backup, QString> loadBackup(const ServerDirectory &server);
 
     /// Finds the numbers of every entry in the file content: nominal and min, or buy and sell price. Commented entries
@@ -89,7 +118,10 @@ private:
     static QList<Entry> parse(const QString &content, Format format);
 
     /// Reads one file, scales its entries and appends it to the files and its originals to the new backup.
-    std::expected<void, QString> scale(const QString &path, Format format, const Backup &old);
+    std::expected<void, QString> scale(const Source &source, const Backup &old);
+
+    /// Returns the folder of the types source that spawns the entry or one of its variants, or an empty string.
+    QString originOf(const Entry &entry) const;
 
     /// Multiplies by the factor and rounds, with 1 as the lowest result. Values up to 0 stay unchanged.
     static int scaledAmount(int original, double factor);
@@ -102,6 +134,6 @@ private:
 
     ServerDirectory m_server;
     Backup m_backup;
-    QSet<QString> m_spawning;
+    QHash<QString, QString> m_origins;
     QList<ScaledFile> m_files;
 };

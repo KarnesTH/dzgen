@@ -3,6 +3,7 @@
 #include "gui/widgets/card.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
+#include "gui/widgets/toast.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -14,11 +15,6 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(28, 24, 28, 24);
     layout->setSpacing(20);
     layout->addWidget(new PageHeader(tr("Settings"), tr("Apply to all servers, changes are saved right away.")));
-
-    m_restart = new Alert("primary");
-    m_restart->setMessage(tr("Restart required."), tr("The language changes on the next start."));
-    m_restart->hide();
-    layout->addWidget(m_restart);
 
     auto *card = new Card;
     auto *grid = new QGridLayout;
@@ -54,7 +50,7 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent) {
 
     connect(m_language, &QComboBox::activated, this, [this] {
         m_settings.setLanguage(m_language->currentData().toString());
-        m_restart->show();
+        Toast::notify(this, "primary", tr("Restart required"), tr("The language changes on the next start."));
     });
     connect(m_defaultServer, &QLineEdit::editingFinished, this, [this] {
         m_settings.setDefaultServer(m_defaultServer->text().trimmed());

@@ -10,6 +10,12 @@ struct TypesSource {
     QString path;
 };
 
+struct SourceSummary {
+    QString folder;
+    QString prefix;
+    qsizetype types = 0;
+};
+
 class EconomyCore {
     Q_DECLARE_TR_FUNCTIONS(EconomyCore)
 
@@ -19,6 +25,10 @@ public:
     static std::expected<EconomyCore, QString> load(const QString &missionPath);
 
     QList<TypesSource> typesSources() const;
+
+    /// Reads the types of all sources and returns one entry per folder with the detected prefix (Vanilla for db) and
+    /// the number of types.
+    QList<SourceSummary> summaries() const;
 
 private:
     explicit EconomyCore(const QList<TypesSource> &typesSources);

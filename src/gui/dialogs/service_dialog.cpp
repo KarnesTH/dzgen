@@ -52,7 +52,7 @@ ServiceDialog::ServiceDialog(const LaunchScript &script, QWidget *parent) : QDia
 
     auto *notice = new Alert("primary");
     notice->setIcon("lock");
-    notice->setMessage(tr("Password required."), tr("To install, the system asks for your password."));
+    notice->setMessage(tr("Password required"), tr("To install, the system asks for your password."));
     layout->addWidget(notice);
     m_error = new Alert("error");
     m_error->hide();
@@ -116,7 +116,7 @@ void ServiceDialog::install() {
         started());
     QApplication::restoreOverrideCursor();
     if (!installed) {
-        m_error->setMessage(tr("Not installed."), installed.error());
+        m_error->setMessage(tr("Not installed"), installed.error());
         m_error->show();
         return;
     }

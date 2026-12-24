@@ -21,7 +21,7 @@ Alert::Alert(const QString &variant, QWidget *parent) : QFrame(parent) {
 }
 
 void Alert::setMessage(const QString &title, const QString &text) {
-    m_text->setText(QString("<b>%1</b> %2").arg(title.toHtmlEscaped(), text.toHtmlEscaped()));
+    m_text->setText(QString("<b>%1</b><br>%2").arg(title.toHtmlEscaped(), text.toHtmlEscaped()));
 }
 
 void Alert::setVariant(const QString &variant) {
@@ -38,5 +38,9 @@ void Alert::setVariant(const QString &variant) {
 }
 
 void Alert::setIcon(const QString &name) {
-    m_icon->setPixmap(Icons::get(name, m_text->palette().color(QPalette::WindowText)).pixmap(18, 18));
+    const QString variant = property("variant").toString();
+    const QColor color = variant == u"primary"
+                             ? m_text->palette().color(QPalette::WindowText)
+                             : Icons::themeColor("field-hint", variant);
+    m_icon->setPixmap(Icons::get(name, color).pixmap(18, 18));
 }

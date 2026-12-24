@@ -6,6 +6,7 @@
 #include "gui/widgets/card.h"
 #include "gui/widgets/divider.h"
 #include "gui/widgets/page_header.h"
+#include "gui/widgets/toast.h"
 
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -112,23 +113,20 @@ DayNightPage::DayNightPage(QWidget *parent) : QWidget(parent) {
     m_write->setIcon(Icons::get("check", m_write->palette().color(QPalette::ButtonText)));
     m_card->addFooterWidget(m_write);
 
-    m_result = new Alert("success");
-    m_result->hide();
-    layout->addWidget(m_result);
     layout->addWidget(m_card);
     layout->addStretch(1);
 
     connect(m_day, &QLineEdit::textChanged, this, &DayNightPage::update);
     connect(m_night, &QLineEdit::textChanged, this, &DayNightPage::update);
-    connect(m_day, &QLineEdit::textEdited, m_result, &Alert::hide);
-    connect(m_night, &QLineEdit::textEdited, m_result, &Alert::hide);
+    for (const QLineEdit *edit: {m_day, m_night}) {
+        connect(edit, &QLineEdit::textEdited, this, [this] { Toast::dismiss(this); });
+    }
     connect(m_write, &QPushButton::clicked, this, &DayNightPage::write);
     update();
 }
 
 void DayNightPage::setServer(const ServerDirectory &server) {
     m_server = server;
-    m_result->hide();
     readCurrent();
     if (m_currentDay && m_currentNight && *m_currentDay > 0 && *m_currentNight > 0) {
         m_day->setText(formatMinutes(PhaseMinutes / *m_currentDay));
@@ -199,12 +197,10 @@ void DayNightPage::write() {
         AppSettings().backup(m_server->configPath());
     }
     const auto written = cycle ? cycle->writeTo(m_server->configPath()) : std::unexpected(cycle.error());
-    m_result->setVariant(written ? "success" : "error");
-    m_result->setMessage(written ? tr("Saved.") : tr("Not saved."),
-                         written
-                             ? tr("serverDZ.cfg was updated, the new cycle applies after a server restart.")
-                             : written.error());
-    m_result->show();
+    Toast::notify(this, written ? "success" : "error", written ? tr("Saved") : tr("Not saved"),
+                  written
+                      ? tr("serverDZ.cfg was updated, the new cycle applies after a server restart.")
+                      : written.error());
     readCurrent();
     update();
     if (written) {

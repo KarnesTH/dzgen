@@ -127,6 +127,22 @@ QTableView::indicator:checked {
     image: url(:/styles/check.svg);
 }
 
+QCheckBox::indicator:indeterminate {
+    image: url(:/styles/minus.svg);
+}
+
+QHeaderView QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+}
+
+QFrame[role="toast"] QPushButton {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+}
+
 Toggle {
     color: #c5bfd4;
     qproperty-trackColor: #1c1827;

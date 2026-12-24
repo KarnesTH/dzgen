@@ -1,7 +1,6 @@
 #pragma once
 
 #include "gui/app_settings.h"
-#include "gui/widgets/alert.h"
 #include "gui/widgets/toggle.h"
 
 #include <QComboBox>
@@ -22,7 +21,6 @@ private:
     void addRow(QGridLayout *grid, const QString &label, const QString &description, QWidget *control);
 
     AppSettings m_settings;
-    Alert *m_restart;
     QComboBox *m_language;
     QLineEdit *m_defaultServer;
     Toggle *m_overwrite;

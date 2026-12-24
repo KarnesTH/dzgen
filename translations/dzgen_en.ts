@@ -391,6 +391,14 @@
             <translation>Read %1</translation>
         </message>
         <message>
+            <source>Leaves out types sources matching the pattern (* and ?), repeatable</source>
+            <translation>Leaves out types sources matching the pattern (* and ?), repeatable</translation>
+        </message>
+        <message>
+            <source>Only these types sources, or keeps them even if excluded, repeatable</source>
+            <translation>Only these types sources, or keeps them even if excluded, repeatable</translation>
+        </message>
+        <message>
             <source>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</source>
             <translation>[factor] [options]   e.g. 5x or 0.5x, 1x restores the original values</translation>
         </message>
@@ -405,10 +413,6 @@
         <message>
             <source>Choose the loot factor</source>
             <translation>Choose the loot factor</translation>
-        </message>
-        <message>
-            <source>The economy is already at %1</source>
-            <translation>The economy is already at %1</translation>
         </message>
         <message>
             <source>Write %1 now?</source>
@@ -619,6 +623,18 @@
             <translation>Reading types and %1 of %2</translation>
         </message>
         <message>
+            <source>Already at %1</source>
+            <translation>Already at %1</translation>
+        </message>
+        <message>
+            <source>%1 set to %2</source>
+            <translation>%1 set to %2</translation>
+        </message>
+        <message>
+            <source>Factor</source>
+            <translation>Factor</translation>
+        </message>
+        <message>
             <source>No &lt;Trader&gt; found in %1</source>
             <translation>No &lt;Trader&gt; found in %1</translation>
         </message>
@@ -741,12 +757,12 @@
             <translation>Night %1</translation>
         </message>
         <message>
-            <source>Saved.</source>
-            <translation>Saved.</translation>
+            <source>Saved</source>
+            <translation>Saved</translation>
         </message>
         <message>
-            <source>Not saved.</source>
-            <translation>Not saved.</translation>
+            <source>Not saved</source>
+            <translation>Not saved</translation>
         </message>
         <message>
             <source>serverDZ.cfg was updated, the new cycle applies after a server restart.</source>
@@ -781,10 +797,153 @@
         </message>
     </context>
     <context>
+        <name>EconomyPage</name>
+        <message>
+            <source>Economy</source>
+            <translation>Economy</translation>
+        </message>
+        <message>
+            <source>Multiplies the loot of the whole server. The trader prices follow automatically.</source>
+            <translation>Multiplies the loot of the whole server. The trader prices follow automatically.</translation>
+        </message>
+        <message>
+            <source>Loot factor</source>
+            <translation>Loot factor</translation>
+        </message>
+        <message>
+            <source>e.g. 1.5x</source>
+            <translation>e.g. 1.5x</translation>
+        </message>
+        <message>
+            <source>Own factor</source>
+            <translation>Own factor</translation>
+        </message>
+        <message>
+            <source>Factor</source>
+            <translation>Factor</translation>
+        </message>
+        <message>
+            <source>Adjust selection</source>
+            <translation>Adjust selection</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Source</translation>
+        </message>
+        <message>
+            <source>Prefix</source>
+            <translation>Prefix</translation>
+        </message>
+        <message>
+            <source>Types</source>
+            <translation>Types</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>All sources</translation>
+        </message>
+        <message>
+            <source>Economy not read</source>
+            <translation>Economy not read</translation>
+        </message>
+        <message>
+            <source>Active: %1</source>
+            <translation>Active: %1</translation>
+        </message>
+        <message>
+            <source>Complete economy</source>
+            <translation>Complete economy</translation>
+        </message>
+        <message>
+            <source>%1 of %2 sources</source>
+            <translation>%1 of %2 sources</translation>
+        </message>
+        <message>
+            <source>Applies to: %1</source>
+            <translation>Applies to: %1</translation>
+        </message>
+        <message>
+            <source>%1 types and their prices</source>
+            <translation>%1 types and their prices</translation>
+        </message>
+        <message>
+            <source>Set economy</source>
+            <translation>Set economy</translation>
+        </message>
+        <message>
+            <source>Apply %1 again</source>
+            <translation>Apply %1 again</translation>
+        </message>
+        <message>
+            <source>%1 is active</source>
+            <translation>%1 is active</translation>
+        </message>
+        <message>
+            <source>Restore original</source>
+            <translation>Restore original</translation>
+        </message>
+        <message>
+            <source>Set economy to %1</source>
+            <translation>Set economy to %1</translation>
+        </message>
+        <message>
+            <source>Set 1 source to %1</source>
+            <translation>Set 1 source to %1</translation>
+        </message>
+        <message>
+            <source>Set %1 sources to %2</source>
+            <translation>Set %1 sources to %2</translation>
+        </message>
+        <message>
+            <source>Allowed are %1 to %2</source>
+            <translation>Allowed are %1 to %2</translation>
+        </message>
+        <message>
+            <source>Not written</source>
+            <translation>Not written</translation>
+        </message>
+        <message>
+            <source>Original values restored</source>
+            <translation>Original values restored</translation>
+        </message>
+        <message>
+            <source>%1 is deleted. Restart the server to load them.</source>
+            <translation>%1 is deleted. Restart the server to load them.</translation>
+        </message>
+        <message>
+            <source>Economy set to %1</source>
+            <translation>Economy set to %1</translation>
+        </message>
+        <message>
+            <source>1 source set to %1</source>
+            <translation>1 source set to %1</translation>
+        </message>
+        <message>
+            <source>%1 sources set to %2</source>
+            <translation>%1 sources set to %2</translation>
+        </message>
+        <message>
+            <source>The original values are in %1. Restart the server to load the new ones.</source>
+            <translation>The original values are in %1. Restart the server to load the new ones.</translation>
+        </message>
+    </context>
+    <context>
         <name>EconomyScaler</name>
         <message>
             <source>Invalid factor &quot;%1&quot;, use %2x to %3x</source>
             <translation>Invalid factor &quot;%1&quot;, use %2x to %3x</translation>
+        </message>
+        <message>
+            <source>No source matches &quot;%1&quot;, available: %2</source>
+            <translation>No source matches &quot;%1&quot;, available: %2</translation>
+        </message>
+        <message>
+            <source>Every source is excluded</source>
+            <translation>Every source is excluded</translation>
+        </message>
+        <message>
+            <source>%1 to %2</source>
+            <translation>%1 to %2</translation>
         </message>
         <message>
             <source>Cannot delete %1</source>
@@ -1042,8 +1201,20 @@
             <translation>Linux, detected by DayZServer</translation>
         </message>
         <message>
-            <source>No mods read.</source>
-            <translation>No mods read.</translation>
+            <source>No mods read</source>
+            <translation>No mods read</translation>
+        </message>
+        <message>
+            <source>Not saved</source>
+            <translation>Not saved</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>%1 saved</translation>
+        </message>
+        <message>
+            <source>Service installed</source>
+            <translation>Service installed</translation>
         </message>
         <message>
             <source>Load %1</source>
@@ -1060,18 +1231,6 @@
         <message>
             <source>1 to 200</source>
             <translation>1 to 200</translation>
-        </message>
-        <message>
-            <source>Not saved.</source>
-            <translation>Not saved.</translation>
-        </message>
-        <message>
-            <source>%1 saved.</source>
-            <translation>%1 saved.</translation>
-        </message>
-        <message>
-            <source>Service installed.</source>
-            <translation>Service installed.</translation>
         </message>
         <message>
             <source>%1 is enabled and running.</source>
@@ -1126,6 +1285,10 @@
         <message>
             <source>Day/Night cycle</source>
             <translation>Day/Night cycle</translation>
+        </message>
+        <message>
+            <source>Economy</source>
+            <translation>Economy</translation>
         </message>
         <message>
             <source>Expand</source>
@@ -1311,8 +1474,8 @@
             <translation>Choose the DayZ server folder</translation>
         </message>
         <message>
-            <source>No DayZ server folder.</source>
-            <translation>No DayZ server folder.</translation>
+            <source>No DayZ server folder</source>
+            <translation>No DayZ server folder</translation>
         </message>
         <message>
             <source>Choose the folder of your DayZ server, the one with serverDZ.cfg.</source>
@@ -1346,12 +1509,12 @@
             <translation>Enable and start afterwards</translation>
         </message>
         <message>
-            <source>Password required.</source>
-            <translation>Password required.</translation>
-        </message>
-        <message>
             <source>To install, the system asks for your password.</source>
             <translation>To install, the system asks for your password.</translation>
+        </message>
+        <message>
+            <source>Password required</source>
+            <translation>Password required</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1370,8 +1533,8 @@
             <translation>%1 exists and is replaced</translation>
         </message>
         <message>
-            <source>Not installed.</source>
-            <translation>Not installed.</translation>
+            <source>Not installed</source>
+            <translation>Not installed</translation>
         </message>
     </context>
     <context>
@@ -1420,10 +1583,6 @@
             <translation>Apply to all servers, changes are saved right away.</translation>
         </message>
         <message>
-            <source>Restart required.</source>
-            <translation>Restart required.</translation>
-        </message>
-        <message>
             <source>The language changes on the next start.</source>
             <translation>The language changes on the next start.</translation>
         </message>
@@ -1462,6 +1621,17 @@
         <message>
             <source>.bak before every write</source>
             <translation>.bak before every write</translation>
+        </message>
+        <message>
+            <source>Restart required</source>
+            <translation>Restart required</translation>
+        </message>
+    </context>
+    <context>
+        <name>Toast</name>
+        <message>
+            <source>Close</source>
+            <translation>Close</translation>
         </message>
     </context>
     <context>
@@ -1586,16 +1756,36 @@
             <translation>%1 excluded</translation>
         </message>
         <message>
-            <source>No preview.</source>
-            <translation>No preview.</translation>
+            <source>No preview</source>
+            <translation>No preview</translation>
         </message>
         <message>
-            <source>1 category written.</source>
-            <translation>1 category written.</translation>
+            <source>Nothing to write</source>
+            <translation>Nothing to write</translation>
         </message>
         <message>
-            <source>%1 categories written.</source>
-            <translation>%1 categories written.</translation>
+            <source>Already exists</source>
+            <translation>Already exists</translation>
+        </message>
+        <message>
+            <source>Trader missing</source>
+            <translation>Trader missing</translation>
+        </message>
+        <message>
+            <source>No comparison prices</source>
+            <translation>No comparison prices</translation>
+        </message>
+        <message>
+            <source>Not written</source>
+            <translation>Not written</translation>
+        </message>
+        <message>
+            <source>1 category written</source>
+            <translation>1 category written</translation>
+        </message>
+        <message>
+            <source>%1 categories written</source>
+            <translation>%1 categories written</translation>
         </message>
         <message>
             <source>Restart the server.</source>
@@ -1606,16 +1796,8 @@
             <translation>The previous files are next to them as .bak. Restart the server.</translation>
         </message>
         <message>
-            <source>Nothing to write.</source>
-            <translation>Nothing to write.</translation>
-        </message>
-        <message>
             <source>Every entry of this source is excluded.</source>
             <translation>Every entry of this source is excluded.</translation>
-        </message>
-        <message>
-            <source>Already exists.</source>
-            <translation>Already exists.</translation>
         </message>
         <message>
             <source>1 category already exists.</source>
@@ -1630,20 +1812,12 @@
             <translation>Turn on &quot;Replace existing categories&quot;.</translation>
         </message>
         <message>
-            <source>Trader missing.</source>
-            <translation>Trader missing.</translation>
-        </message>
-        <message>
             <source>Choose a trader for 1 category.</source>
             <translation>Choose a trader for 1 category.</translation>
         </message>
         <message>
             <source>Choose a trader for %1 categories.</source>
             <translation>Choose a trader for %1 categories.</translation>
-        </message>
-        <message>
-            <source>No comparison prices.</source>
-            <translation>No comparison prices.</translation>
         </message>
         <message>
             <source>%1 has no categories yet, all prices are based on the default price.</source>
@@ -1660,10 +1834,6 @@
         <message>
             <source>Write %1 categories</source>
             <translation>Write %1 categories</translation>
-        </message>
-        <message>
-            <source>Not written.</source>
-            <translation>Not written.</translation>
         </message>
     </context>
     <context>

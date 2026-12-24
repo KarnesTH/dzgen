@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/server_directory.h"
-#include "gui/widgets/alert.h"
 #include "gui/widgets/card.h"
 #include "gui/widgets/field.h"
 
@@ -51,5 +50,4 @@ private:
     Card *m_card;
     QPushButton *m_write;
     QTableWidget *m_table;
-    Alert *m_result;
 };
