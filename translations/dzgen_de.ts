@@ -1063,8 +1063,8 @@
             <translation>Whitelist</translation>
         </message>
         <message>
-            <source>Generates the BattlEye GUIDs of SteamID64s and maintains whitelist.txt.</source>
-            <translation>Erzeugt die BattlEye-GUIDs von SteamID64s und pflegt die whitelist.txt.</translation>
+            <source>Generates the DayZ GUIDs of SteamID64s and maintains whitelist.txt.</source>
+            <translation>Erzeugt die DayZ-GUIDs von SteamID64s und pflegt die whitelist.txt.</translation>
         </message>
         <message>
             <source>Generate</source>

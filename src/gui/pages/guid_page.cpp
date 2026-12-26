@@ -32,7 +32,7 @@ GuidPage::GuidPage(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(28, 24, 28, 24);
     layout->setSpacing(20);
     layout->addWidget(new PageHeader(tr("GUID & Whitelist"),
-                                     tr("Generates the BattlEye GUIDs of SteamID64s and maintains whitelist.txt.")));
+                                     tr("Generates the DayZ GUIDs of SteamID64s and maintains whitelist.txt.")));
 
     m_generateCard = new Card(tr("Generate"));
     m_steamIds = new QPlainTextEdit;

@@ -6,7 +6,7 @@ First release, as desktop app and command line tool.
 
 ### Added
 
-- `dzgen guid`: BattlEye GUID of a SteamID64, `--add` and `--remove` change `whitelist.txt`.
+- `dzgen guid`: DayZ GUID of a SteamID64, `--add` and `--remove` change `whitelist.txt`.
 - `dzgen dnc`: time accelerations for a day and night duration, `--write` saves them to `serverDZ.cfg`.
 - `dzgen trader`: trader categories for Expansion Market, Trader and TraderPlus from the types of a mod. The trade
   system is detected, and the more often an item spawns, the cheaper it is.
