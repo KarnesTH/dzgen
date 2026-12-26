@@ -1,5 +1,6 @@
+<!--suppress HtmlDeprecatedAttribute -->
 <p align="center">
-  <img src="assets/dzgen_logo.svg" width="160" alt="dzgen" />
+  <img src="assets/dzgen-logo.svg" width="160" alt="dzgen" />
 </p>
 
 <p align="center">Generator for DayZ server files, as desktop app and command line tool.</p>
@@ -8,16 +9,21 @@
   <img src="https://img.shields.io/badge/version-0.1.0-b210f2" alt="Version 0.1.0" />
   <img src="https://img.shields.io/badge/C%2B%2B-26-00599c" alt="C++26" />
   <img src="https://img.shields.io/badge/Qt-6-41cd52" alt="Qt 6" />
-  <img src="https://img.shields.io/badge/platform-linux%20%7C%20windows-0c0a11" alt="Platform Linux | Windows" />
+  <img src="https://img.shields.io/badge/platform-linux-0c0a11" alt="Platform Linux" />
   <img src="https://img.shields.io/badge/license-MIT-b210f2" alt="License MIT" />
 </p>
 
-## Requirements
-
-- C++26 compiler, CMake 4.3 and Ninja
-- Qt 6 with Widgets, Svg and Linguist Tools
-
 ## Installation
+
+Ubuntu 26.04 or newer:
+
+```sh
+curl -LsSf https://raw.githubusercontent.com/KarnesTH/dzgen/main/install.sh | sh
+```
+
+The script checks the SHA-256 checksum and installs the package with `apt`. `sudo apt remove dzgen` removes it again.
+
+From source, with a C++26 compiler, CMake 4.3, Ninja and Qt 6 (Widgets, Svg, Linguist Tools):
 
 ```sh
 cmake --workflow release

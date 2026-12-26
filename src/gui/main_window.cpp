@@ -25,7 +25,7 @@ namespace {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("dzgen");
-    setWindowIcon(QIcon(":/dzgen_logo.svg"));
+    setWindowIcon(QIcon(":/dzgen-logo.svg"));
     resize(1280, 800);
 
     m_toolbar = addToolBar(tr("Server"));
@@ -47,7 +47,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_sidebarLayout->setContentsMargins(ExpandedMargin, 12, ExpandedMargin, 8);
     m_sidebarLayout->setSpacing(2);
     m_logo = new QLabel;
-    m_logo->setPixmap(QIcon(":/dzgen_logo.svg").pixmap(28, 28));
+    m_logo->setPixmap(QIcon(":/dzgen-logo.svg").pixmap(28, 28));
     m_brand = new QLabel("dzgen");
     m_brand->setProperty("role", "title");
     m_brandRow = new QHBoxLayout;

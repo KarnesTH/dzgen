@@ -24,7 +24,7 @@ ServerPickerPage::ServerPickerPage(AppSettings &settings, QWidget *parent) : QWi
     auto *intro = new QVBoxLayout;
     intro->setSpacing(12);
     auto *logo = new QLabel;
-    logo->setPixmap(QIcon(":/dzgen_logo.svg").pixmap(64, 64));
+    logo->setPixmap(QIcon(":/dzgen-logo.svg").pixmap(64, 64));
     auto *title = new QLabel("dzgen");
     title->setProperty("role", "title");
     auto *text = new QLabel(tr("Choose the folder of your DayZ server, the one with serverDZ.cfg."));

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=dzgen
+Comment=Generator for DayZ server files
+Comment[de]=Generator für DayZ-Serverdateien
+Exec=dzgen
+Icon=dzgen
+Terminal=false
+Categories=Utility;
+Keywords=DayZ;server;trader;economy;
